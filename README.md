@@ -4,7 +4,7 @@ Plan dinners, manage pantry staples, and build aisle-sorted grocery lists from r
 
 Grocery Hub is a Streamlit app for household meal planning: save recipes from the web (or NYT Cooking), pick a weekly menu with variety filters, subtract what is already in your pantry, and walk the store with a list grouped by aisle. Recipes, pantry, recurring items, and saved plans live in Notion; the app keeps secrets on the server when deployed.
 
-**Hosted app:** [groceryhub.streamlit.app](https://groceryhub.streamlit.app) (Google sign-in for household members). **Local:** `just grocery-ui` from this repo.
+**Hosted app:** [grocerymanager.streamlit.app](https://grocerymanager.streamlit.app) (Google sign-in for household members). **Local:** `just grocery-ui` from this repo.
 
 > **Streamlit “My apps” / profile tile:** Community Cloud has **no separate display-name field** (Settings → General is **App URL** only). The tile title and screenshot often come from the **last page SCC captured** — with Google login, that is usually **“Sign in – Google Accounts”**, not `st.set_page_config` or this README. That is cosmetic; the live app title is still **Grocery Hub** after sign-in. README text helps GitHub and link previews, not the profile grid.
 
@@ -14,7 +14,7 @@ Grocery Hub is a Streamlit app for household meal planning: save recipes from th
 - **Weekly planning** — pick dinners with variety filters (protein, cuisine, weeknight-friendly, etc.).
 - **Shopping** — combine planned meals, exclude pantry staples, add recurring items, export a list in walk order.
 
-Notion holds recipes, pantry, recurring items, and saved meal plans. A small local cache (`.local/grocery_hub/`) supports session hints; see the package README for details.
+Notion holds recipes, pantry, recurring items, and saved meal plans. A small local cache (`.local/grocery_manager/`) supports session hints; see the package README for details.
 
 ## How to use it
 
@@ -22,14 +22,14 @@ Notion holds recipes, pantry, recurring items, and saved meal plans. A small loc
 
 ```shell
 just grocery-ui
-# or: uv run streamlit run src/grocery_hub/ui/app.py
+# or: uv run streamlit run src/grocery_manager/ui/app.py
 ```
 
 Use the UI to create a weekly plan, review ingredients, and generate your grocery list.
 
 **NYT recipe box:** use the Streamlit app (`just grocery-ui`) → expand **Sync from NYT Cooking** under the title bar.
 
-Full command reference, NYT credentials, meal-planning defaults, aisle config, and Notion schema: **[`src/grocery_hub/README.md`](src/grocery_hub/README.md)**.
+Full command reference, NYT credentials, meal-planning defaults, aisle config, and Notion schema: **[`src/grocery_manager/README.md`](src/grocery_manager/README.md)**.
 
 ### Documentation
 
@@ -37,8 +37,8 @@ Full command reference, NYT credentials, meal-planning defaults, aisle config, a
 
 | Doc | Contents |
 |-----|----------|
-| [`src/grocery_hub/README.md`](src/grocery_hub/README.md) | Day-to-day usage (Streamlit), one-time Notion setup, project layout |
-| [`src/grocery_hub/config/README.md`](src/grocery_hub/config/README.md) | Pantry / recurring / weekly-plan Notion databases |
+| [`src/grocery_manager/README.md`](src/grocery_manager/README.md) | Day-to-day usage (Streamlit), one-time Notion setup, project layout |
+| [`src/grocery_manager/config/README.md`](src/grocery_manager/config/README.md) | Pantry / recurring / weekly-plan Notion databases |
 | [`docs/operations/household-deploy.md`](docs/operations/household-deploy.md) | Streamlit Community Cloud deploy, auth, feedback inbox |
 | [`docs/operations/remote-access.md`](docs/operations/remote-access.md) | Phone access (local Wi‑Fi vs hosted) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Lint, tests, and code review standards |
@@ -65,7 +65,7 @@ Full command reference, NYT credentials, meal-planning defaults, aisle config, a
 
 ### Local setup
 
-1. Copy `secrets.toml.example` to **`secrets.toml`** at repo root (or `.env` from `.env.example`) and configure Notion — see [`src/grocery_hub/README.md` § One-time setup](src/grocery_hub/README.md#one-time-setup) and [`docs/operations/household-deploy.md`](docs/operations/household-deploy.md).
+1. Copy `secrets.toml.example` to **`secrets.toml`** at repo root (or `.env` from `.env.example`) and configure Notion — see [`src/grocery_manager/README.md` § One-time setup](src/grocery_manager/README.md#one-time-setup) and [`docs/operations/household-deploy.md`](docs/operations/household-deploy.md).
 2. Update the Python environment:
    ```shell
    just setup
@@ -74,6 +74,6 @@ Full command reference, NYT credentials, meal-planning defaults, aisle config, a
 
 ### Cursor (optional)
 
-The enhancement backlog lives on **GitHub Issues** (label `grocery-hub`). Agents should follow [AGENTS.md](AGENTS.md). Slash commands live in **`.cursor/commands/`** (committed). Use **`/create-command`** when adding a new command so it does not collide with a skill of the same name. Requires `gh` for backlog commands. Do not commit `.cursor/mcp.json` (tokens).
+The enhancement backlog lives on **GitHub Issues** (label `grocery-manager`). Agents should follow [AGENTS.md](AGENTS.md). Slash commands live in **`.cursor/commands/`** (committed). Use **`/create-command`** when adding a new command so it does not collide with a skill of the same name. Requires `gh` for backlog commands. Do not commit `.cursor/mcp.json` (tokens).
 
 `just setup` links Streamlit’s skill into `.cursor/skills/developing-with-streamlit` (from `.venv`). **`tidy-first`** (inline while coding) lives under `.cursor/skills/`. Whole-repo tidying is the slash **command** **`.cursor/commands/tidy-project.md`** → type **`/tidy-project`** in **Agent** chat at the repo root (same as `/work-on-issue`). To reconcile **`store_aisles.txt`** with ingredients in Notion, use **`/sync-store-aisles`**. For hands-on UI review through grouped GitHub issues, use **`/app-review`**. See [AGENTS.md](AGENTS.md) if commands do not appear.

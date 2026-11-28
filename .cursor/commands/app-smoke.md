@@ -1,1 +1,1 @@
-grocery-wizard/app-smoke.md
+grocery-manager/app-smoke.md

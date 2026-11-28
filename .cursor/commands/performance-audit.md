@@ -1,1 +1,1 @@
-grocery-wizard/performance-audit.md
+grocery-manager/performance-audit.md

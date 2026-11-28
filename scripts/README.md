@@ -7,6 +7,6 @@ Small **maintainer** Python scripts that are not part of the installable package
 | `recipe_metadata_repair.py` | Strip invalid Dinner/Lunch Category tags and/or backfill empty metadata (`--strip`, `--backfill`, `--dry-run`) |
 | `record_weekly_loading_smoke.py` | Capture weekly-plan loading smoke for UI perf work |
 
-Product entry points live in **`Justfile`** (`just grocery-ui`, `just check`, …) and **`src/grocery_hub/`**, not here.
+Product entry points live in **`Justfile`** (`just grocery-ui`, `just check`, …) and **`src/grocery_manager/`**, not here.
 
-For paths under the repo, import `src.grocery_hub.paths` (after `PYTHONPATH=src`) instead of computing `parents[N]` locally — see [`docs/architecture/path-anchors.md`](../docs/architecture/path-anchors.md).
+For paths under the repo, import `src.grocery_manager.paths` (after `PYTHONPATH=src`) instead of computing `parents[N]` locally — see [`docs/architecture/path-anchors.md`](../docs/architecture/path-anchors.md).

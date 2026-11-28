@@ -1,1 +1,1 @@
-grocery-wizard/sync-store-aisles.md
+grocery-manager/sync-store-aisles.md

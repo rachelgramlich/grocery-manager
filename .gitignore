@@ -21,7 +21,7 @@ pycache/
 
 # uv
 .uv/
-src/grocery_hub.egg-info/
+src/grocery_manager.egg-info/
 
 # Streamlit agent skills (environment-specific symlinks into .venv)
 .agents/skills/developing-with-streamlit

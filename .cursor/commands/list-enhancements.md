@@ -1,1 +1,1 @@
-grocery-wizard/list-enhancements.md
+grocery-manager/list-enhancements.md

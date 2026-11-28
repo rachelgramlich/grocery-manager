@@ -1,1 +1,1 @@
-grocery-wizard/app-review.md
+grocery-manager/app-review.md

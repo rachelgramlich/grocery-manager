@@ -1,5 +1,5 @@
 [project]
-name = "grocery-hub"
+name = "grocery-manager"
 version = "0.0.0"
 description = "Notion-driven meal planning and grocery lists"
 requires-python = ">=3.12,<3.13"
@@ -86,14 +86,14 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["E501", "PLR2004", "ANN", "SLF001"]
-"src/grocery_hub/ui/weekly_plan_add.py" = ["SLF001"]
-"src/grocery_hub/ui/notion_cache.py" = ["SLF001"]
-"src/grocery_hub/ui/grocery_flow.py" = ["SLF001"]
-"src/grocery_hub/ui/meal_plan_status_ui.py" = ["SLF001"]
-"src/grocery_hub/dev/perf_audit/tap.py" = ["SLF001"]
-"src/grocery_hub/integrations/notion/views.py" = ["SLF001"]
-"src/grocery_hub/recipes/recipe_meal_plan_stats.py" = ["SLF001"]
-"src/grocery_hub/ui/app.py" = ["E402"]
+"src/grocery_manager/ui/weekly_plan_add.py" = ["SLF001"]
+"src/grocery_manager/ui/notion_cache.py" = ["SLF001"]
+"src/grocery_manager/ui/grocery_flow.py" = ["SLF001"]
+"src/grocery_manager/ui/meal_plan_status_ui.py" = ["SLF001"]
+"src/grocery_manager/dev/perf_audit/tap.py" = ["SLF001"]
+"src/grocery_manager/integrations/notion/views.py" = ["SLF001"]
+"src/grocery_manager/recipes/recipe_meal_plan_stats.py" = ["SLF001"]
+"src/grocery_manager/ui/app.py" = ["E402"]
 
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true

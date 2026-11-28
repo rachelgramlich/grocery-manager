@@ -1,1 +1,1 @@
-grocery-wizard/triage-feedback-inbox.md
+grocery-manager/triage-feedback-inbox.md
