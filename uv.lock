@@ -308,7 +308,7 @@ wheels = [
 ]
 
 [[package]]
-name = "grocery-hub"
+name = "grocery-manager"
 version = "0.0.0"
 source = { virtual = "." }
 dependencies = [

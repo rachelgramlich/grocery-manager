@@ -17,4 +17,4 @@ Fixes for **too-tall tiles** and **one image per row on phone**.
 
 **Option A (recommended):** 2 columns on phone + `object-fit: cover` + square tiles; desktop keeps `repeat(auto-fill, minmax(140px, 1fr))`.
 
-CSS lives in `src/grocery_hub/ui/static/app_theme.css` (`.gw-browse-grid`, `.gw-browse-tile-media`).
+CSS lives in `src/grocery_manager/ui/static/app_theme.css` (`.gw-browse-grid`, `.gw-browse-tile-media`).

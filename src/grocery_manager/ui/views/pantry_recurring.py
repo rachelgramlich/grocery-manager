@@ -1,0 +1,328 @@
+"""Pantry page: recurring items and staples blocks."""
+
+from __future__ import annotations
+
+import hashlib
+import html
+from typing import TYPE_CHECKING
+
+import streamlit as st
+
+from src.grocery_manager.config import load_config
+from src.grocery_manager.shopping.pantry import (
+    _matches_pantry_search,
+    append_pantry_item,
+    remove_pantry_item_by_name,
+)
+from src.grocery_manager.shopping.recurring_weekly_items import (
+    append_recurring_weekly_item,
+    remove_recurring_weekly_item,
+)
+from src.grocery_manager.shopping.store_aisles import (
+    StoreAisleConfig,
+    aisle_label,
+    classify_aisle,
+    is_legacy_notion_aisle_label,
+    load_store_aisles,
+    resolve_pantry_aisle_id,
+)
+from src.grocery_manager.ui.components.loading import loading_indicator
+from src.grocery_manager.ui.notion_cache import (
+    cached_pantry_entries,
+    cached_recurring_items,
+    invalidate_household_cache,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+_PANTRY_AISLE_CAPTION = "Grouped by store walk order—the same aisle headings as your grocery list."
+
+
+def _load_pantry_entries_from_notion() -> list:
+    config = load_config()
+    return cached_pantry_entries(pantry_database_id=config.notion_pantry_database_id)
+
+
+def _pantry_already_has(name: str, entries: list) -> bool:
+    cleaned = name.strip()
+    if not cleaned:
+        return False
+    return any(
+        _matches_pantry_search(cleaned, str(getattr(entry, "name", ""))) for entry in entries
+    )
+
+
+def _append_pantry_item_idempotent(name: str, *, aisle_label: str) -> bool:
+    """Return True when the item is in the pantry after this call (added or already present)."""
+    if append_pantry_item(name, section=aisle_label):
+        invalidate_household_cache()
+        return True
+    if _pantry_already_has(name, _load_pantry_entries_from_notion()):
+        invalidate_household_cache()
+        return True
+    return False
+
+
+def _append_recurring_item_idempotent(name: str) -> bool:
+    """Return True when the item is on the recurring list after this call."""
+    if append_recurring_weekly_item(name):
+        invalidate_household_cache()
+        return True
+    return any(existing.casefold() == name.casefold() for existing in cached_recurring_items())
+
+
+def _remove_recurring_item_and_invalidate(name: str) -> bool:
+    if remove_recurring_weekly_item(name):
+        invalidate_household_cache()
+        return True
+    return False
+
+
+def _remove_pantry_item_and_invalidate(name: str) -> bool:
+    if remove_pantry_item_by_name(name):
+        invalidate_household_cache()
+        return True
+    return False
+
+
+def _pantry_display_aisle_label(entry: object, *, config: StoreAisleConfig) -> str:
+    stored = str(getattr(entry, "section", None) or "").strip()
+    name = str(getattr(entry, "name", ""))
+    if stored and not is_legacy_notion_aisle_label(stored):
+        resolved = resolve_pantry_aisle_id(stored, config=config)
+        if resolved is not None:
+            return aisle_label(resolved, config=config)
+        return stored
+    aisle_id = classify_aisle(name, config=config)
+    return aisle_label(aisle_id, config=config)
+
+
+def _group_pantry_items_by_store_aisle(
+    entries: list,
+    *,
+    config: StoreAisleConfig,
+) -> list[tuple[str, list[str]]]:
+    by_label: dict[str, list[str]] = {}
+    for entry in entries:
+        label = _pantry_display_aisle_label(entry, config=config)
+        by_label.setdefault(label, []).append(str(getattr(entry, "name", "")))
+
+    walk_order = [aisle_label(aisle_id, config=config) for aisle_id in config.aisle_order]
+    rank = {label.lower(): index for index, label in enumerate(walk_order)}
+
+    grouped: list[tuple[str, list[str]]] = []
+
+    def _aisle_sort_key(text: str) -> tuple[int, str]:
+        return rank.get(text.lower(), 999), text.lower()
+
+    for label in sorted(by_label.keys(), key=_aisle_sort_key):
+        names = sorted(set(by_label[label]), key=str.lower)
+        grouped.append((label, names))
+    return grouped
+
+
+def _filter_grouped_pantry_aisles(
+    grouped: list[tuple[str, list[str]]],
+    query: str,
+) -> list[tuple[str, list[str]]]:
+    needle = query.strip().casefold()
+    if not needle:
+        return grouped
+    filtered: list[tuple[str, list[str]]] = []
+    for aisle_label_text, items in grouped:
+        matched = [name for name in items if needle in name.casefold()]
+        if matched:
+            filtered.append((aisle_label_text, matched))
+    return filtered
+
+
+def _pantry_remove_button_key(*, aisle: str, name: str) -> str:
+    digest = hashlib.sha256(f"{aisle}|{name}".encode()).hexdigest()[:16]
+    return f"pantry_rm_{digest}"
+
+
+def _render_pantry_items_with_inline_remove(
+    items: list[str],
+    *,
+    aisle: str,
+    on_remove: Callable[[str], bool],
+) -> None:
+    for name in items:
+        label_col, btn_col = st.columns([11, 1], gap="small")
+        with label_col:
+            st.markdown(
+                f'<p class="gw-pantry-item">{html.escape(name)}</p>',
+                unsafe_allow_html=True,
+            )
+        with btn_col:
+            if st.button(
+                "x",
+                key=_pantry_remove_button_key(aisle=aisle, name=name),
+                help=f"Remove “{name}” from pantry",
+                type="secondary",
+            ):
+                with loading_indicator("Updating pantry…"):
+                    removed = on_remove(name)
+                if removed:
+                    st.rerun()
+                else:
+                    st.warning(f"Could not remove “{name}”.")
+
+
+def _render_markdown_item_list(items: list[str], *, item_class: str) -> None:
+    if not items:
+        return
+    lines = [f'<li class="{item_class}">{html.escape(name)}</li>' for name in items]
+    st.markdown(
+        f'<ul class="gw-item-list">{"".join(lines)}</ul>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_remove_picker(
+    *,
+    items: list[str],
+    key: str,
+    label: str,
+    on_remove: Callable[[str], bool],
+) -> None:
+    if not items:
+        return
+    with st.form(f"{key}_remove_form", clear_on_submit=False):
+        pick = st.selectbox(
+            label,
+            options=["", *items],
+            format_func=lambda name: name or "Choose an item…",
+            key=key,
+            label_visibility="visible",
+        )
+        if st.form_submit_button("Remove selected", type="secondary"):
+            if not pick:
+                st.warning("Choose an item to remove.")
+            elif on_remove(pick):
+                st.rerun()
+            else:
+                st.warning(f"Could not remove “{pick}”.")
+
+
+def _render_recurring_block() -> None:
+    st.markdown("### Recurring weekly items")
+    template = cached_recurring_items()
+    if template:
+        _render_markdown_item_list(template, item_class="gw-recurring-item")
+        _render_remove_picker(
+            items=template,
+            key="pantry_recurring_remove_pick",
+            label="Remove a recurring item",
+            on_remove=_remove_recurring_item_and_invalidate,
+        )
+    else:
+        st.caption("_No recurring items yet._")
+
+    with st.form("recurring_add_form", clear_on_submit=True):
+        new_recurring = st.text_input("Add recurring item", placeholder="e.g. berries")
+        if st.form_submit_button("Add recurring item"):
+            name = new_recurring.strip()
+            if not name:
+                st.warning("Enter an item name.")
+            elif _append_recurring_item_idempotent(name):
+                st.success(f"Added “{name}” to recurring items.")
+                st.rerun()
+            else:
+                st.warning("Could not add — empty name or already on the list.")
+
+
+def _render_pantry_table(
+    pantry_entries: list,
+    *,
+    aisle_config: StoreAisleConfig,
+    search_query: str,
+    on_remove: Callable[[str], bool],
+) -> None:
+    """Grouped pantry list by store aisle with search and collapsible aisle groups."""
+    grouped_aisles = _group_pantry_items_by_store_aisle(pantry_entries, config=aisle_config)
+    visible_aisles = _filter_grouped_pantry_aisles(grouped_aisles, search_query)
+    searching = bool(search_query.strip())
+
+    if not grouped_aisles:
+        if pantry_entries:
+            st.caption("No pantry items matched a store aisle.")
+        else:
+            st.caption("No pantry items yet.")
+        return
+
+    if searching and not visible_aisles:
+        st.caption(f"No pantry items match “{search_query.strip()}”.")
+        return
+
+    for aisle_heading, items in visible_aisles:
+        title = f"{aisle_heading} ({len(items)})"
+        with st.expander(title, expanded=searching):
+            _render_pantry_items_with_inline_remove(
+                items,
+                aisle=aisle_heading,
+                on_remove=on_remove,
+            )
+
+
+def _render_pantry_add_form(*, aisle_config: StoreAisleConfig) -> None:
+    with st.form("pantry_add_form", clear_on_submit=True):
+        new_pantry_name = st.text_input("Add pantry item", placeholder="e.g. soy sauce")
+        new_pantry_aisle = st.selectbox(
+            "Store aisle",
+            options=list(aisle_config.aisle_order),
+            format_func=lambda aisle_id: aisle_label(aisle_id, config=aisle_config),
+            index=list(aisle_config.aisle_order).index("sauces/condiments")
+            if "sauces/condiments" in aisle_config.aisle_order
+            else 0,
+        )
+        if st.form_submit_button("Add to pantry", type="primary"):
+            name = new_pantry_name.strip()
+            if not name:
+                st.warning("Enter an item name.")
+            else:
+                aisle_name = aisle_label(new_pantry_aisle, config=aisle_config)
+                with loading_indicator("Adding to pantry…"):
+                    added = _append_pantry_item_idempotent(name, aisle_label=aisle_name)
+                if added:
+                    st.success(f"Added “{name}” to pantry ({aisle_name}).")
+                    st.rerun()
+                else:
+                    st.warning("Could not add — empty name or already in pantry.")
+
+
+def _render_staples_block() -> None:
+    st.markdown("### Pantry")
+    st.caption(_PANTRY_AISLE_CAPTION)
+    aisle_config = load_store_aisles()
+    try:
+        with loading_indicator("Loading pantry from Notion…"):
+            pantry_entries = _load_pantry_entries_from_notion()
+    except ValueError as exc:
+        st.error(str(exc))
+        pantry_entries = []
+
+    search_query = st.text_input(
+        "Search pantry",
+        placeholder="Filter by item name…",
+        key="pantry_staples_search",
+    )
+    _render_pantry_table(
+        pantry_entries,
+        aisle_config=aisle_config,
+        search_query=search_query,
+        on_remove=_remove_pantry_item_and_invalidate,
+    )
+    _render_pantry_add_form(aisle_config=aisle_config)
+
+
+def render_pantry_and_recurring() -> None:
+    st.caption(
+        "Recurring items are added to every new weekly list. "
+        "Pantry items are assumed on hand when building grocery lists.",
+    )
+
+    _render_recurring_block()
+    st.divider()
+    _render_staples_block()

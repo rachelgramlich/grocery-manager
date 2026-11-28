@@ -10,19 +10,19 @@ When the user names a **`/<kebab-case>`** workflow from **AGENTS.md** or asks to
 | Invoke | Prompt file (read this) |
 | --- | --- |
 | `/create-issues` | `.cursor/commands/shared/create-issues.md` |
-| `/triage-feedback-inbox` | `.cursor/commands/grocery-hub/triage-feedback-inbox.md` |
-| `/create-issues-from-backlog` | `.cursor/commands/grocery-hub/create-issues-from-backlog.md` |
-| `/app-review` | `.cursor/commands/grocery-hub/app-review.md` |
-| `/app-smoke` | `.cursor/commands/grocery-hub/app-smoke.md` |
-| `/grocery-quality-review` | `.cursor/commands/grocery-hub/grocery-quality-review.md` |
+| `/triage-feedback-inbox` | `.cursor/commands/grocery-manager/triage-feedback-inbox.md` |
+| `/create-issues-from-backlog` | `.cursor/commands/grocery-manager/create-issues-from-backlog.md` |
+| `/app-review` | `.cursor/commands/grocery-manager/app-review.md` |
+| `/app-smoke` | `.cursor/commands/grocery-manager/app-smoke.md` |
+| `/grocery-quality-review` | `.cursor/commands/grocery-manager/grocery-quality-review.md` |
 | `/architecture-review` | `.cursor/commands/shared/architecture-review.md` |
-| `/list-enhancements` | `.cursor/commands/grocery-hub/list-enhancements.md` |
+| `/list-enhancements` | `.cursor/commands/grocery-manager/list-enhancements.md` |
 | `/work-on-issue` | `.cursor/commands/shared/work-on-issue.md` |
 | `/tidy-project` | `.cursor/commands/shared/tidy-project.md` |
 | `/create-command` | `.cursor/commands/shared/create-command.md` |
-| `/performance-audit` | `.cursor/commands/grocery-hub/performance-audit.md` |
-| `/sync-store-aisles` | `.cursor/commands/grocery-hub/sync-store-aisles.md` |
+| `/performance-audit` | `.cursor/commands/grocery-manager/performance-audit.md` |
+| `/sync-store-aisles` | `.cursor/commands/grocery-manager/sync-store-aisles.md` |
 
 **Not a command file:** **`tidy-first`** is the **`.cursor/skills/tidy-first/SKILL.md`** skill (auto or manual), not a duplicate of **`/tidy-project`**.
 
-**Source layout:** canonical copies live under **`.cursor/commands/shared/`** (rg-ai) and **`.cursor/commands/grocery-hub/`**; **desktop** Cursor may also show **`.cursor/commands/<name>.md`** (symlinks) in the `/` picker.
+**Source layout:** canonical copies live under **`.cursor/commands/shared/`** (rg-ai) and **`.cursor/commands/grocery-manager/`**; **desktop** Cursor may also show **`.cursor/commands/<name>.md`** (symlinks) in the `/` picker.

@@ -1,1 +1,1 @@
-grocery-wizard/grocery-quality-review.md
+grocery-manager/grocery-quality-review.md

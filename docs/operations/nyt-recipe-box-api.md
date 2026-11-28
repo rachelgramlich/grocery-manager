@@ -1,11 +1,11 @@
 # NYT Cooking recipe box API (unofficial)
 
 Grocery Hub uses the same JSON endpoints as [cooking.nytimes.com](https://cooking.nytimes.com).
-`NYTCookingClient` in `src/grocery_hub/integrations/nyt_cooking.py` supports **read** (sync to Notion) and **write** (save, folders).
+`NYTCookingClient` in `src/grocery_manager/integrations/nyt_cooking.py` supports **read** (sync to Notion) and **write** (save, folders).
 
 ## Credentials
 
-`NYT_S_COOKIE` and `NYT_REGI_ID` (or `NYT_USER_ID`) in `.env` or Cloud Agent secrets. See `src/grocery_hub/README.md`.
+`NYT_S_COOKIE` and `NYT_REGI_ID` (or `NYT_USER_ID`) in `.env` or Cloud Agent secrets. See `src/grocery_manager/README.md`.
 
 ## Write operations
 

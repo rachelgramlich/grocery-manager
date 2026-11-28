@@ -1,1 +1,1 @@
-grocery-wizard/create-issues-from-backlog.md
+grocery-manager/create-issues-from-backlog.md
