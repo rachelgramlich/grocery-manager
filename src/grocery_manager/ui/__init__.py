@@ -1,1 +1,1 @@
-"""Streamlit UI package for Grocery Hub."""
+"""Streamlit UI package for Grocery Manager."""

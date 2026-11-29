@@ -32,7 +32,7 @@ def _issue_body_shell(*, surface: str | None, timestamp: str) -> tuple[list[str]
     lines = [f"**Submitted:** {timestamp}"]
     if surface:
         lines.append(f"**Surface:** {surface}")
-    footer = "_Auto-filed from Grocery Hub Send feedback._"
+    footer = "_Auto-filed from Grocery Manager Send feedback._"
     return lines, footer
 
 

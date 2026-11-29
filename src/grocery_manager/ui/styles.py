@@ -1,4 +1,4 @@
-"""Inject Grocery Hub theme CSS once per process."""
+"""Inject Grocery Manager theme CSS once per process."""
 
 from __future__ import annotations
 

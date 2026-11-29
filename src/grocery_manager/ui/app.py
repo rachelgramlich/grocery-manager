@@ -1,4 +1,4 @@
-"""Streamlit UI for Grocery Hub."""
+"""Streamlit UI for Grocery Manager."""
 
 from __future__ import annotations
 
@@ -171,7 +171,7 @@ def main() -> None:
     ensure_streamlit_secrets_symlink()
     warn_if_missing_github_feedback_token_when_deployed()
     st.set_page_config(
-        page_title="Grocery Hub",
+        page_title="Grocery Manager",
         page_icon="🛒",
         layout="centered",
     )

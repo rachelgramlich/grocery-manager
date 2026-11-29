@@ -1,4 +1,4 @@
-"""Grocery Hub Streamlit theme tokens, contrast checks, and injected CSS.
+"""Grocery Manager Streamlit theme tokens, contrast checks, and injected CSS.
 
 CSS targets Streamlit widget roots (``stTextInput``, ``stMultiSelect``, etc.) and
 shared Base Web nodes (``data-baseweb="input"``, ``select``, ``tag``) so new widgets
