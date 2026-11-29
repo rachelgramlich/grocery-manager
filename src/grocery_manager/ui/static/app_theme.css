@@ -73,7 +73,7 @@
         }
 
         .gw-app-title__grocery,
-        .gw-app-title__hub {
+        .gw-app-title__manager {
             display: inline-block;
             font-weight: 800;
             letter-spacing: -0.03em;
@@ -96,7 +96,7 @@
             paint-order: stroke fill;
         }
 
-        .gw-app-title__hub {
+        .gw-app-title__manager {
             font-size: clamp(2.15rem, 8vw, 3.05rem);
             background-image: linear-gradient(
                 155deg,

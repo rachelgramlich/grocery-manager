@@ -40,6 +40,6 @@ def enforce_access_gate(config: Config | None = None) -> None:
 
     email = (st.user.email or "").strip().lower()
     if email not in allowlist:
-        st.error("This Google account is not authorized to use Grocery Hub.")
+        st.error("This Google account is not authorized to use Grocery Manager.")
         st.button("Log out", on_click=st.logout)
         st.stop()
