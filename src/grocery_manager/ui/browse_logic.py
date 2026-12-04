@@ -58,8 +58,15 @@ _SESSION_APPLIED = "browse_applied_filters"
 _SESSION_SORT_SEED = "browse_sort_seed"
 _SESSION_VISIBLE_COUNT = "browse_visible_count"
 _SESSION_ADD_CONFIRMATION = "browse_last_add_confirmation"
+_SESSION_SEARCH_EPOCH = "browse_search_epoch"
 _SESSION_RESERVED_KEYS = frozenset(
-    {_SESSION_APPLIED, _SESSION_SORT_SEED, _SESSION_VISIBLE_COUNT, _SESSION_ADD_CONFIRMATION},
+    {
+        _SESSION_APPLIED,
+        _SESSION_SORT_SEED,
+        _SESSION_VISIBLE_COUNT,
+        _SESSION_ADD_CONFIRMATION,
+        _SESSION_SEARCH_EPOCH,
+    },
 )
 
 
@@ -136,6 +143,13 @@ def clear_browse_widget_session_state(session_state: Any) -> None:
     ]
     for key in to_delete:
         del session_state[key]
+    # New widget key so the search box visibly empties (deleting state alone leaves stale text).
+    session_state[_SESSION_SEARCH_EPOCH] = int(session_state.get(_SESSION_SEARCH_EPOCH, 0)) + 1
+
+
+def browse_search_widget_key(session_state: Any, base_key: str) -> str:
+    """Streamlit key for the search box; changes on Reset so the text clears."""
+    return f"{base_key}_{int(session_state.get(_SESSION_SEARCH_EPOCH, 0))}"
 
 
 def browse_session_applied_key() -> str:

@@ -214,3 +214,16 @@ def test_meal_slot_thumb_html_image_and_placeholder() -> None:
     with_image = _recipe("A", page_id="a", image="https://example.com/a.jpg")
     assert 'src="https://example.com/a.jpg"' in render_meal_slot_thumb_html(with_image)
     assert "gw-meal-slot-thumb-empty" in render_meal_slot_thumb_html(None)
+
+
+def test_reset_changes_search_widget_key() -> None:
+    from src.grocery_manager.ui.browse_logic import (
+        browse_search_widget_key,
+        clear_browse_widget_session_state,
+    )
+
+    state: dict = {"browse_search_0": "soup"}
+    before = browse_search_widget_key(state, "browse_search")
+    clear_browse_widget_session_state(state)
+    assert "browse_search_0" not in state
+    assert browse_search_widget_key(state, "browse_search") != before

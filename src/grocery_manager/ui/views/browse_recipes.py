@@ -19,6 +19,7 @@ from src.grocery_manager.ui.browse_logic import (
     applied_to_dict,
     browse_recipe_can_add,
     browse_recipes_for_applied,
+    browse_search_widget_key,
     browse_session_add_confirmation_key,
     browse_session_applied_key,
     browse_session_sort_seed_key,
@@ -183,7 +184,10 @@ def render_browse_recipes() -> None:
 
     search_query = st.text_input(
         "Search recipes",
-        key=control_streamlit_key(CONTROL_BROWSE_SEARCH),
+        key=browse_search_widget_key(
+            st.session_state,
+            control_streamlit_key(CONTROL_BROWSE_SEARCH),
+        ),
         placeholder="Search recipes by name…",
         label_visibility="collapsed",
     ).strip()
