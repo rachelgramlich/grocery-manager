@@ -52,6 +52,7 @@ BLOCK_PANTRY_STAPLES: Final = "pantry.staples"
 
 BLOCK_BROWSE_FILTERS: Final = "browse.filters"
 BLOCK_BROWSE_GRID: Final = "browse.grid"
+CONTROL_BROWSE_SEARCH: Final = "browse.search"
 CONTROL_BROWSE_APPLY: Final = "browse.apply"
 CONTROL_BROWSE_RESET: Final = "browse.reset"
 CONTROL_BROWSE_LOAD_MORE: Final = "browse.load_more"

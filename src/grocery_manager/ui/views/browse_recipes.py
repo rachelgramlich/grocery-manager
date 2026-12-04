@@ -11,6 +11,7 @@ from src.grocery_manager.planning.meal_planner import build_ingredient_index
 from src.grocery_manager.recipes.recipe_meal_plan_stats import meal_plan_status_column_name
 from src.grocery_manager.ui.browse_logic import (
     BROWSE_EMPTY_FILTER_HTML,
+    BROWSE_EMPTY_SEARCH_HTML,
     BROWSE_FILTER_KEY_PREFIX,
     BROWSE_PAGE_SIZE,
     BrowseAppliedFilters,
@@ -18,6 +19,7 @@ from src.grocery_manager.ui.browse_logic import (
     applied_to_dict,
     browse_recipe_can_add,
     browse_recipes_for_applied,
+    browse_search_widget_key,
     browse_session_add_confirmation_key,
     browse_session_applied_key,
     browse_session_sort_seed_key,
@@ -39,6 +41,7 @@ from src.grocery_manager.ui.ids import (
     CONTROL_BROWSE_FILTERS_INCLUDE_PAUSED,
     CONTROL_BROWSE_LOAD_MORE,
     CONTROL_BROWSE_RESET,
+    CONTROL_BROWSE_SEARCH,
     control_streamlit_key,
 )
 from src.grocery_manager.ui.ingredient_index_warm import (
@@ -112,10 +115,14 @@ def _render_browse_grid(
     *,
     limit: int,
     status_column: str | None,
+    searching: bool = False,
 ) -> None:
     visible = display_recipes[:limit]
     if not visible:
-        st.markdown(BROWSE_EMPTY_FILTER_HTML, unsafe_allow_html=True)
+        st.markdown(
+            BROWSE_EMPTY_SEARCH_HTML if searching else BROWSE_EMPTY_FILTER_HTML,
+            unsafe_allow_html=True,
+        )
         return
 
     schema = get_db().schema
@@ -174,6 +181,16 @@ def render_browse_recipes() -> None:
 
     schema = db.schema
     filter_columns = [*schema.filter_columns, *schema.checkbox_columns]
+
+    search_query = st.text_input(
+        "Search recipes",
+        key=browse_search_widget_key(
+            st.session_state,
+            control_streamlit_key(CONTROL_BROWSE_SEARCH),
+        ),
+        placeholder="Search recipes by name…",
+        label_visibility="collapsed",
+    ).strip()
 
     with st.container(border=True):
         st.markdown(
@@ -251,6 +268,7 @@ def render_browse_recipes() -> None:
         applied,
         ingredient_index=ingredient_index,
         sort_seed=sort_seed,
+        search_query=search_query,
     )
     total = len(display_recipes)
     showing = min(visible_limit, total)
@@ -262,7 +280,12 @@ def render_browse_recipes() -> None:
 
     status_column = meal_plan_status_column_name(db)
     with st.container(key="browse_grid"):
-        _render_browse_grid(display_recipes, limit=visible_limit, status_column=status_column)
+        _render_browse_grid(
+            display_recipes,
+            limit=visible_limit,
+            status_column=status_column,
+            searching=bool(search_query),
+        )
 
     if visible_limit < total and st.button(
         "Load more",

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import streamlit as st
 
 from src.grocery_manager.config import load_config
+from src.grocery_manager.integrations.notion import recipe_lookup_key
 from src.grocery_manager.planning.meal_planner import (
     MealPlanFilters,
     build_ingredient_index,
@@ -26,6 +27,7 @@ from src.grocery_manager.recipes.recipe_meal_plan_stats import (
     resolve_slot_origins_for_plan,
     suggestion_rejections_column_name,
 )
+from src.grocery_manager.ui.browse_logic import render_meal_slot_thumb_html
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.db_access import get_db
 from src.grocery_manager.ui.dev_jumps import (
@@ -878,6 +880,7 @@ def _render_built_plan_meals(
             context="meals",
         )
         st.markdown('<p class="gw-meal-slot-list" aria-hidden="true"></p>', unsafe_allow_html=True)
+        recipes_by_key = {recipe_lookup_key(recipe.name): recipe for recipe in all_recipes}
         for index, name in enumerate(current_plan, start=1):
             # Desktop: ``st.columns``; mobile stacks via CSS ``display: block`` (#378).
             with st.container(key=f"meal_slot_row_{index}"):
@@ -887,8 +890,10 @@ def _render_built_plan_meals(
                 )
                 meal_col, actions_col = st.columns([1, 1], vertical_alignment="top")
                 with meal_col:
+                    thumb = render_meal_slot_thumb_html(recipes_by_key.get(recipe_lookup_key(name)))
                     st.markdown(
                         f'<p class="gw-meal-slot-label">'
+                        f"{thumb}"
                         f'<span class="gw-meal-slot-title">{index}.</span> '
                         f'<span class="gw-meal-slot-recipe">{html.escape(name)}</span></p>',
                         unsafe_allow_html=True,
