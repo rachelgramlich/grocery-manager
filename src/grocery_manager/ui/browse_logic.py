@@ -50,6 +50,9 @@ def recipe_displayable_image_url(recipe: Recipe) -> str | None:
 
 
 BROWSE_FILTER_KEY_PREFIX = "browse"
+BROWSE_EMPTY_SEARCH_HTML: Final[str] = (
+    '<p class="gw-browse-empty">No recipes match your search and filters.</p>'
+)
 
 _SESSION_APPLIED = "browse_applied_filters"
 _SESSION_SORT_SEED = "browse_sort_seed"
@@ -169,6 +172,19 @@ def browse_recipe_can_add(recipe: Recipe, *, status_column: str | None) -> tuple
     return False, "Deprecated recipes cannot be added to your week."
 
 
+def recipe_matches_search(recipe: Recipe, query: str) -> bool:
+    """Case-insensitive name match; every whitespace-separated term must appear."""
+    terms = query.casefold().split()
+    name = (recipe.name or "").casefold()
+    return all(term in name for term in terms)
+
+
+def filter_recipes_by_search(recipes: list[Recipe], query: str) -> list[Recipe]:
+    if not query.strip():
+        return recipes
+    return [recipe for recipe in recipes if recipe_matches_search(recipe, query)]
+
+
 def browse_recipes_for_applied(
     recipes: list[Recipe],
     db: NotionRecipesDB,
@@ -176,8 +192,9 @@ def browse_recipes_for_applied(
     *,
     ingredient_index: dict[str, set[str]] | None,
     sort_seed: int,
+    search_query: str = "",
 ) -> list[Recipe]:
-    """Filter and sort the recipe library for the browse grid."""
+    """Filter, search by name, and sort the recipe library for the browse grid."""
     schema_columns = db.schema.all_columns
     filtered = filter_recipes(
         recipes,
@@ -193,6 +210,7 @@ def browse_recipes_for_applied(
     ]
     if applied.has_image:
         filtered = [recipe for recipe in filtered if recipe_displayable_image_url(recipe)]
+    filtered = filter_recipes_by_search(filtered, search_query)
     selection_column = selection_count_column_name(db)
     rejections_column = rejection_count_column_name(db)
     return sort_browse_recipes(
@@ -253,6 +271,15 @@ def render_browse_tile_media_html(
             "<span>Photo in Notion</span></div>"
         )
     return '<div class="gw-browse-tile-placeholder"><span>No photo</span></div>'
+
+
+def render_meal_slot_thumb_html(recipe: Recipe | None) -> str:
+    """Small photo (or placeholder) shown beside a meal name in the weekly plan."""
+    url = recipe_displayable_image_url(recipe) if recipe else None
+    if url:
+        safe_url = html.escape(url, quote=True)
+        return f'<img class="gw-meal-slot-thumb" src="{safe_url}" alt="" loading="lazy" />'
+    return '<span class="gw-meal-slot-thumb gw-meal-slot-thumb-empty" aria-hidden="true"></span>'
 
 
 def render_browse_card_box_html(

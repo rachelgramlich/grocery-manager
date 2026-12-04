@@ -27,7 +27,7 @@ from src.grocery_manager.config import (
     warn_if_missing_github_feedback_token_when_deployed,
 )
 from src.grocery_manager.ui.access_gate import enforce_access_gate
-from src.grocery_manager.ui.app_title import render_app_title
+from src.grocery_manager.ui.app_title import render_app_title, render_notion_hub_link
 from src.grocery_manager.ui.components.dropdown_dismiss import install_dropdown_dismiss
 from src.grocery_manager.ui.components.feedback import render_feedback_controls
 from src.grocery_manager.ui.components.loading import loading_indicator, mount_global_loading_banner
@@ -178,6 +178,7 @@ def main() -> None:
     inject_app_styles()
     enforce_access_gate()
     render_app_title()
+    render_notion_hub_link()
     mount_global_loading_banner()
 
     _init_page_navigation_state()

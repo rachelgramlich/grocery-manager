@@ -256,6 +256,24 @@
             text-indent: -1.35rem;
         }
 
+        p.gw-notion-hub-link {
+            text-align: center;
+            margin: -0.5rem 0 0.75rem 0;
+            font-size: 0.85rem;
+        }
+
+        .gw-meal-slot-thumb {
+            display: inline-block;
+            width: 3rem;
+            height: 3rem;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            vertical-align: middle;
+            text-indent: 0;
+            margin: 0 0.35rem 0 0.1rem;
+            background: #f3d4e6;
+        }
+
         p.gw-meal-slot-label .gw-meal-slot-title {
             color: inherit;
             font-weight: inherit;

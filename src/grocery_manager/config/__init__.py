@@ -81,6 +81,10 @@ class Config(BaseSettings):
         validation_alias="DEFAULT_MEALS",
     )
     dev_ui_enabled: bool = Field(default=False, validation_alias="DEV_UI")
+    notion_hub_url: str | None = Field(
+        default="https://app.notion.com/p/Grocery-Manager-41deab9e0539804fbfffe9608f24634b",
+        validation_alias="NOTION_HUB_URL",
+    )
     notion_data_source_id: str | None = Field(
         default=None,
         validation_alias="NOTION_DATA_SOURCE_ID",

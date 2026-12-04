@@ -189,3 +189,28 @@ def test_render_browse_grid_html_shows_notion_only_when_no_url() -> None:
     assert "Photo in Notion" in html
     assert "gw-browse-tile-not-loaded" in html
     assert "No photo" not in html
+
+
+def test_recipe_search_matches_all_terms_case_insensitive() -> None:
+    from src.grocery_manager.ui.browse_logic import filter_recipes_by_search
+
+    recipes = [
+        _recipe("Lemon Chicken Soup", page_id="a"),
+        _recipe("Chicken Tacos", page_id="b"),
+    ]
+    assert [r.name for r in filter_recipes_by_search(recipes, "chicken")] == [
+        "Lemon Chicken Soup",
+        "Chicken Tacos",
+    ]
+    assert [r.name for r in filter_recipes_by_search(recipes, "SOUP lemon")] == [
+        "Lemon Chicken Soup",
+    ]
+    assert filter_recipes_by_search(recipes, "  ") == recipes
+
+
+def test_meal_slot_thumb_html_image_and_placeholder() -> None:
+    from src.grocery_manager.ui.browse_logic import render_meal_slot_thumb_html
+
+    with_image = _recipe("A", page_id="a", image="https://example.com/a.jpg")
+    assert 'src="https://example.com/a.jpg"' in render_meal_slot_thumb_html(with_image)
+    assert "gw-meal-slot-thumb-empty" in render_meal_slot_thumb_html(None)
