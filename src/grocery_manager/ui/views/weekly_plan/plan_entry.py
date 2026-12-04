@@ -893,8 +893,8 @@ def _render_built_plan_meals(
                     thumb = render_meal_slot_thumb_html(recipes_by_key.get(recipe_lookup_key(name)))
                     st.markdown(
                         f'<p class="gw-meal-slot-label">'
+                        f"{thumb}"
                         f'<span class="gw-meal-slot-title">{index}.</span> '
-                        f"{thumb} "
                         f'<span class="gw-meal-slot-recipe">{html.escape(name)}</span></p>',
                         unsafe_allow_html=True,
                     )

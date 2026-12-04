@@ -252,8 +252,6 @@
             overflow-wrap: anywhere;
             word-break: break-word;
             white-space: normal;
-            padding-left: 1.35rem;
-            text-indent: -1.35rem;
         }
 
         p.gw-notion-hub-link {
@@ -262,15 +260,17 @@
             font-size: 0.85rem;
         }
 
-        .gw-meal-slot-thumb {
-            display: inline-block;
-            width: 3rem;
-            height: 3rem;
+        /* Meal photo: wide 16:9 banner above the name, buttons underneath. */
+        [data-testid="stMarkdownContainer"] p.gw-meal-slot-label .gw-meal-slot-thumb {
+            display: block;
+            width: 100%;
+            max-width: 22rem !important;
+            aspect-ratio: 16 / 9;
+            height: auto;
             object-fit: cover;
-            border-radius: 0.5rem;
-            vertical-align: middle;
+            border-radius: 0.75rem;
             text-indent: 0;
-            margin: 0 0.35rem 0 0.1rem;
+            margin: 0.25rem 0 0.4rem 0;
             background: #f3d4e6;
         }
 
@@ -317,7 +317,7 @@
         }
 
         [data-testid="stHorizontalBlock"]:has(p.gw-meal-slot-label) [data-testid="stColumn"]:first-child {
-            flex: 1 1 18rem !important;
+            flex: 1 1 100% !important;
             min-width: 0 !important;
             max-width: 100% !important;
         }
@@ -392,8 +392,10 @@
             min-width: 11.25rem !important;
         }
 
-        [data-testid="stHorizontalBlock"]:has(p.gw-meal-slot-label) [data-testid="stColumn"]:last-child .stPopover button {
+        [data-testid="stHorizontalBlock"]:has(p.gw-meal-slot-label) [data-testid="stColumn"]:last-child .stPopover button,
+        [data-testid="stHorizontalBlock"]:has(p.gw-meal-slot-label) [data-testid="stColumn"]:last-child .stButton button {
             min-width: 11.25rem !important;
+            justify-content: center !important;
         }
 
         [data-testid="stHorizontalBlock"]:has(p.gw-meal-slot-label) [data-testid="stColumn"]:last-child button p,
@@ -1040,6 +1042,16 @@
             p.gw-meal-slot-label {
                 padding-left: 0;
                 text-indent: 0;
+            }
+
+            /* Phones: swap + choose sit side by side under the photo, flush with its left edge. */
+            [data-testid="stHorizontalBlock"]:has(p.gw-meal-slot-label) [data-testid="stColumn"]:last-child .stPopover button,
+            [data-testid="stHorizontalBlock"]:has(p.gw-meal-slot-label) [data-testid="stColumn"]:last-child .stButton button {
+                min-width: 9.5rem !important;
+            }
+
+            [class*="st-key-meal_slot_action_row"] {
+                margin-left: 0 !important;
             }
 
             p.gw-meal-slot-label .gw-meal-slot-title {
