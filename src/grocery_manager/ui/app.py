@@ -167,7 +167,7 @@ def _render_page_title(active_slug: str) -> None:
     label = page_label_for_slug(active_slug)
     if label:
         st.markdown(
-            f'<h1 class="gw-page-title">{html.escape(label)}</h1>',
+            f'<h1 class="gw-page-title">{html.escape(label.title())}</h1>',
             unsafe_allow_html=True,
         )
 
@@ -193,7 +193,7 @@ def main() -> None:
     st.set_page_config(
         page_title="Grocery Manager",
         page_icon="🛒",
-        layout="centered",
+        layout="wide",  # same as Gift Manager
         initial_sidebar_state="auto",  # open on desktop, collapsed on phones (as in Gift)
     )
     inject_app_styles()

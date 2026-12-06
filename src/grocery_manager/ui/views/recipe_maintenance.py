@@ -108,7 +108,7 @@ def _render_meal_plan_status_section(db: NotionRecipesDB, recipes: list[Recipe])
         "Set **Active**, **Favorite**, **Paused**, or **Deprecated** for any recipe in Notion. "
         "This does not change your weekly meal list — only how recipes appear in future planning.",
     )
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_1"):
         render_meal_plan_status_unavailable(db)
         status_context = meal_plan_status_editor_context(db)
         if status_context is not None and recipes:
@@ -178,7 +178,7 @@ def render_recipe_maintenance() -> None:
         not invalid_dinner_category and not legacy_protein_none and not missing_metadata
     )
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_2"):
         st.markdown("**Standard metadata repair**")
         st.caption(
             "1) Set **N/A** on Dinner/Lunch Category for non-main meals, 2) rewrite Protein "
@@ -225,7 +225,7 @@ def render_recipe_maintenance() -> None:
                 runner=_repair_runner,
             )
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_3"):
         st.markdown("**Set Dinner/Lunch Category to N/A (desserts / drinks / breakfast)**")
         st.caption(
             "Keeps **N/A** as the meaningful value for non-main meals; replaces wrong tags "
@@ -258,7 +258,7 @@ def render_recipe_maintenance() -> None:
                 runner=_strip_runner,
             )
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_4"):
         st.markdown("**Reclassify NYT-synced recipes**")
         st.caption(
             "For rows with **Synced from NYT recipe box** checked: re-infers **Meal** from title "
@@ -314,7 +314,7 @@ def render_recipe_maintenance() -> None:
 
     st.markdown("### Automatic backfill")
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_5"):
         st.markdown("**Backfill missing ingredients**")
         st.caption("Recipes with a link but empty Ingredients column.")
         if not schema.ingredients_column:
@@ -345,7 +345,7 @@ def render_recipe_maintenance() -> None:
                     runner=_ingredients_runner,
                 )
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_6"):
         st.markdown("**Backfill missing metadata**")
         st.caption(
             "Fills **empty** Meal, Cuisine, Protein, and **Dinner/Lunch Category** for **Dinner** "
@@ -378,7 +378,7 @@ def render_recipe_maintenance() -> None:
 
             _run_backfill_with_progress(label="Metadata backfill", runner=_metadata_runner)
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_7"):
         st.markdown("**Backfill missing cover images**")
         image_column = schema.image_column
         if not image_column:
@@ -424,7 +424,7 @@ def render_recipe_maintenance() -> None:
     st.markdown("### Manual backfill in Notion")
     st.caption("Open a filtered database view to edit rows yourself.")
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_8"):
         st.markdown("**Write ingredients in Notion**")
         st.caption(
             "Filter: **Link** is empty and **Ingredients** is empty — rows we cannot "
@@ -446,7 +446,7 @@ def render_recipe_maintenance() -> None:
                     disabled=not manual_ingredients,
                 )
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_recipe_maintenance_9"):
         st.markdown("**Review checkbox columns in Notion**")
         if not checkbox_names:
             st.info("This Notion database has no checkbox review columns.")

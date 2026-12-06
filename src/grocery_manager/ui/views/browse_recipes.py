@@ -190,7 +190,7 @@ def render_browse_recipes() -> None:
         label_visibility="collapsed",
     ).strip()
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_browse_recipes_1"):
         st.markdown(
             '<p class="gw-heading-subsection" id="browse-filters">Filters</p>',
             unsafe_allow_html=True,
