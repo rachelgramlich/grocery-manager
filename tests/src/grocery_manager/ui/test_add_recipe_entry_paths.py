@@ -8,7 +8,7 @@ from ui_source import add_recipe_page_source, ui_source
 def test_add_recipe_surfaces_three_entry_paths_without_collapsed_expanders() -> None:
     source = ui_source()
     assert "Choose one of three ways to add recipes to Notion." in source
-    assert source.count("st.container(border=True)") >= 3
+    assert source.count("st.container(border=True, key=") >= 3
     assert "**Recipe URL**" in source
     assert "**Sync from NYT Cooking**" in source
     assert "Sync a NYT Cooking recipe-box folder." in source

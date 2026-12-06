@@ -193,7 +193,7 @@ def main() -> None:
     st.set_page_config(
         page_title="Grocery Manager",
         page_icon="🛒",
-        layout="centered",
+        layout="wide",  # same as Gift Manager
         initial_sidebar_state="auto",  # open on desktop, collapsed on phones (as in Gift)
     )
     inject_app_styles()

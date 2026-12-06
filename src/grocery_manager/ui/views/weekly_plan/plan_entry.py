@@ -239,7 +239,7 @@ def _render_filtered_recipe_picker(
         ingredient_index=resolved_index,
     )
     matching_names = [recipe.name for recipe in pool]
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_plan_entry_1"):
         st.markdown("**Matching recipes**")
         st.caption("Recipes that match the filters above.")
         if not matching_names:

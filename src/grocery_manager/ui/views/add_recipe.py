@@ -40,7 +40,7 @@ def render_add_recipe() -> None:
     schema = db.schema
     previews = st.session_state.get("preview_recipes", [])
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_add_recipe_1"):
         st.markdown("**Recipe URL**")
         st.caption("Paste a link to pull in name and ingredients, then save to Notion.")
         urls_text = st.text_area(
@@ -59,7 +59,7 @@ def render_add_recipe() -> None:
                 previews = st.session_state["preview_recipes"]
         _render_previews_for_entry(db, schema, previews, _ENTRY_PATH_URL)
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_add_recipe_2"):
         st.markdown("**Type it in myself**")
         st.caption("Start from a blank recipe and fill in the details.")
         if st.button(
@@ -83,7 +83,7 @@ def render_add_recipe() -> None:
             previews = st.session_state["preview_recipes"]
         _render_previews_for_entry(db, schema, previews, _ENTRY_PATH_MANUAL)
 
-    with st.container(border=True):
+    with st.container(border=True, key="gw_card_add_recipe_3"):
         st.markdown("**Sync from NYT Cooking**")
         st.caption("Sync a NYT Cooking recipe-box folder.")
         render_nyt_sync_controls()
