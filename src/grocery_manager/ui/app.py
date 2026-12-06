@@ -167,7 +167,7 @@ def _render_page_title(active_slug: str) -> None:
     label = page_label_for_slug(active_slug)
     if label:
         st.markdown(
-            f'<h1 class="gw-page-title">{html.escape(label)}</h1>',
+            f'<h1 class="gw-page-title">{html.escape(label.title())}</h1>',
             unsafe_allow_html=True,
         )
 
