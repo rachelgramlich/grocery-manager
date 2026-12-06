@@ -14,7 +14,7 @@ def test_weekly_page_is_first_and_default() -> None:
     assert 'PAGE_LABEL_WEEKLY: Final = "Create weekly plan"' in nav
     assert "PAGE_PICKER_LABELS" in nav
     app = app_source()
-    assert "st.segmented_control(" in app
+    assert "st.radio(" in app
     assert "_init_page_navigation_state()" in app
     assert "if active_slug == PAGE_SLUG_WEEKLY:" in app
     assert "render_create_weekly_plan()" in app

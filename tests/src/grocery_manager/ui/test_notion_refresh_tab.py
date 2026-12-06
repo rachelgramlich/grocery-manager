@@ -17,18 +17,19 @@ def test_notion_refresh_uses_on_click_not_inline_rerun() -> None:
     assert "st.rerun()" not in refresh_block
     assert "Recipes load from Notion" not in app
     assert "render_app_title()" in app
-    assert "st.columns(2" in refresh_block
+    assert "render_notion_hub_link()" in refresh_block
     assert 'key="gw_global_header"' in refresh_block
     assert 'width="stretch"' in app
 
 
-def test_notion_refresh_controls_render_above_page_picker() -> None:
-    """Match established layout: refresh row under title, page picker below it."""
+def test_notion_refresh_controls_render_below_sidebar_page_links() -> None:
+    """Gift Manager layout: sidebar brand, page links, then refresh / Notion / feedback."""
     app = app_source()
-    main_body = app.split("def main() -> None:")[1].split('if __name__ == "__main__"')[0]
-    picker_idx = main_body.index("_render_page_picker(")
-    refresh_idx = main_body.index("_render_global_header_controls(")
-    assert refresh_idx < picker_idx
+    sidebar = app.split("def _render_sidebar(")[1].split("def _render_page_body(")[0]
+    title_idx = sidebar.index("render_app_title()")
+    picker_idx = sidebar.index("_render_page_picker(")
+    refresh_idx = sidebar.index("_render_global_header_controls(")
+    assert title_idx < picker_idx < refresh_idx
 
 
 def test_active_page_render_is_keyed_container() -> None:

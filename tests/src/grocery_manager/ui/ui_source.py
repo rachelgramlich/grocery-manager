@@ -124,11 +124,11 @@ def apptest_page_picker(at):
     from src.grocery_manager.ui.ids import CONTROL_GLOBAL_PAGE_PICKER, control_streamlit_key
 
     key = control_streamlit_key(CONTROL_GLOBAL_PAGE_PICKER)
-    return next(sc for sc in at.segmented_control if sc.key == key)
+    return next(r for r in at.radio if r.key == key)
 
 
 def apptest_open_page(at, page_label: str, *, timeout: int = 60) -> None:
-    """Switch pages via the top segmented page picker."""
+    """Switch pages via the sidebar page links (radio)."""
     apptest_page_picker(at).set_value(page_label).run(timeout=timeout)
 
 

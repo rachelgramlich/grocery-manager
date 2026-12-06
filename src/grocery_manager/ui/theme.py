@@ -490,11 +490,16 @@ def app_theme_css(tokens: ThemeTokens = GW_THEME) -> str:
             line-height: 1 !important;
         }}
 
-        [data-testid="stToolbar"], footer, #MainMenu {{
+        /* Hide Streamlit's menu and deploy chrome, but keep the sidebar expand arrow
+           (the page links live in the sidebar, so phones need it to open). */
+        footer, #MainMenu {{
             visibility: hidden;
         }}
-        [data-testid="stToolbar"] {{
-            height: 0;
+        [data-testid="stToolbarActions"],
+        [data-testid="stMainMenu"],
+        [data-testid="stAppDeployButton"],
+        [data-testid="stStatusWidget"] {{
+            display: none !important;
         }}
         </style>
         """

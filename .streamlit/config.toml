@@ -1,16 +1,26 @@
+# Same token roles as Gift Manager's config.toml (see docs/UI_SHELL.md); pink accent.
 [theme]
 base = "light"
 primaryColor = "#8b1a5c"
 backgroundColor = "#ffe4f0"
 secondaryBackgroundColor = "#fff9fc"
 textColor = "#5c1040"
+linkColor = "#8b1a5c"
+borderColor = "#d48aad"
+baseRadius = "10px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#fff9fc"
+secondaryBackgroundColor = "#ffffff"
 
 [browser]
 gatherUsageStats = false
 
-# Custom in-app navigation (segmented control); ignore auto `pages/` sidebar.
+# Pages are picked from the sidebar page links (radio), not Streamlit's auto `pages/` nav.
 [client]
 showSidebarNavigation = false
+toolbarMode = "minimal"
 
 # Community Cloud shares one inotify limit per host; the watchdog watcher
 # exhausts it ("inotify instance limit reached"). Deployed apps need no hot reload.
