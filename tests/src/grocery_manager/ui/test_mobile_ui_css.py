@@ -46,7 +46,7 @@ def test_app_theme_css_includes_mobile_pass_hooks() -> None:
 def test_app_exposes_page_picker_css_anchor() -> None:
     app = app_source()
     assert "gw-global-page-picker-anchor" in app
-    picker_idx = app.index("st.segmented_control(")
+    picker_idx = app.index("st.radio(")
     anchor_idx = app.index("gw-global-page-picker-anchor")
     assert anchor_idx < picker_idx
 

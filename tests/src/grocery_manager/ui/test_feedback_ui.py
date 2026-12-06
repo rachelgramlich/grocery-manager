@@ -85,12 +85,14 @@ def test_feedback_submit_files_github_issue() -> None:
     assert any("Thanks" in s.value and "#42" in s.value for s in at.success)
 
 
-def test_feedback_control_placed_before_page_picker() -> None:
+def test_feedback_control_sits_in_sidebar_below_page_links() -> None:
+    """Gift Manager layout (docs/UI_SHELL.md): page links first, then refresh/Notion/feedback."""
     app = app_source()
-    main_body = app.split("def main() -> None:")[1].split('if __name__ == "__main__"')[0]
-    header_idx = main_body.index("_render_global_header_controls")
-    picker_idx = main_body.index("_render_page_picker(")
-    assert header_idx < picker_idx
+    sidebar = app.split("def _render_sidebar(")[1].split("def _render_page_body(")[0]
+    assert "with st.sidebar:" in sidebar
+    picker_idx = sidebar.index("_render_page_picker(")
+    header_idx = sidebar.index("_render_global_header_controls(")
+    assert picker_idx < header_idx
 
     feedback_source = feedback_component_source()
     assert 'st.popover(\n        "Send feedback"' in feedback_source

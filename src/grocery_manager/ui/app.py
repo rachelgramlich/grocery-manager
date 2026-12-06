@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import os
 import sys
 from pathlib import Path
@@ -116,32 +117,31 @@ def _refresh_notion_cache_from_ui() -> None:
 
 
 def _render_global_header_controls(*, surface: str | None) -> None:
-    """Refresh and feedback under the app title, above the page picker."""
+    """Sidebar utilities under the page links: refresh, Notion hub, feedback (as in Gift)."""
     with st.container(key="gw_global_header"):
         st.markdown(
             '<p class="gw-global-header-actions" aria-hidden="true"></p>',
             unsafe_allow_html=True,
         )
-        refresh_col, feedback_col = st.columns(2, gap="small")
-        with refresh_col:
-            st.button(
-                "Refresh from Notion",
-                key=control_streamlit_key(CONTROL_GLOBAL_REFRESH),
-                type="secondary",
-                use_container_width=True,
-                help="Reload recipes, pantry, saved plans, and database column options from Notion",
-                on_click=_refresh_notion_cache_from_ui,
-            )
-        with feedback_col:
-            render_feedback_controls(surface=surface, control_id=CONTROL_GLOBAL_FEEDBACK)
+        st.button(
+            "Refresh from Notion",
+            key=control_streamlit_key(CONTROL_GLOBAL_REFRESH),
+            type="secondary",
+            width="stretch",
+            help="Reload recipes, pantry, saved plans, and database column options from Notion",
+            on_click=_refresh_notion_cache_from_ui,
+        )
+        render_notion_hub_link()
+        render_feedback_controls(surface=surface, control_id=CONTROL_GLOBAL_FEEDBACK)
 
 
 def _render_page_picker() -> None:
+    """Sidebar page links (one row per page, current page tinted)."""
     st.markdown(
         '<p class="gw-global-page-picker-anchor" aria-hidden="true"></p>',
         unsafe_allow_html=True,
     )
-    st.segmented_control(
+    st.radio(
         "Page",
         PAGE_PICKER_LABELS,
         key=_PAGE_PICKER_SESSION_KEY,
@@ -153,7 +153,27 @@ def _render_page_picker() -> None:
     _sync_render_page_from_picker()
 
 
+def _render_sidebar(*, surface: str | None) -> None:
+    """Gift Manager layout (docs/UI_SHELL.md): brand, page links, then utilities."""
+    with st.sidebar:
+        render_app_title()
+        _render_page_picker()
+        st.divider()
+        _render_global_header_controls(surface=surface)
+
+
+def _render_page_title(active_slug: str) -> None:
+    """Page name as the main area's title (the app name lives in the sidebar brand)."""
+    label = page_label_for_slug(active_slug)
+    if label:
+        st.markdown(
+            f'<h1 class="gw-page-title">{html.escape(label)}</h1>',
+            unsafe_allow_html=True,
+        )
+
+
 def _render_page_body(active_slug: str) -> None:
+    _render_page_title(active_slug)
     with st.container(key=f"gw_page_{active_slug}"):
         if active_slug == PAGE_SLUG_WEEKLY:
             render_create_weekly_plan()
@@ -174,18 +194,16 @@ def main() -> None:
         page_title="Grocery Manager",
         page_icon="🛒",
         layout="centered",
+        initial_sidebar_state="auto",  # open on desktop, collapsed on phones (as in Gift)
     )
     inject_app_styles()
     enforce_access_gate()
-    render_app_title()
-    render_notion_hub_link()
     mount_global_loading_banner()
 
     _init_page_navigation_state()
 
     active_slug = st.session_state.get(_GW_RENDER_PAGE_SLUG, PAGE_SLUG_WEEKLY)
-    _render_global_header_controls(surface=active_slug)
-    _render_page_picker()
+    _render_sidebar(surface=active_slug)
     active_slug = st.session_state[_GW_RENDER_PAGE_SLUG]
     _render_page_body(active_slug)
 

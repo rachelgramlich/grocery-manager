@@ -65,7 +65,7 @@ def test_holistic_first_run_renders_global_shell() -> None:
     ("page_label", "body_needle"),
     [
         (PAGE_LABEL_PANTRY, "### Pantry"),
-        (PAGE_LABEL_BROWSE, "### Browse recipes"),
+        (PAGE_LABEL_BROWSE, "Search recipes by name"),
         (PAGE_LABEL_ADD, "Recipe URL"),
         (PAGE_LABEL_MAINTENANCE, "### Meal plan status"),
     ],
@@ -76,6 +76,7 @@ def test_holistic_primary_page_opens(page_label: str, body_needle: str) -> None:
     apptest_assert_no_exception(at, context=f"page {page_label!r}")
 
     markdown_blob = " ".join(m.value or "" for m in at.markdown)
+    markdown_blob += " ".join(t.placeholder or "" for t in at.text_input)
     assert body_needle in markdown_blob
 
 
