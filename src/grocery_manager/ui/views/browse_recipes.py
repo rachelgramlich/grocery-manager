@@ -165,9 +165,7 @@ def _render_browse_grid(
 
 
 def render_browse_recipes() -> None:
-    """Render the Browse recipes page (filters + grid)."""
-    st.markdown("### Browse recipes")
-
+    """Render the Browse recipes page (filters + grid). The page title comes from the shell."""
     db = get_db()
     _ensure_first_visit_applied(db.schema.all_columns)
     if _recipes_warm_for_session():
