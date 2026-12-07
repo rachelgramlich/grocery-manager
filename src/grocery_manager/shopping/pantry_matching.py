@@ -125,8 +125,64 @@ def _pantry_last_word_match(ingredient_name: str, pantry_item_norm: str) -> bool
     return not (prefix in _PANTRY_SPECIFIC_PRODUCT_PREFIXES and prefix not in name_words)
 
 
+# Fresh vs dried/ground forms are different purchases: pantry ``ground ginger`` does not cover
+# fresh ginger, and pantry ``garlic`` (a fresh bulb) does not cover ``garlic powder``.
+_DRIED_FORM_WORDS = frozenset(
+    {"ground", "dried", "dry", "powder", "powdered", "granulated", "granules", "flakes", "rubbed"},
+)
+# Bare name means the fresh item, on the pantry list and in recipes alike.
+_FRESH_BY_DEFAULT_PRODUCE = frozenset(
+    {"garlic", "ginger", "onion", "onions", "shallot", "shallots", "turmeric", "lemongrass"},
+)
+# Bare herb in a recipe means fresh (the parser keeps ``dried`` but drops ``fresh``); a bare herb
+# on the pantry list is ambiguous, so it still matches either form.
+_HERBS_WITH_FRESH_FORM = frozenset(
+    {
+        "basil",
+        "chives",
+        "cilantro",
+        "dill",
+        "marjoram",
+        "mint",
+        "oregano",
+        "parsley",
+        "rosemary",
+        "sage",
+        "tarragon",
+        "thyme",
+    },
+)
+
+
+def _fresh_or_dried_form(words: list[str], base: str, *, is_pantry: bool) -> str | None:
+    """Return ``"fresh"``, ``"dried"`` or ``None`` (unknown) for *base* in this phrase."""
+    if any(word in _DRIED_FORM_WORDS for word in words):
+        return "dried"
+    if "fresh" in words or base in _FRESH_BY_DEFAULT_PRODUCE:
+        return "fresh"
+    if base in _HERBS_WITH_FRESH_FORM and not is_pantry:
+        return "fresh"
+    return None
+
+
+def _fresh_and_dried_forms_differ(ingredient_name: str, pantry_item_norm: str) -> bool:
+    """True when one side is the fresh item and the other the dried/ground spice."""
+    ingredient_words = [word.strip(",.;") for word in ingredient_name.split()]
+    pantry_words = pantry_item_norm.split()
+    for base in _FRESH_BY_DEFAULT_PRODUCE | _HERBS_WITH_FRESH_FORM:
+        if base not in ingredient_words or base not in pantry_words:
+            continue
+        ingredient_form = _fresh_or_dried_form(ingredient_words, base, is_pantry=False)
+        pantry_form = _fresh_or_dried_form(pantry_words, base, is_pantry=True)
+        if ingredient_form and pantry_form and ingredient_form != pantry_form:
+            return True
+    return False
+
+
 def _skip_pantry_phrase_match(ingredient_name: str, pantry_item_norm: str) -> bool:
     """Return True when a pantry staple must not match this ingredient name."""
+    if _fresh_and_dried_forms_differ(ingredient_name, pantry_item_norm):
+        return True
     if pantry_item_norm == "butter" and ingredient_name in _NOT_DAIRY_BUTTER_PHRASES:
         return True
     if pantry_item_norm in _GENERIC_RICE_PANTRY and ingredient_name in _NOT_ACTUAL_RICE_PHRASES:

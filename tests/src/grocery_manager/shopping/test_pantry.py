@@ -308,3 +308,39 @@ def test_multi_word_pantry_staples_do_not_match_other_products(
     pantry_entry: str,
 ) -> None:
     assert not is_pantry_item(ingredient, {pantry_entry})
+
+
+@pytest.mark.parametrize(
+    ("ingredient", "pantry_entry"),
+    [
+        ("ginger", "ground ginger"),
+        ("fresh ginger", "ground ginger"),
+        ("ground ginger", "ginger"),
+        ("garlic powder", "garlic"),
+        ("granulated garlic", "garlic"),
+        ("onion powder", "onion"),
+        ("onion", "onion powder"),
+        ("fresh turmeric", "ground turmeric"),
+        ("basil", "dried basil"),
+        ("parsley", "dried parsley"),
+        ("fresh thyme", "dried thyme"),
+    ],
+)
+def test_fresh_and_dried_forms_do_not_cover_each_other(ingredient: str, pantry_entry: str) -> None:
+    assert not is_pantry_item(ingredient, {pantry_entry})
+
+
+@pytest.mark.parametrize(
+    ("ingredient", "pantry_entry"),
+    [
+        ("fresh ginger", "ginger"),
+        ("minced garlic", "garlic"),
+        ("ground ginger", "ground ginger"),
+        ("ground cumin", "cumin"),
+        ("dried oregano", "oregano"),
+        ("fresh thyme", "thyme"),
+        ("dried basil", "dried basil"),
+    ],
+)
+def test_same_form_still_matches_pantry(ingredient: str, pantry_entry: str) -> None:
+    assert is_pantry_item(ingredient, {pantry_entry})
