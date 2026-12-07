@@ -45,6 +45,9 @@ spices: hot pepper flake
 spices: chile pepper flakes
 spices: chile pepper flake
 sauces/condiments: hot pepper sauce
+# Fresh vs ground roots: ``ginger`` is a vegetables keyword, ``turmeric`` a spices keyword.
+spices: ground ginger
+vegetables: fresh turmeric
 dairy/eggs: coffee creamer
 dairy/eggs: nondairy creamer
 pet treats: dog treat oreos

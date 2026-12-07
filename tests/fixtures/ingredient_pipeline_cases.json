@@ -20,8 +20,8 @@
   {
     "label": "Fresh ginger with prep",
     "raw_line": "1 tablespoon fresh ginger, peeled and grated",
-    "expect_stored": "ginger",
-    "expect_grocery": "ginger",
+    "expect_stored": "fresh ginger",
+    "expect_grocery": "fresh ginger",
     "issue_21": true
   },
     {

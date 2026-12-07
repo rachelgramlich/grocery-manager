@@ -614,6 +614,32 @@ def _is_citrus_zest_or_juice_only_line(text: str) -> bool:
     return bool(_LEMON_LINE_RE.match(stripped) and re.search(r"\bjuice\b", lowered, re.IGNORECASE))
 
 
+# Roots sold fresh *and* ground: ``fresh`` is what tells the shopper which one to buy, so it
+# stays in the name (``fresh ginger``) instead of being stripped like a prep word.
+_FRESH_KEPT_ROOTS = frozenset({"ginger", "turmeric"})
+_FRESH_ROOT_CONTEXT_RE = re.compile(
+    r"\bfresh(?:ly)?\s+(?:[a-z-]+\s+){0,2}?(ginger|turmeric)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_fresh_kept_root_name(name: str) -> bool:
+    """True for ``fresh ginger`` / ``fresh turmeric`` (the name keeps ``fresh``)."""
+    words = name.strip().lower().split()
+    return len(words) == 2 and words[0] == "fresh" and words[1] in _FRESH_KEPT_ROOTS
+
+
+def _keep_fresh_on_root(context: str, name: str) -> str:
+    """``1 tbsp grated fresh ginger`` → ``fresh ginger`` when the parser dropped ``fresh``."""
+    lowered = name.strip().lower()
+    if lowered not in _FRESH_KEPT_ROOTS:
+        return name
+    match = _FRESH_ROOT_CONTEXT_RE.search(context)
+    if match and match.group(1).lower() == lowered:
+        return f"fresh {lowered}"
+    return name
+
+
 def _match_preserved_product(name: str) -> str | None:
     lowered = name.lower()
     if re.search(r"\bor\b.*\b(?:stock|broth)\b", lowered):
@@ -775,7 +801,7 @@ def _simplify_parsed_name(name: str) -> str:
         cleaned = cleaned[15:].strip()
     elif lowered.startswith("ground ") and "pepper" in lowered:
         cleaned = cleaned[7:].strip()
-    elif lowered.startswith("fresh "):
+    elif lowered.startswith("fresh ") and not _is_fresh_kept_root_name(lowered):
         cleaned = cleaned[6:].strip()
     cleaned = _LEADING_CLEAR_SPRINKLE_RE.sub("", cleaned)
     cleaned = _LEADING_COLD_RE.sub("", cleaned)
@@ -1282,6 +1308,7 @@ def _build_storage_line(
     if purchased_product_form:
         name = purchased_product_form
     name = _herb_name_from_such_as(raw_context, name)
+    name = _keep_fresh_on_root(raw_context, name)
     name = _include_size_in_name(parsed, name)
     amounts = list(parsed.amount or [])
     selected = _select_amount(amounts, original)

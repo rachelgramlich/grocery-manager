@@ -12,6 +12,7 @@ from src.grocery_manager.ingredients.normalize import (
     is_metadata_line,
     normalize_ingredient,
     parse_amount,
+    parse_notion_ingredient_for_grocery,
     should_show_amount,
     split_compound_ingredients,
     split_merged_ingredient_line,
@@ -500,7 +501,7 @@ def test_prepare_ingredients_does_not_merge_ground_cumin_continuation() -> None:
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("1 (1-inch) piece fresh ginger, peeled and grated", "ginger"),
+        ("1 (1-inch) piece fresh ginger, peeled and grated", "fresh ginger"),
         ("cilantro leaves", "cilantro"),
         ("asparagus trimmed thinly sliced on an angle", "asparagus"),
         (
@@ -1180,3 +1181,20 @@ def test_grocery_list_strips_box_item_counts_and_keeps_can_counts(
     grocery: str,
 ) -> None:
     assert normalize_grocery_list_item(stored) == grocery
+
+
+@pytest.mark.parametrize(
+    ("raw", "stored", "name"),
+    [
+        ("1 tbsp fresh ginger, grated", "fresh ginger", "fresh ginger"),
+        ("1 tablespoon minced fresh ginger", "fresh ginger", "fresh ginger"),
+        ("1 (1-inch) piece fresh ginger", "1 piece fresh ginger", "fresh ginger"),
+        ("1 tbsp grated fresh turmeric", "fresh turmeric", "fresh turmeric"),
+        ("1 tsp ground ginger", "ground ginger", "ground ginger"),
+        ("2 tbsp fresh basil, chopped", "basil", "basil"),
+    ],
+)
+def test_fresh_kept_on_ginger_and_turmeric(raw: str, stored: str, name: str) -> None:
+    assert clean_ingredient_line_for_storage(raw) == stored
+    assert normalize_ingredient(raw) == name
+    assert parse_notion_ingredient_for_grocery(stored)[0] == name

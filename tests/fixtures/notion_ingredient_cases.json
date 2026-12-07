@@ -58,8 +58,8 @@
   {
     "recipe": "Red Curry Lentils with Sweet Potatoes and Spinach",
     "raw_line": "1 (1-inch) piece fresh ginger, peeled and grated (about 1 tablespoon)",
-    "expect_after_prepare": "1 piece ginger",
-    "expect_normalized": "ginger",
+    "expect_after_prepare": "1 piece fresh ginger",
+    "expect_normalized": "fresh ginger",
     "notes": "parenthetical, and"
   },
   {
