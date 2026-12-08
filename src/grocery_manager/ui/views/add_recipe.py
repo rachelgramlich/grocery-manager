@@ -168,7 +168,7 @@ def _render_recipe_review(
 
     with st.expander(title, expanded=True):
         key_prefix = _recipe_editor_key_prefix(index, _resolve_entry_path(preview))
-        edited = _render_recipe_field_editors(schema, fields, key_prefix=key_prefix)
+        edited = render_recipe_field_editors(schema, fields, key_prefix=key_prefix)
 
         if st.button("Save to Notion", key=f"save_{index}", type="primary"):
             cleaned = {key: value for key, value in edited.items() if value not in (None, "", [])}
@@ -210,7 +210,7 @@ def _render_recipe_review(
             st.rerun()
 
 
-def _render_recipe_field_editors(
+def render_recipe_field_editors(
     schema: DatabaseSchema,
     fields: NotionFieldValues,
     *,
