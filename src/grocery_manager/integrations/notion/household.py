@@ -243,6 +243,10 @@ class NotionPantryDB:
         self._db.create_page(props)
         return True
 
+    def set_item_section(self, page_id: str, section: str) -> None:
+        """Move one pantry row to another store aisle."""
+        self._db.update_page(page_id, self._db.property_payload(self._aisle_column, section))
+
     def remove_item_by_name(self, search: str) -> bool:
         lowered = search.strip()
         if not lowered:
@@ -342,6 +346,10 @@ class NotionWeeklyPlansDB:
         )
         plans = self._plans_from_rows(self._db.query_all_pages(), recipe_names_by_id)
         return _dedupe_plans_by_week(plans)
+
+    def delete_plan(self, page_id: str) -> None:
+        """Move a saved plan to Notion's trash (recoverable there for 30 days)."""
+        self._db.archive_page(page_id)
 
     def load_plan_recipes(self, plan_name: str) -> list[str]:
         for plan in self.list_plans():

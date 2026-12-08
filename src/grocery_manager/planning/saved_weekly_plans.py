@@ -8,6 +8,7 @@ __all__ = [
     "SavedWeeklyPlan",
     "WeeklyPlanSaveResult",
     "canonical_plan_name",
+    "delete_saved_plan",
     "ensure_saved_weekly_plan",
     "find_plan_for_week",
     "list_saved_plans",
@@ -104,6 +105,11 @@ def list_saved_plans(
     return notion_weekly_plans_db(recipes_db=recipes_db).list_plans(
         recipe_names_by_page_id=recipe_names_by_page_id,
     )
+
+
+def delete_saved_plan(page_id: str, *, recipes_db: NotionRecipesDB | None = None) -> None:
+    """Remove a saved plan (Notion trash, recoverable for 30 days)."""
+    notion_weekly_plans_db(recipes_db=recipes_db).delete_plan(page_id)
 
 
 def load_plan_recipes(

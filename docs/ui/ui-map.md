@@ -71,6 +71,7 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 |----------|-----|
 | `pantry.recurring` | Recurring weekly items |
 | `pantry.staples` | Pantry |
+| `pantry.staples.move` | Change an item's store aisle |
 
 ### `browse`
 
@@ -91,6 +92,8 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | Block ID | UI |
 |----------|-----|
 | `maintenance.meal_plan_status` | Meal plan status |
+| `maintenance.edit_recipe` | Edit a recipe (every Add Recipe field) or delete it (Notion trash) |
+| `maintenance.saved_plans` | Saved meal plans (view, delete) |
 | `maintenance.backfill_auto` | Automatic backfill |
 | `maintenance.backfill_manual` | Manual backfill in Notion |
 

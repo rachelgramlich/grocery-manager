@@ -9,10 +9,12 @@ from typing import TYPE_CHECKING
 import streamlit as st
 
 from src.grocery_manager.config import load_config
+from src.grocery_manager.integrations.notion_io_errors import NOTION_BOUNDARY_ERRORS
 from src.grocery_manager.shopping.pantry import (
     _matches_pantry_search,
     append_pantry_item,
     remove_pantry_item_by_name,
+    set_pantry_item_aisle,
 )
 from src.grocery_manager.shopping.recurring_weekly_items import (
     append_recurring_weekly_item,
@@ -292,6 +294,50 @@ def _render_pantry_add_form(*, aisle_config: StoreAisleConfig) -> None:
                     st.warning("Could not add — empty name or already in pantry.")
 
 
+def _pantry_move_option_label(entry: object, aisle_config: StoreAisleConfig) -> str:
+    aisle = _pantry_display_aisle_label(entry, config=aisle_config)
+    return f"{getattr(entry, 'name', '')} ({aisle})"
+
+
+def _render_pantry_move_form(pantry_entries: list, *, aisle_config: StoreAisleConfig) -> None:
+    """Move an existing pantry item to another store aisle (writes Store Aisle in Notion)."""
+    entries = [e for e in pantry_entries if getattr(e, "page_id", None)]
+    if not entries:
+        return
+    by_id = {e.page_id: e for e in entries}
+    aisle_ids = list(aisle_config.aisle_order)
+    with st.form("pantry_move_form", clear_on_submit=True):
+        st.markdown("**Change an item's store aisle**")
+        page_id = st.selectbox(
+            "Pantry item",
+            options=sorted(by_id, key=lambda pid: by_id[pid].name.casefold()),
+            index=None,
+            placeholder="Pick an item…",
+            format_func=lambda pid: _pantry_move_option_label(by_id[pid], aisle_config),
+            key="pantry_move_item",
+        )
+        new_aisle = st.selectbox(
+            "New store aisle",
+            options=aisle_ids,
+            format_func=lambda aisle_id: aisle_label(aisle_id, config=aisle_config),
+            key="pantry_move_aisle",
+        )
+        if st.form_submit_button("Move item"):
+            if page_id is None:
+                st.warning("Pick a pantry item.")
+                return
+            label = aisle_label(new_aisle, config=aisle_config)
+            try:
+                with loading_indicator("Updating store aisle…"):
+                    set_pantry_item_aisle(page_id, label)
+            except NOTION_BOUNDARY_ERRORS as exc:
+                st.error(f"Couldn't move it: {exc}")
+                return
+            invalidate_household_cache()
+            st.success(f"Moved “{by_id[page_id].name}” to {label}.")
+            st.rerun()
+
+
 def _render_staples_block() -> None:
     st.markdown("### Pantry")
     st.caption(_PANTRY_AISLE_CAPTION)
@@ -315,6 +361,7 @@ def _render_staples_block() -> None:
         on_remove=_remove_pantry_item_and_invalidate,
     )
     _render_pantry_add_form(aisle_config=aisle_config)
+    _render_pantry_move_form(pantry_entries, aisle_config=aisle_config)
 
 
 def render_pantry_and_recurring() -> None:

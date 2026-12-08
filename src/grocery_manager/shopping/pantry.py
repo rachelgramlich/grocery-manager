@@ -133,6 +133,11 @@ def append_pantry_item(name: str, path: Path | None = None, *, section: str | No
     return True
 
 
+def set_pantry_item_aisle(page_id: str, section: str) -> None:
+    """Move a Notion pantry row to another store aisle."""
+    notion_pantry_db().set_item_section(page_id, section)
+
+
 def remove_pantry_item_by_name(search: str, path: Path | None = None) -> bool:
     """Remove the first pantry item matching *search*. Returns False if no match."""
     if path is None:

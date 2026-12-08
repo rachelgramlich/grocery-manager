@@ -496,6 +496,10 @@ class NotionRecipesDB:
         page = self._client.pages.update(page_id=page_id, properties=properties)
         return self._page_to_recipe(page)
 
+    def trash_recipe(self, page_id: str) -> None:
+        """Move a recipe page to Notion's trash (recoverable there for 30 days)."""
+        self._client.pages.update(page_id=page_id, in_trash=True)
+
     def get_select_options(self, column_name: str) -> list[str]:
         column = self.schema.all_columns.get(column_name)
         return column.options if column else []
@@ -628,7 +632,8 @@ class NotionRecipesDB:
         if column.type == "title":
             return {"title": [{"text": {"content": str(value)}}]}
         if column.type == "url":
-            return {"url": str(value)}
+            # Notion clears a URL with null; an empty string is rejected.
+            return {"url": str(value) or None}
         if column.type in ("rich_text", "text"):
             return build_notion_rich_text(value)
         if column.type == "select":

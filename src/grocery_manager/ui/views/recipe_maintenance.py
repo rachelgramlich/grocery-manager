@@ -45,6 +45,10 @@ from src.grocery_manager.ui.meal_plan_status_ui import (
     render_meal_plan_status_unavailable,
 )
 from src.grocery_manager.ui.notion_cache import cached_query_recipes, invalidate_recipes_after_write
+from src.grocery_manager.ui.views.recipe_edit import (
+    render_edit_recipe_section,
+    render_saved_plans_section,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -161,6 +165,8 @@ def render_recipe_maintenance() -> None:
     checkbox_names = [col.name for col in schema.checkbox_columns]
 
     _render_meal_plan_status_section(db, recipes)
+    render_edit_recipe_section(db, recipes)
+    render_saved_plans_section(db)
 
     st.markdown("### Fix mistaken metadata")
     st.caption(
