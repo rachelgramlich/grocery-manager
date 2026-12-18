@@ -547,3 +547,59 @@ def test_candy_sorts_after_dried_fruit() -> None:
         "candy snacks?",
         "avocado oil",
     ]
+
+
+@pytest.mark.parametrize(
+    ("item", "expected_aisle"),
+    [
+        ("frozen sweet potatoes", "frozen"),
+        ("frozen green beans", "frozen"),
+        ("green beans", "vegetables"),
+        ("2 cans green beans", "canned goods"),
+        ("hummus", "refrigerated"),
+        ("maple butter", "baking"),
+        ("vodka sauce", "pasta/grains"),
+        ("marinara sauce", "pasta/grains"),
+        ("gravy", "canned goods"),
+        ("tomato soup", "canned goods"),
+        ("rachel chicken nuggets", "frozen"),
+        ("frozen pizza", "frozen"),
+    ],
+)
+def test_classify_weekly_list_misplacements(item: str, expected_aisle: str) -> None:
+    assert classify_aisle(item) == expected_aisle
+
+
+def test_sort_weekly_list_follows_store_walk_order() -> None:
+    items = [
+        "flowers",
+        "berries",
+        "fruit",
+        "basil",
+        "carrots or celery",
+        "frozen sweet potatoes",
+        "cheddar",
+        "cold foam",
+        "maple butter",
+        "milk",
+        "turkey bacon",
+        "brioche bread",
+        "croissants",
+        "sesame oil",
+        "cereal",
+        "rigatoni",
+        "soy sauce",
+        "green beans",
+        "frozen mashed potatoes",
+        "frozen meatballs",
+        "frozen pistachio baklava",
+        "frozen pizza",
+        "gravy",
+        "hummus",
+        "rachel chicken nuggets",
+        "tomato soup",
+        "vodka sauce",
+    ]
+    aisles = [aisle for aisle, _ in group_grocery_items_by_aisle(items)]
+    assert "other" not in aisles
+    assert aisles[-1] == "frozen"
