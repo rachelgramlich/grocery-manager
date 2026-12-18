@@ -51,6 +51,10 @@ vegetables: fresh turmeric
 dairy/eggs: coffee creamer
 dairy/eggs: nondairy creamer
 pet treats: dog treat oreos
+# Frozen produce: ``frozen`` beats fresh multi-word produce keywords.
+frozen: frozen sweet potato
+frozen: frozen green bean
+canned goods: canned green bean
 
 # --- flowers: Flowers ---
 flowers
@@ -103,6 +107,10 @@ russet potato
 red bell pepper
 bell pepper
 broccolini
+green beans
+green bean
+string beans
+haricots verts
 sweet potato
 green onion
 bok choy
@@ -177,6 +185,7 @@ greens
 
 # --- refrigerated: Refrigerated (cheese/tofu) ---
 basil pesto
+hummus
 pesto
 cheese sticks
 low moisture shredded mozzarella
@@ -484,6 +493,10 @@ pasta
 spaghetti
 penne
 rigatoni
+vodka sauce
+pasta sauce
+marinara sauce
+marinara
 fettuccine
 linguine
 orzo
@@ -539,6 +552,7 @@ cornstarch
 yeast
 honey
 maple syrup
+maple butter
 molasses
 vanilla bean paste
 chocolate chips
@@ -609,6 +623,9 @@ seaweed
 
 # --- canned goods: Canned goods soups & broths ---
 canned peaches
+tomato soup
+soup
+gravy
 canned corn
 chicken bouillon
 chicken broth
@@ -644,6 +661,10 @@ matcha
 
 # --- frozen: Frozen ---
 eomuk
+chicken nuggets
+nuggets
+frozen pizza
+pizza
 hash browns
 hash brown
 bfast sausage
