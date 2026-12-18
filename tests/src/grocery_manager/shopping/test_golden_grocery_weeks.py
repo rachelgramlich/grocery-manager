@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from src.grocery_manager.shopping.grocery_invariants import assert_grocery_list_invariants
+from src.grocery_manager.shopping.line_items import parse_line_items
 from tests.src.grocery_manager.shopping.golden_week_harness import (
     export_grocery_lines_for_week,
     iter_golden_week_files,
@@ -34,4 +35,5 @@ def test_golden_week_export_matches_snapshot(golden_week_file) -> None:
 def test_golden_week_export_passes_invariants(golden_week_file) -> None:
     week = load_golden_week(golden_week_file)
     lines = export_grocery_lines_for_week(week)
-    assert_grocery_list_invariants(lines)
+    manual_items = parse_line_items(str(week.get("extra_items") or ""))
+    assert_grocery_list_invariants(lines, manual_items=manual_items)

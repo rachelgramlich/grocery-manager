@@ -464,8 +464,19 @@ def format_meals_copy_html(meals: list[tuple[str, str | None]]) -> str:
 
 
 def format_grocery_items_copy_text(grocery_items: list[str]) -> str:
-    """Grocery block for copy/export (bullets only — no section title line)."""
-    sorted_items = merge_grocery_items(grocery_items)
+    """Grocery block for copy/export (bullets only — no section title line).
+
+    Lines are already final (see ``compute_grocery_drafts``), so they are only sorted
+    and exact repeats dropped. Re-normalizing here would rewrite manual items.
+    """
+    unique: list[str] = []
+    seen: set[str] = set()
+    for raw in grocery_items:
+        line = raw.strip()
+        if line and line.lower() not in seen:
+            seen.add(line.lower())
+            unique.append(line)
+    sorted_items = sort_grocery_items(unique)
     return "\n".join(f"- {item}" for item in sorted_items)
 
 

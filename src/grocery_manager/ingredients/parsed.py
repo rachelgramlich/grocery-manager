@@ -1213,9 +1213,10 @@ def _purchased_shredded_product(source_line: str, parsed_name: str) -> str | Non
 
 
 # The prep word is part of the product for these (``sliced almonds``, deli ``sliced cheese``,
-# ``crumbled feta``), unlike home prep on produce (``thinly sliced scallions``) which is stripped.
+# ``sliced cheddar``, ``crumbled feta``), unlike home prep on produce
+# (``thinly sliced scallions``) which is stripped.
 _PRODUCT_FORM_PATTERN = (
-    r"(?:sliced\s+(?:[a-z]+\s+)?(?:cheese|almonds?)"
+    r"(?:sliced\s+(?:[a-z]+\s+)?(?:cheese|almonds?|cheddar|provolone|swiss|havarti|muenster)"
     r"|crumbled\s+(?:[a-z]+\s+){0,2}(?:feta|cheese))"
 )
 _PRODUCT_FORM_LINE_RE = re.compile(rf"^{_PRODUCT_FORM_PATTERN}\Z", re.IGNORECASE)

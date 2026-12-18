@@ -177,3 +177,21 @@ def test_user_flow_checklist_extras_strip_sort_dedupe() -> None:
     bananas_pos = list_text.lower().index("bananas")
     onions_pos = list_text.lower().index("onions")
     assert flowers_pos < bananas_pos < onions_pos
+
+
+def test_compute_grocery_drafts_keeps_manual_items_verbatim() -> None:
+    """Manual "for this week" items ship exactly as typed (nothing stripped)."""
+    extra_items_text = "- [ ] Sliced Cheddar\n- [ ] 2 ripe avocados, firm\n- [ ] Fresh basil"
+
+    _, final_items = compute_grocery_drafts(["onions"], [], extra_items_text)
+    copy_text = format_grocery_items_copy_text(final_items)
+
+    for line in ("Sliced Cheddar", "2 ripe avocados, firm", "Fresh basil"):
+        assert line in final_items
+        assert f"- {line}" in copy_text.splitlines()
+
+
+def test_compute_grocery_drafts_manual_item_exact_repeat_is_deduped() -> None:
+    _, final_items = compute_grocery_drafts(["onions"], [], "Onions\nflowers\nFlowers")
+    assert [line.lower() for line in final_items].count("onions") == 1
+    assert [line.lower() for line in final_items].count("flowers") == 1
