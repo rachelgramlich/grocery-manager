@@ -258,7 +258,7 @@ def test_pepper_spices_stay_in_spices(item: str) -> None:
 
 def test_pepper_lookalikes_keep_their_aisles() -> None:
     assert classify_aisle("pepper jack cheese") == "refrigerated"
-    assert classify_aisle("pepperoni") == "other"
+    assert classify_aisle("pepperoni") == "meat/fish"
     assert classify_aisle("peppermint") == "other"
 
 

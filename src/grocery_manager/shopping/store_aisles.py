@@ -24,6 +24,11 @@ from pathlib import Path
 
 from src.grocery_manager.config import STORE_AISLES_PATH
 from src.grocery_manager.ingredients.normalize import parse_amount
+from src.grocery_manager.shopping.aisle_name_reading import (
+    aisle_lookup_candidates,
+    clean_lookup_text,
+    fold_text,
+)
 from src.grocery_manager.shopping.line_items import strip_checklist_prefix
 
 # Notion rows may still use labels from before the dry-goods split.
@@ -66,6 +71,7 @@ class StoreAisleConfig:
     aisle_labels: dict[str, str]
     aisle_keywords: dict[str, tuple[str, ...]]
     product_phrases: tuple[tuple[str, str], ...] = ()
+    vocabulary: frozenset[str] = frozenset()
 
 
 def parse_store_aisles_file(path: Path) -> StoreAisleConfig:
@@ -107,14 +113,16 @@ def parse_store_aisles_file(path: Path) -> StoreAisleConfig:
             product_match = _PRODUCT_LINE_RE.match(stripped)
             if product_match:
                 aisle = product_match.group("aisle").strip().lower()
-                phrase = product_match.group("phrase").strip().lower()
+                phrase = fold_text(product_match.group("phrase").strip())
                 product_phrases.append((phrase, aisle))
             continue
 
         if current_aisle is None:
             continue
 
-        aisle_keywords[current_aisle].append(stripped.lower())
+        keyword = fold_text(stripped)
+        if keyword not in aisle_keywords[current_aisle]:
+            aisle_keywords[current_aisle].append(keyword)
 
     if "other" not in aisle_order:
         aisle_order.append("other")
@@ -122,12 +130,19 @@ def parse_store_aisles_file(path: Path) -> StoreAisleConfig:
         aisle_keywords.setdefault("other", [])
 
     product_phrases.sort(key=lambda pair: len(pair[0].split()), reverse=True)
+    vocabulary = {
+        word
+        for phrases in [*aisle_keywords.values(), [phrase for phrase, _aisle in product_phrases]]
+        for phrase in phrases
+        for word in phrase.split()
+    }
 
     return StoreAisleConfig(
         aisle_order=tuple(aisle_order),
         aisle_labels=aisle_labels,
         aisle_keywords={aisle: tuple(words) for aisle, words in aisle_keywords.items()},
         product_phrases=tuple(product_phrases),
+        vocabulary=frozenset(vocabulary),
     )
 
 
@@ -214,13 +229,50 @@ def _aisle_classification_name(item: str) -> str:
 
 
 def classify_aisle(item: str, *, config: StoreAisleConfig | None = None) -> str:
-    """Classify a grocery list item into a store aisle."""
-    cfg = config or load_store_aisles()
-    name = _aisle_classification_name(item)
-    if not name:
-        return "other"
+    """Classify a grocery list item into a store aisle (deterministic, no lookups).
 
-    name_words = name.split()
+    The line is read into a few candidate names (see ``aisle_name_reading``); the
+    first one that matches the store aisle file wins, else ``other``.
+    """
+    cfg = config or load_store_aisles()
+    base = _aisle_classification_name(item)
+    raw = strip_checklist_prefix(item).strip()
+    if not base and not raw:
+        return "other"
+    # Product overrides name a specific form (``diced green chiles``), so check them
+    # against the whole line before amount/prep stripping can drop the deciding word.
+    product_aisle = _best_phrase_aisle(
+        clean_lookup_text(raw).replace(",", " ").split(),
+        cfg.product_phrases,
+        aisle_order=cfg.aisle_order,
+    )
+    if product_aisle is not None:
+        return product_aisle
+    for candidate in aisle_lookup_candidates(base, raw, vocabulary=cfg.vocabulary):
+        aisle = _classify_name(candidate.split(), cfg)
+        if aisle != "other":
+            return aisle
+    return "other"
+
+
+# Words that say *what form* an item is in without naming it: ``cumin seeds``,
+# ``onion powder``, ``dried thyme``. They move herbs and aromatics to spices and
+# fruit to dried fruit.
+_SPICE_FORM_HEADS = frozenset(
+    {"seed", "seeds", "powder", "powdered", "flake", "flakes", "pod", "pods", "granules"},
+)
+_SPICE_FORM_MODIFIERS = frozenset(
+    {"ground", "dried", "dry", "granulated", "powdered", "rubbed", "crushed", "whole"},
+)
+_DRIED_FRUIT_MODIFIERS = frozenset({"dried", "freeze-dried", "freeze", "dehydrated"})
+_PICKLED_MODIFIERS = frozenset({"pickled", "jarred", "marinated"})
+_SPICE_FORM_AISLES = frozenset({"vegetables", "sauces/condiments"})
+
+
+def _classify_name(name_words: list[str], cfg: StoreAisleConfig) -> str:
+    """Classify one candidate name: products, form modifiers, phrases, head word."""
+    if not name_words:
+        return "other"
 
     product_aisle = _best_phrase_aisle(
         name_words,
@@ -230,33 +282,53 @@ def classify_aisle(item: str, *, config: StoreAisleConfig | None = None) -> str:
     if product_aisle is not None:
         return product_aisle
 
-    multi_word = _best_keyword_aisle(
-        name_words,
-        cfg,
-        min_keyword_words=2,
-    )
-    if multi_word is not None:
-        return multi_word
-
     modifier_aisle = _aisle_from_modifiers(name_words)
     if modifier_aisle is not None:
         return modifier_aisle
 
-    single_word = _best_keyword_aisle(
-        name_words,
-        cfg,
-        min_keyword_words=1,
-        max_keyword_words=1,
-        single_word_head_only=True,
-    )
-    if single_word is not None:
-        return single_word
+    head_words = name_words
+    has_spice_head = False
+    while len(head_words) > 1 and head_words[-1] in _SPICE_FORM_HEADS:
+        head_words = head_words[:-1]
+        has_spice_head = True
 
-    return "other"
+    # The head (last) word names the item, so a phrase ending there wins first
+    # (``shredded mozzarella``), then the head word itself (``dark chocolate
+    # granola`` is granola), then a phrase anywhere (``chicken breasts or thighs``).
+    aisle = _best_keyword_aisle(name_words, cfg, min_keyword_words=2, ending_at_head=True)
+    if aisle is None and head_words is not name_words:
+        aisle = _best_keyword_aisle(head_words, cfg, min_keyword_words=2, ending_at_head=True)
+    if aisle is None:
+        aisle = _best_keyword_aisle(
+            head_words,
+            cfg,
+            min_keyword_words=1,
+            max_keyword_words=1,
+            single_word_head_only=True,
+        )
+    if aisle is None:
+        aisle = _best_keyword_aisle(name_words, cfg, min_keyword_words=2)
+    if aisle is None:
+        return "other"
+    return _apply_form_words(aisle, name_words, has_spice_head=has_spice_head)
+
+
+def _apply_form_words(aisle: str, name_words: list[str], *, has_spice_head: bool) -> str:
+    """Re-aisle produce sold dried, ground or pickled (``dried thyme`` → spices)."""
+    words = set(name_words)
+    if aisle in _SPICE_FORM_AISLES and has_spice_head:
+        return "spices"
+    if aisle == "vegetables" and words & _SPICE_FORM_MODIFIERS:
+        return "spices"
+    if aisle == "fruit" and words & _DRIED_FRUIT_MODIFIERS:
+        return "nuts/desserts"
+    if aisle in ("vegetables", "fruit") and words & _PICKLED_MODIFIERS:
+        return "sauces/condiments"
+    return aisle
 
 
 def _aisle_from_modifiers(name_words: list[str]) -> str | None:
-    """Route obvious form modifiers before single-token ingredient keywords."""
+    """Frozen and canned forms win over the fresh item they name."""
     if any(_word_matches(word, "frozen") for word in name_words):
         return "frozen"
     if any(_word_matches(word, "canned") for word in name_words):
@@ -297,6 +369,7 @@ def _best_keyword_aisle(
     min_keyword_words: int,
     max_keyword_words: int | None = None,
     single_word_head_only: bool = False,
+    ending_at_head: bool = False,
 ) -> str | None:
     best_aisle: str | None = None
     best_keyword_len = 0
@@ -317,7 +390,13 @@ def _best_keyword_aisle(
                 keyword_words[0],
             ):
                 continue
-            if not _contains_word_phrase(name_words, keyword_words):
+            if ending_at_head:
+                if keyword_len > len(name_words) or not _contains_word_phrase(
+                    name_words[-keyword_len:],
+                    keyword_words,
+                ):
+                    continue
+            elif not _contains_word_phrase(name_words, keyword_words):
                 continue
             if keyword_len > best_keyword_len or (
                 keyword_len == best_keyword_len and rank < best_aisle_rank

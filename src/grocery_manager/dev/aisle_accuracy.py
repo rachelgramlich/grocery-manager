@@ -1,23 +1,24 @@
-"""Measure store-aisle classification accuracy against the labeled sets in tests/fixtures/aisle_eval.
+"""Measure store-aisle accuracy against the labeled sets in ``tests/fixtures/aisle_eval``.
 
-Usage: ``uv run python scripts/aisle_accuracy.py [--misses]``
+Usage: ``just aisle-accuracy`` (add ``--misses`` to list every miss).
 """
 
 from __future__ import annotations
 
 import argparse
-import sys
 from dataclasses import dataclass, field
-from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+from src.grocery_manager.paths import AISLE_EVAL_DIR
+from src.grocery_manager.shopping.store_aisles import classify_aisle
 
-from src.grocery_manager.shopping.store_aisles import classify_aisle  # noqa: E402
-
-EVAL_DIR = REPO_ROOT / "tests" / "fixtures" / "aisle_eval"
-EVAL_SETS = ("your_items", "recipe_items", "new_items")
+EVAL_DIR = AISLE_EVAL_DIR
+EVAL_SETS = (
+    "your_items",
+    "recipe_items",
+    "new_items",
+    "recipe_items_holdout",
+    "new_items_holdout",
+)
 
 AISLE_CODES = {
     "FL": "flowers",
@@ -42,6 +43,7 @@ AISLE_CODES = {
     "CG": "canned goods",
     "CF": "coffee",
     "FZ": "frozen",
+    "OT": "other",
 }
 SKIP_CODE = "X"
 
@@ -93,7 +95,7 @@ def main() -> None:
     for name in EVAL_SETS:
         res = evaluate(name)
         print(
-            f"{name:13s} {res.right:4d}/{res.total:<4d} right {res.accuracy:6.1%}  "
+            f"{name:21s} {res.right:4d}/{res.total:<4d} right {res.accuracy:6.1%}  "
             f"other {len(res.other):3d}  wrong aisle {len(res.wrong):3d}",
         )
         if args.misses:
