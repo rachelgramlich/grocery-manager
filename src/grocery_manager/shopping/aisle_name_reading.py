@@ -40,6 +40,12 @@ _ABBREVIATIONS = {
 }
 
 _PARENTHETICAL_RE = re.compile(r"\([^)]*\)?")
+# Counts and sizes typed into the name: ``lemons x4``, ``12pk``, ``5lb bag``, ``93%``.
+_INLINE_QUANTITY_RE = re.compile(
+    r"(?:^|(?<=\s))(?:x\s?\d+|\d+\s?x|\d+(?:\.\d+)?\s?(?:pk|pack|ct|count|lbs?|oz|gal|qt|%))(?=\s|$)"
+    r"|(?<=\d)%",
+)
+_SPOKEN_AND_RE = re.compile(r"\s(?:n|&|'n'|'n)\s")
 _NON_WORD_RE = re.compile(r"[^\w\s'&-]+")
 _SPACES_RE = re.compile(r"\s+")
 
@@ -152,6 +158,18 @@ _CONTAINER_WORDS = frozenset(
         "tubs",
         "wedge",
         "wedges",
+        "crumbles",
+        "shreds",
+        "caps",
+        "crowns",
+        "half",
+        "halves",
+        "kernel",
+        "kernels",
+        "tabs",
+        "refill",
+        "refills",
+        "blend",
         "whites",
         "greens",
         "tops",
@@ -324,6 +342,8 @@ def clean_lookup_text(text: str) -> str:
         if head.strip():
             text = head
     text = _PARENTHETICAL_RE.sub(" ", text)
+    text = _INLINE_QUANTITY_RE.sub(" ", text)
+    text = _SPOKEN_AND_RE.sub(" and ", text)
     for note_re in _NOTE_RES:
         text = note_re.sub(" ", text)
     text = _NON_WORD_RE.sub(lambda match: "," if "," in match.group(0) else " ", text)
@@ -382,6 +402,12 @@ def _typo_fixed(text: str, vocabulary: frozenset[str]) -> str:
     return " ".join(closest_known_word(word, vocabulary) or word for word in text.split())
 
 
+def _leading_word_runs(text: str) -> list[str]:
+    """``red cabbage half`` → ``red cabbage``, ``red``: for notes typed after the item."""
+    words = text.split()
+    return [" ".join(words[:end]) for end in range(len(words) - 1, 0, -1)]
+
+
 def aisle_lookup_candidates(
     base_name: str,
     raw_item: str,
@@ -392,7 +418,8 @@ def aisle_lookup_candidates(
 
     *base_name* is the amount-stripped name; *raw_item* the full list line. Order:
     the cleaned name, each ``or``/comma alternative (without container/size words),
-    the whole name without those words, then one-letter typo fixes of all of them.
+    the whole name without those words, one-letter typo fixes of all of them, and
+    finally the name with trailing words dropped (``almonds roasted`` → ``almonds``).
     """
     cleaned_base = clean_lookup_text(base_name)
     cleaned_raw = clean_lookup_text(raw_item)
@@ -409,4 +436,5 @@ def aisle_lookup_candidates(
     add([without_noise_words(cleaned_base), without_noise_words(cleaned_raw)])
     if vocabulary:
         add([_typo_fixed(name, vocabulary) for name in list(ordered)])
+    add(_leading_word_runs(without_noise_words(cleaned_base)))
     return [_SPACES_RE.sub(" ", name) for name in ordered]

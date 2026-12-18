@@ -197,6 +197,10 @@ garlic
 
 Unmatched items land in **Other** (always last). Longer keyword phrases win over shorter ones (`potato chips` → snacks, not produce).
 
+Matching is fully deterministic (no model or network calls). `shopping/aisle_name_reading.py` reads each list line into a few lookup names, most faithful first: accents and curly quotes folded, notes dropped (`milk at least 4 cups`), each side of `X or Y` tried, package and size words ignored wherever they sit (`1 kale bunch`), one-letter typos fixed against known words (`parmesean`). `classify_aisle` then checks, in order: `products` overrides and brands against the whole line, `frozen`/`canned`, a phrase ending at the last word, the last word itself, then any phrase. Dried/ground/seed/powder forms of herbs move to spices and dried fruit to *Nuts dessert & dried fruit*. Display text is never changed; only the aisle it sorts into.
+
+Check accuracy with `just aisle-accuracy` (`--misses` for detail) after editing keywords; the labeled sets live in `tests/fixtures/aisle_eval/`.
+
 Current walk order (matches the store; `products` overrides are checked first):
 
 1. Flowers

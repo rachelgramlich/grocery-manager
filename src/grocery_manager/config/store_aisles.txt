@@ -78,6 +78,271 @@ frozen: ice cream sandwiches
 cereal: rice krispies
 nuts/desserts: rice krispies treats
 
+# Brands and store names (added Dec 2026). Checked before any other rule.
+dairy/eggs: fairlife
+dairy/eggs: oatly
+dairy/eggs: chobani
+dairy/eggs: yoplait
+dairy/eggs: fage
+dairy/eggs: siggi's
+dairy/eggs: siggis
+dairy/eggs: noosa
+dairy/eggs: dannon
+dairy/eggs: activia
+dairy/eggs: silk
+dairy/eggs: califia
+dairy/eggs: horizon
+dairy/eggs: kerrygold
+dairy/eggs: land o lakes
+dairy/eggs: daisy sour cream
+dairy/eggs: half and half
+drinks: la croix
+drinks: lacroix
+drinks: gatorade
+drinks: powerade
+drinks: bubly
+drinks: polar seltzer
+drinks: liquid death
+drinks: vitamin water
+drinks: snapple
+drinks: tropicana
+drinks: simply orange
+drinks: simply lemonade
+drinks: honest kids
+drinks: body armor
+drinks: bodyarmor
+drinks: white claw
+drinks: truly
+coffee: folgers
+coffee: maxwell house
+coffee: dunkin
+coffee: starbucks
+coffee: peet's
+coffee: lavazza
+coffee: illy
+coffee: nespresso
+coffee: keurig
+coffee: twinings
+coffee: celestial seasonings
+coffee: bigelow
+coffee: yogi tea
+coffee: tazo
+coffee: swiss miss
+snacks/crackers: ritz
+snacks/crackers: kind bars
+snacks/crackers: kind bar
+snacks/crackers: clif bars
+snacks/crackers: clif bar
+snacks/crackers: rxbar
+snacks/crackers: larabar
+snacks/crackers: quest bars
+snacks/crackers: lay's
+snacks/crackers: ruffles
+snacks/crackers: pringles
+snacks/crackers: tostitos
+snacks/crackers: cheez-it
+snacks/crackers: goldfish
+snacks/crackers: wheat thins
+snacks/crackers: triscuit
+snacks/crackers: smartfood
+snacks/crackers: skinny pop
+snacks/crackers: skinnypop
+snacks/crackers: boom chicka pop
+snacks/crackers: annie's bunnies
+snacks/crackers: annies bunnies
+snacks/crackers: simple mills
+snacks/crackers: mary's gone crackers
+snacks/crackers: popcorn kernels
+cereal: nature valley
+cereal: quaker oats
+cereal: kodiak
+cereal: kashi
+frozen: ben & jerry's
+frozen: ben and jerry's
+frozen: ben and jerrys
+frozen: haagen-dazs
+frozen: haagen dazs
+frozen: halo top
+frozen: talenti
+frozen: tillamook ice cream
+frozen: breyers
+frozen: totino's
+frozen: digiorno
+frozen: amy's
+frozen: stouffer's
+frozen: birds eye
+frozen: ore-ida
+frozen: eggo
+frozen: eggos
+frozen: van's waffles
+candy: reese's
+candy: hershey's kisses
+candy: kit kat
+candy: haribo
+candy: trolli
+candy: sour patch kids
+candy: werther's
+candy: andes mints
+nuts/desserts: oreo
+nuts/desserts: chips ahoy
+nuts/desserts: tate's
+nuts/desserts: pepperidge farm cookies
+nuts/desserts: blue diamond
+nuts/desserts: wonderful pistachios
+nuts/desserts: craisins
+pasta/grains: rao's
+pasta/grains: raos
+pasta/grains: barilla
+pasta/grains: de cecco
+pasta/grains: banza
+pasta/grains: annie's mac
+pasta/grains: kraft mac
+pasta/grains: uncle ben's
+pasta/grains: ben's original
+pasta/grains: rice-a-roni
+pasta/grains: near east
+sauces/condiments: hellmann's
+sauces/condiments: hellmanns
+sauces/condiments: duke's mayo
+sauces/condiments: heinz
+sauces/condiments: french's
+sauces/condiments: grey poupon
+sauces/condiments: kikkoman
+sauces/condiments: huy fong
+sauces/condiments: smucker's
+sauces/condiments: bonne maman
+sauces/condiments: jif
+sauces/condiments: skippy
+sauces/condiments: justin's
+sauces/condiments: hidden valley
+sauces/condiments: primal kitchen
+sauces/condiments: newman's own
+sauces/condiments: sweet baby ray's
+sauces/condiments: stubb's
+sauces/condiments: la costena
+sauces/condiments: tostitos salsa
+canned goods: campbell's
+canned goods: progresso
+canned goods: swanson
+canned goods: pacific foods
+canned goods: amy's soup
+canned goods: bush's
+canned goods: goya beans
+canned goods: muir glen
+canned goods: hunt's
+canned goods: del monte
+canned goods: starkist
+canned goods: bumble bee
+canned goods: chicken of the sea
+canned goods: better than bouillon
+baking: king arthur
+baking: gold medal
+baking: domino
+baking: c&h
+baking: nestle toll house
+baking: ghirardelli
+baking: guittard
+baking: betty crocker
+baking: duncan hines
+baking: pillsbury
+baking: krusteaz
+baking: bob's red mill
+baking: arm & hammer
+baking: arm and hammer
+baking: fleischmann's
+baking: mccormick vanilla
+spices: mccormick
+spices: morton salt
+spices: diamond crystal
+spices: lawry's
+oils & vinegars: pam
+oils & vinegars: california olive ranch
+oils & vinegars: bertolli
+oils & vinegars: chosen foods
+oils & vinegars: crisco
+oils & vinegars: bragg
+refrigerated: boursin
+refrigerated: babybel
+refrigerated: tillamook
+refrigerated: cabot
+refrigerated: sargento
+refrigerated: kraft singles
+refrigerated: philadelphia
+refrigerated: athenos
+refrigerated: sabra
+refrigerated: cedar's
+refrigerated: violife
+refrigerated: daiya
+refrigerated: miyoko's
+refrigerated: nasoya
+refrigerated: wildwood
+refrigerated: buitoni
+refrigerated: rana
+refrigerated: giovanni rana
+refrigerated: fresh mozz
+refrigerated: vegan shreds
+meat/fish: oscar mayer
+meat/fish: boar's head
+meat/fish: applegate
+meat/fish: hillshire
+meat/fish: hormel
+meat/fish: johnsonville
+meat/fish: aidells
+meat/fish: jimmy dean
+meat/fish: ball park
+meat/fish: hebrew national
+meat/fish: perdue
+meat/fish: tyson
+meat/fish: butterball
+meat/fish: jennie-o
+bakery: dave's killer
+bakery: thomas'
+bakery: thomas english muffins
+bakery: arnold
+bakery: pepperidge farm bread
+bakery: sara lee
+bakery: king's hawaiian
+bakery: mission tortillas
+bakery: siete
+bakery: la banderita
+bakery: hostess
+household/personal care: bounty
+household/personal care: charmin
+household/personal care: cottonelle
+household/personal care: scott
+household/personal care: kleenex
+household/personal care: puffs tissues
+household/personal care: glad
+household/personal care: hefty
+household/personal care: reynolds
+household/personal care: saran wrap
+household/personal care: dawn
+household/personal care: palmolive
+household/personal care: seventh generation
+household/personal care: method soap
+household/personal care: mrs. meyer's
+household/personal care: mrs meyers
+household/personal care: tide
+household/personal care: gain
+household/personal care: downy
+household/personal care: bounce
+household/personal care: finish
+household/personal care: dishwasher
+household/personal care: colgate
+household/personal care: crest
+household/personal care: tylenol
+household/personal care: advil
+household/personal care: dishwasher tabs
+pet treats: milk-bone
+pet treats: greenies
+pet treats: temptations
+pet treats: blue buffalo treats
+vegetables: poblano
+vegetables: poblanos
+vegetables: anaheim
+vegetables: anaheims
+vegetables: hatch chiles
+
 # --- flowers: Flowers ---
 flowers
 bouquet
@@ -1570,6 +1835,7 @@ old bay
 curry powder
 italian seasoning
 bay leaves
+bay
 bay leaf
 pepper
 salt
