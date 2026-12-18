@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from src.grocery_manager.shopping.grocery_list import _normalized_item_key, merge_grocery_items
 from src.grocery_manager.shopping.line_items import parse_line_items
+from src.grocery_manager.shopping.store_aisles import sort_grocery_items
 
 
 def parse_line_items_text(text: str) -> list[str]:
@@ -21,10 +22,29 @@ def compute_grocery_drafts(
     extras = parse_line_items_text(additional_text)
     recurring = list(recurring_items or [])
     draft_items = merge_grocery_items(items, readd)
-    final_items = merge_grocery_items(items, readd, recurring, extras)
+    final_items = merge_grocery_items(items, readd, recurring, sort=False)
+    final_items = sort_grocery_items(append_manual_items(final_items, extras))
     if run_removals:
         final_items = apply_run_removals(final_items, run_removals)
     return draft_items, final_items
+
+
+def append_manual_items(items: list[str], manual_items: list[str]) -> list[str]:
+    """Add the user's manual "for this week" lines exactly as typed.
+
+    Manual items are never normalized: no prep words, adjectives, or amounts are
+    dropped and the casing is kept. Only an exact (case-insensitive) repeat of a
+    line already on the list is skipped.
+    """
+    merged = list(items)
+    seen = {line.strip().lower() for line in merged}
+    for raw in manual_items:
+        line = raw.strip()
+        if not line or line.lower() in seen:
+            continue
+        seen.add(line.lower())
+        merged.append(line)
+    return merged
 
 
 def removal_matches_grocery_line(line: str, removal: str) -> bool:

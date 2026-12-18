@@ -17,13 +17,23 @@ class GroceryInvariantViolation:
     message: str
 
 
-def check_grocery_list_invariants(lines: list[str]) -> list[GroceryInvariantViolation]:
-    """Return violations for export lines (no bullets; same shape as ``final_items``)."""
+def check_grocery_list_invariants(
+    lines: list[str],
+    *,
+    manual_items: list[str] | None = None,
+) -> list[GroceryInvariantViolation]:
+    """Return violations for export lines (no bullets; same shape as ``final_items``).
+
+    ``manual_items`` are the user's "for this week" lines. They ship verbatim, so the
+    dedupe-key and normalize-idempotency checks skip them.
+    """
     violations: list[GroceryInvariantViolation] = []
     cleaned = [line.strip() for line in lines if line.strip()]
+    manual = {item.strip().lower() for item in manual_items or [] if item.strip()}
+    normalized_lines = [line for line in cleaned if line.lower() not in manual]
 
     keys: dict[str, str] = {}
-    for line in cleaned:
+    for line in normalized_lines:
         key = _normalized_item_key(line)
         if key in keys:
             violations.append(
@@ -35,7 +45,7 @@ def check_grocery_list_invariants(lines: list[str]) -> list[GroceryInvariantViol
         else:
             keys[key] = line
 
-    for line in cleaned:
+    for line in normalized_lines:
         again = normalize_grocery_list_item(line)
         if again != line:
             violations.append(
@@ -67,8 +77,12 @@ def check_grocery_list_invariants(lines: list[str]) -> list[GroceryInvariantViol
     return violations
 
 
-def assert_grocery_list_invariants(lines: list[str]) -> None:
-    violations = check_grocery_list_invariants(lines)
+def assert_grocery_list_invariants(
+    lines: list[str],
+    *,
+    manual_items: list[str] | None = None,
+) -> None:
+    violations = check_grocery_list_invariants(lines, manual_items=manual_items)
     if violations:
         detail = "\n".join(f"- [{v.code}] {v.message}" for v in violations)
         raise AssertionError(f"Grocery list invariant violations:\n{detail}")

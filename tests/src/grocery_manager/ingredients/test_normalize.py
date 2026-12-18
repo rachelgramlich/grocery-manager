@@ -282,6 +282,9 @@ def test_split_merged_ingredient_line() -> None:
         ("1/2 cup thinly sliced scallions", "scallions", None),
         ("3/4 cup sliced mushrooms", "mushrooms", None),
         ("sliced swiss cheese", "sliced swiss cheese", None),
+        ("sliced cheddar", "sliced cheddar", None),
+        ("8 ounces sliced sharp cheddar", "sliced sharp cheddar", "8 ounces"),
+        ("sliced provolone", "sliced provolone", None),
         ("1 package sliced cheese", "sliced cheese", "1 package"),
         ("8 ounces fresh mozzarella, thinly sliced", "mozzarella", None),
         # Bare count (no recognised unit) → bare number returned
