@@ -132,6 +132,7 @@ ACCURACY_FLOORS = {
     "recipe_items_holdout": 0.95,
     "new_items_holdout": 0.95,
     "final_check": 0.94,
+    "final_check_2": 0.95,
 }
 
 
@@ -140,3 +141,28 @@ def test_aisle_accuracy_floor(eval_set: str) -> None:
     result = evaluate(eval_set)
     misses = [item for item, _want in result.other] + [item for item, *_ in result.wrong]
     assert result.accuracy >= ACCURACY_FLOORS[eval_set], misses
+
+
+def test_aisle_fix_key_ignores_amounts_containers_and_plurals() -> None:
+    from src.grocery_manager.shopping.aisle_name_reading import aisle_fix_key
+
+    assert aisle_fix_key("1 kale bunch") == "kale"
+    assert aisle_fix_key("2 cans white beans") == "white bean"
+    assert aisle_fix_key("1 lemons") == aisle_fix_key("lemon")
+
+
+def test_saved_aisle_fix_wins_over_rules() -> None:
+    from src.grocery_manager.shopping.store_aisles import (
+        classify_aisle,
+        set_saved_aisle_fixes,
+    )
+
+    assert classify_aisle("pepperoni") == "meat/fish"
+    set_saved_aisle_fixes({"pepperoni": "refrigerated"})
+    try:
+        assert classify_aisle("pepperoni") == "refrigerated"
+        assert classify_aisle("1 pepperoni") == "refrigerated"
+        assert classify_aisle("salami") != "refrigerated"
+    finally:
+        set_saved_aisle_fixes({})
+    assert classify_aisle("pepperoni") == "meat/fish"

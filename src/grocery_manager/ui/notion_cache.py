@@ -21,6 +21,7 @@ from src.grocery_manager.ui.ingredient_index_warm import clear_ingredient_index_
 
 if TYPE_CHECKING:
     from src.grocery_manager.integrations.notion import NotionRecipesDB, Recipe
+    from src.grocery_manager.integrations.notion.aisle_fixes import AisleFix
     from src.grocery_manager.integrations.notion_household import PantryEntry
 
 _GENERATION_KEY = "notion_cache_generation"
@@ -184,6 +185,29 @@ def _list_saved_plans_for_ui(
         # callers that pass ``recipe_names_by_page_id`` (#417). Retry without the kwarg
         # so the weekly saved-plan picker still loads; not dead code — keep with lazy import.
         return list_saved_plans(recipes_db=recipes_db)
+
+
+_AISLE_FIXES_GENERATION_KEY = "notion_aisle_fixes_generation"
+
+
+@st.cache_data(show_spinner=False)
+def _load_aisle_fixes_cached(generation: int) -> list[AisleFix]:
+    del generation
+    from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
+
+    return NotionAisleFixesDB().list_fixes()
+
+
+def cached_aisle_fixes() -> list[AisleFix]:
+    """Saved grocery-list aisle fixes (Notion "Aisle fixes"), cached until a save."""
+    generation = int(st.session_state.get(_AISLE_FIXES_GENERATION_KEY, 0))
+    return list(_load_aisle_fixes_cached(generation))
+
+
+def invalidate_aisle_fixes_cache() -> None:
+    st.session_state[_AISLE_FIXES_GENERATION_KEY] = (
+        int(st.session_state.get(_AISLE_FIXES_GENERATION_KEY, 0)) + 1
+    )
 
 
 def cached_query_recipes(db: NotionRecipesDB) -> list[Recipe]:

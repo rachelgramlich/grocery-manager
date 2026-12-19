@@ -19,6 +19,7 @@ EVAL_SETS = (
     "recipe_items_holdout",
     "new_items_holdout",
     "final_check",
+    "final_check_2",
 )
 
 AISLE_CODES = {

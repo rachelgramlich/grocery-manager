@@ -1,0 +1,178 @@
+# Second unseen check (Dec 19 2026): written after the second tuning round, measured once.
+# Do not tune against this set; add a new set instead when measuring future changes.
+# Format: item<TAB>accepted aisle codes separated by | (see README.md).
+bosc pears	F
+2 mangoes	F
+blood oranges	F
+kiwi x6	F
+pint of raspberries	F
+cara cara oranges	F
+1 pineapple	F
+red grapes seedless	F
+persimmons	F
+pomegranate	F
+baby bok choy	V
+1 head cauliflower	V
+shallots	V
+leeks	V
+2 zucchini	V
+butternut squash	V
+fresh thyme	V
+bunch of cilantro	V
+english cucumber	V
+jalapenos	V
+yukon gold potatoes	V
+sweet potatoes 3	V
+cremini mushrooms	V
+brussels sprouts	V
+arugula	V
+romaine hearts	V
+snap peas	V
+fennel bulb	V
+radishes	V
+scallions	V
+greek yogurt	E
+plain whole milk yogurt	E
+half and half	E
+heavy cream	E
+unsalted butter	E
+large eggs 18ct	E
+shredded mozzarella	R
+parmesan wedge	R
+feta crumbles	R
+goat cheese	R
+oat milk	E|D
+sour cream	E
+cottage cheese	E
+cream cheese	R|E
+string cheese	R
+boneless skinless chicken thighs	M
+ground turkey	M
+salmon fillets	M
+flank steak	M
+thick cut bacon	M
+pork tenderloin	M
+1 lb shrimp	M
+italian sausage	M
+ground beef 85/15	M
+whole chicken	M
+sourdough loaf	B
+bagels	B
+hamburger buns	B
+flour tortillas	B|R
+english muffins	B
+pita bread	B
+croissants	B
+sparkling water	D
+la croix	D
+orange juice	D
+kombucha	D
+ginger ale	D
+red wine	D
+coconut water	D
+cold brew	CF|D
+ground coffee	CF
+espresso beans	CF
+green tea	CF|D
+chamomile tea	CF|D
+frozen peas	FZ
+frozen blueberries	FZ
+vanilla ice cream	FZ
+frozen pizza	FZ
+frozen waffles	FZ
+frozen dumplings	FZ
+tater tots	FZ
+frozen spinach	FZ
+cheerios	G
+granola	G
+rolled oats	G
+instant oatmeal	G
+raisin bran	G
+spaghetti	PG
+penne	PG
+jasmine rice	PG
+brown rice	PG
+quinoa	PG
+couscous	PG
+rice noodles	PG
+orzo	PG
+marinara sauce	PG|SC
+all purpose flour	K
+granulated sugar	K
+brown sugar	K
+baking soda	K
+baking powder	K
+vanilla extract	K
+chocolate chips	K
+powdered sugar	K
+yeast	K
+cornstarch	K
+maple syrup	K
+honey	K
+olive oil	O
+canola oil	O
+balsamic vinegar	O
+apple cider vinegar	O
+sesame oil	O
+rice vinegar	O
+ground cumin	SP
+smoked paprika	SP
+kosher salt	SP
+black peppercorns	SP
+cinnamon	SP
+chili powder	SP
+dried oregano	SP
+garlic powder	SP
+red pepper flakes	SP
+bay leaves	SP
+soy sauce	SC
+ketchup	SC
+dijon mustard	SC
+mayonnaise	SC
+sriracha	SC
+peanut butter	SC
+strawberry jam	SC
+fish sauce	SC
+hoisin sauce	SC
+kalamata olives	SC
+salsa	SC|S
+black beans	CG
+chickpeas	CG
+diced tomatoes	CG
+tomato paste	CG|SC
+coconut milk	CG
+chicken broth	CG
+canned tuna	CG
+kidney beans	CG
+tortilla chips	S
+pretzels	S
+goldfish crackers	S
+triscuits	S
+popcorn	S
+potato chips	S
+rice cakes	S
+almonds	N
+walnuts	N
+dried cranberries	N
+dark chocolate bar	N|C
+oreos	N|S
+gummy bears	C
+m&ms	C
+hummus	R
+fresh pesto	R
+refrigerated tortellini	R
+tofu	R
+paper towels	H
+toilet paper	H
+dish soap	H
+laundry detergent	H
+toothpaste	H
+trash bags	H
+aluminum foil	H
+ziploc bags	H
+shampoo	H
+sponges	H
+dog treats	P
+cat food	P
+tulips	FL
+bouquet of flowers	FL

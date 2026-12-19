@@ -11,10 +11,11 @@ drops below its floor.
 | `new_items.tsv` | Common grocery items she had not bought yet | yes, after its first measurement |
 | `recipe_items_holdout.tsv` | 200 more recipe lines (positions 301-500) | small fixes after its first measurement |
 | `new_items_holdout.tsv` | Everyday items typed the way a list gets typed (brands, `x4`, typos) | small fixes after its first measurement |
-| `final_check.tsv` | Written after all tuning, measured once | **no — keep it that way** |
+| `final_check.tsv` | Written after the first tuning round, measured once (96.2%) | yes, on Dec 19 2026 (Rachel asked to fix its misses) |
+| `final_check_2.tsv` | Written after the second round (Dec 19 2026), measured once | **no — keep it that way** |
 
 When you change matching or the item list, add a fresh set rather than tuning
-against `final_check.tsv`, so there is always one honest "never seen" number.
+against `final_check_2.tsv`, so there is always one honest "never seen" number.
 
 ## Format
 

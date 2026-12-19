@@ -22,6 +22,7 @@ from src.grocery_manager.shopping.grocery_list_edits import (
     removal_matches_grocery_line,
 )
 from src.grocery_manager.shopping.meal_recipe_links import meal_entries_with_links
+from src.grocery_manager.ui.aisle_fixes_ui import apply_saved_aisle_fixes, render_fix_aisle_form
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.db_access import get_db
 from src.grocery_manager.ui.grocery_flow import (
@@ -231,6 +232,7 @@ def render_grocery_list_section(
     if not current_plan:
         st.caption("Build a meal plan above to continue.")
         return
+    apply_saved_aisle_fixes()
 
     render_weekly_sub_block_anchor(BLOCK_WEEKLY_GROCERY_PRE_BUILD)
 
@@ -316,6 +318,7 @@ def _render_grocery_result() -> None:
     additional_text = result.get("additional_text", "")
 
     run_removals = set(result.get("run_removals") or [])
+    apply_saved_aisle_fixes()
     _, final_items = compute_grocery_drafts(
         items,
         readd,
@@ -376,6 +379,7 @@ def _render_grocery_result() -> None:
         )
 
         st.markdown("**Grocery list**")
+        render_fix_aisle_form(final_items)
         grocery_fingerprint = (tuple(final_items),)
         if st.session_state.get("grocery_final_list_fingerprint") != grocery_fingerprint:
             st.session_state["grocery_final_list_fingerprint"] = grocery_fingerprint

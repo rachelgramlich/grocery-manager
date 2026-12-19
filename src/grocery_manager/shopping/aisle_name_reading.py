@@ -10,6 +10,7 @@ what the shopper sees on the list; it only affects which aisle an item sorts int
 from __future__ import annotations
 
 __all__ = [
+    "aisle_fix_key",
     "aisle_lookup_candidates",
     "clean_lookup_text",
     "closest_known_word",
@@ -367,6 +368,33 @@ def without_noise_words(text: str) -> str:
         and not _NUMBER_RE.match(word)
     ]
     return " ".join(words)
+
+
+def aisle_fix_key(text: str) -> str:
+    """Key a saved aisle fix by the item, not the amount: ``2 bunches kale`` → ``kale``.
+
+    Describing words stay (``red onion`` and ``onion`` are different fixes); amounts,
+    package words and a plural ending do not, so ``1 lemons`` and ``lemon`` share a key.
+    """
+    words = [
+        word
+        for word in clean_lookup_text(text).replace(",", " ").split()
+        if word not in _CONTAINER_WORDS and word not in _UNIT_WORDS and not _NUMBER_RE.match(word)
+    ]
+    if not words:
+        return ""
+    words[-1] = _singular(words[-1])
+    return " ".join(words)
+
+
+def _singular(word: str) -> str:
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith(("oes", "ches", "shes", "xes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us")):
+        return word[:-1]
+    return word
 
 
 def _alternatives(text: str) -> list[str]:

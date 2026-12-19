@@ -69,6 +69,10 @@ def _notion_test_doubles(monkeypatch: pytest.MonkeyPatch) -> None:
         "src.grocery_manager.ui.notion_cache._load_recurring_cached",
         lambda _generation: [],
     )
+    monkeypatch.setattr(
+        "src.grocery_manager.ui.notion_cache._load_aisle_fixes_cached",
+        lambda _generation: [],
+    )
 
     fake_db = MagicMock()
     fake_db.schema.all_columns = {

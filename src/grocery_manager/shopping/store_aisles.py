@@ -4,6 +4,7 @@ from __future__ import annotations
 
 __all__ = [
     "StoreAisleConfig",
+    "aisle_fix_for_item",
     "aisle_label",
     "canonical_pantry_section_label",
     "group_grocery_items_by_aisle",
@@ -13,6 +14,8 @@ __all__ = [
     "pantry_aisle_for_item",
     "pantry_aisle_section_labels",
     "resolve_pantry_aisle_id",
+    "saved_aisle_fixes",
+    "set_saved_aisle_fixes",
     "sort_grocery_items",
     "strip_checklist_prefix",
 ]
@@ -25,6 +28,7 @@ from pathlib import Path
 from src.grocery_manager.config import STORE_AISLES_PATH
 from src.grocery_manager.ingredients.normalize import parse_amount
 from src.grocery_manager.shopping.aisle_name_reading import (
+    aisle_fix_key,
     aisle_lookup_candidates,
     clean_lookup_text,
     fold_text,
@@ -228,17 +232,53 @@ def _aisle_classification_name(item: str) -> str:
     return _strip_trailing_noise(_strip_prep_suffix(base))
 
 
+# Aisle fixes Rachel saved in the app (Notion "Aisle fixes"), keyed by ``aisle_fix_key``.
+# Loaded once per run by the UI; checked before any rule so a fix always wins.
+_SAVED_AISLE_FIXES: dict[str, str] = {}
+
+
+def set_saved_aisle_fixes(fixes: dict[str, str]) -> None:
+    """Replace the saved fixes (item text → aisle id) used by ``classify_aisle``."""
+    _SAVED_AISLE_FIXES.clear()
+    for item, aisle in fixes.items():
+        key = aisle_fix_key(item)
+        if key and aisle:
+            _SAVED_AISLE_FIXES[key] = aisle
+
+
+def saved_aisle_fixes() -> dict[str, str]:
+    """Saved fixes by key (a copy)."""
+    return dict(_SAVED_AISLE_FIXES)
+
+
+def aisle_fix_for_item(item: str, *, config: StoreAisleConfig | None = None) -> str | None:
+    """The saved aisle for this list line, if Rachel moved it before."""
+    if not _SAVED_AISLE_FIXES:
+        return None
+    cfg = config or load_store_aisles()
+    raw = strip_checklist_prefix(item).strip()
+    for text in (raw, _aisle_classification_name(item)):
+        aisle = _SAVED_AISLE_FIXES.get(aisle_fix_key(text))
+        if aisle is not None and aisle in cfg.aisle_order:
+            return aisle
+    return None
+
+
 def classify_aisle(item: str, *, config: StoreAisleConfig | None = None) -> str:
     """Classify a grocery list item into a store aisle (deterministic, no lookups).
 
-    The line is read into a few candidate names (see ``aisle_name_reading``); the
-    first one that matches the store aisle file wins, else ``other``.
+    A saved aisle fix wins. Otherwise the line is read into a few candidate names
+    (see ``aisle_name_reading``); the first that matches the store aisle file wins,
+    else ``other``.
     """
     cfg = config or load_store_aisles()
     base = _aisle_classification_name(item)
     raw = strip_checklist_prefix(item).strip()
     if not base and not raw:
         return "other"
+    fixed_aisle = aisle_fix_for_item(item, config=cfg)
+    if fixed_aisle is not None:
+        return fixed_aisle
     # Product overrides name a specific form (``diced green chiles``), so check them
     # against the whole line before amount/prep stripping can drop the deciding word.
     product_aisle = _best_phrase_aisle(
