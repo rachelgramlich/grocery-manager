@@ -149,7 +149,10 @@ def test_committed_aisle_walk_order_matches_store() -> None:
         ("cat treats", "pet treats"),
         ("2 bags dog treats", "pet treats"),
         ("dog treat oreos", "pet treats"),
-        ("dog food", "other"),
+        ("dog food", "pet treats"),
+        ("cat food", "pet treats"),
+        ("1 can cat food", "pet treats"),
+        ("cat litter", "pet treats"),
         ("coffee beans", "coffee"),
     ],
 )

@@ -69,6 +69,7 @@ _NOTE_RES = tuple(
         r"\bor (?:a )?combination\b.*$",
         r"\bor (?:a )?mix\b.*$",
         r"^maybe\b",
+        r"\s+for\s+\S.*$",
     )
 )
 _DANGLING_JOINER_RE = re.compile(r"(?:^|\s)(?:or|and|and/or|plus|with)\s*$")
@@ -402,6 +403,16 @@ def _typo_fixed(text: str, vocabulary: frozenset[str]) -> str:
     return " ".join(closest_known_word(word, vocabulary) or word for word in text.split())
 
 
+def _without_leading_amount(text: str) -> str:
+    """``2 -2.5 cups milk`` → ``milk``; keeps every other word as typed."""
+    words = text.split()
+    while words and (_NUMBER_RE.match(words[0]) or words[0] in _UNIT_WORDS):
+        words.pop(0)
+    if words and words[0] in ("can", "cans"):
+        words[0] = "canned"
+    return " ".join(words)
+
+
 def _leading_word_runs(text: str) -> list[str]:
     """``red cabbage half`` → ``red cabbage``, ``red``: for notes typed after the item."""
     words = text.split()
@@ -431,6 +442,9 @@ def aisle_lookup_candidates(
             if name and name not in ordered:
                 ordered.append(name)
 
+    # The line as typed (minus its amount) first: amount stripping can drop a deciding
+    # word (``fresh pasta`` → ``pasta``). Then the amount-stripped name.
+    add([_without_leading_amount(cleaned_raw.replace(",", " "))])
     add([cleaned_base.replace(",", " ")])
     add(_alternatives(cleaned_base))
     add([without_noise_words(cleaned_base), without_noise_words(cleaned_raw)])

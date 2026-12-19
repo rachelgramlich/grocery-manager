@@ -267,6 +267,44 @@ _SPICE_FORM_MODIFIERS = frozenset(
 _DRIED_FRUIT_MODIFIERS = frozenset({"dried", "freeze-dried", "freeze", "dehydrated"})
 _PICKLED_MODIFIERS = frozenset({"pickled", "jarred", "marinated"})
 _SPICE_FORM_AISLES = frozenset({"vegetables", "sauces/condiments"})
+# Flavors typed after the item they flavor.
+_FLAVOR_WORDS = frozenset(
+    {
+        "vanilla",
+        "chocolate",
+        "strawberry",
+        "lemon",
+        "lime",
+        "orange",
+        "mint",
+        "peppermint",
+        "raspberry",
+        "cherry",
+        "blueberry",
+        "peach",
+        "mango",
+        "berry",
+        "plain",
+        "original",
+        "unsweetened",
+        "cinnamon",
+        "caramel",
+        "hazelnut",
+        "pumpkin",
+        "grapefruit",
+        "watermelon",
+        "pineapple",
+        "coconut",
+        "honey",
+        "maple",
+        "salted",
+        "unsalted",
+        "flavored",
+        "flavor",
+        "cookies",
+        "cream",
+    },
+)
 
 
 def _classify_name(name_words: list[str], cfg: StoreAisleConfig) -> str:
@@ -296,6 +334,15 @@ def _classify_name(name_words: list[str], cfg: StoreAisleConfig) -> str:
     # (``shredded mozzarella``), then the head word itself (``dark chocolate
     # granola`` is granola), then a phrase anywhere (``chicken breasts or thighs``).
     aisle = _best_keyword_aisle(name_words, cfg, min_keyword_words=2, ending_at_head=True)
+    if aisle is None and len(name_words) > 1 and _is_flavor_word(name_words[-1]):
+        # ``greek yogurt vanilla``, ``sparkling water lemon``: the flavor trails the item.
+        unflavored = list(name_words)
+        while len(unflavored) > 1 and _is_flavor_word(unflavored[-1]):
+            unflavored.pop()
+        if len(unflavored) < len(name_words):
+            flavored_item_aisle = _classify_name(unflavored, cfg)
+            if flavored_item_aisle != "other":
+                return flavored_item_aisle
     if aisle is None and head_words is not name_words:
         aisle = _best_keyword_aisle(head_words, cfg, min_keyword_words=2, ending_at_head=True)
     if aisle is None:
@@ -311,6 +358,10 @@ def _classify_name(name_words: list[str], cfg: StoreAisleConfig) -> str:
     if aisle is None:
         return "other"
     return _apply_form_words(aisle, name_words, has_spice_head=has_spice_head)
+
+
+def _is_flavor_word(word: str) -> bool:
+    return any(_word_matches(word, flavor) for flavor in _FLAVOR_WORDS)
 
 
 def _apply_form_words(aisle: str, name_words: list[str], *, has_spice_head: bool) -> str:
@@ -375,37 +426,82 @@ def _best_keyword_aisle(
     best_keyword_len = 0
     best_aisle_rank = len(cfg.aisle_order)
 
+    for rank, aisle, keyword_words in _keywords_starting_with_any(name_words, cfg):
+        keyword_len = len(keyword_words)
+        if keyword_len < min_keyword_words:
+            continue
+        if max_keyword_words is not None and keyword_len > max_keyword_words:
+            continue
+        if single_word_head_only and not _single_token_keyword_matches(
+            name_words,
+            keyword_words[0],
+        ):
+            continue
+        if ending_at_head:
+            if keyword_len > len(name_words) or not _contains_word_phrase(
+                name_words[-keyword_len:],
+                keyword_words,
+            ):
+                continue
+        elif not _contains_word_phrase(name_words, keyword_words):
+            continue
+        if keyword_len > best_keyword_len or (
+            keyword_len == best_keyword_len and rank < best_aisle_rank
+        ):
+            best_aisle = aisle
+            best_keyword_len = keyword_len
+            best_aisle_rank = rank
+
+    return best_aisle
+
+
+# Keywords grouped by first word, per loaded config: matching only looks at
+# keywords that could start at one of the name's words (thousands → a handful).
+_KEYWORD_INDEX: dict[int, tuple[StoreAisleConfig, dict[str, list[tuple[int, str, list[str]]]]]] = {}
+
+
+def _keyword_index(cfg: StoreAisleConfig) -> dict[str, list[tuple[int, str, list[str]]]]:
+    cached = _KEYWORD_INDEX.get(id(cfg))
+    if cached is not None and cached[0] is cfg:
+        return cached[1]
+    index: dict[str, list[tuple[int, str, list[str]]]] = {}
     for rank, aisle in enumerate(cfg.aisle_order):
         if aisle == "other":
             continue
         for keyword in cfg.aisle_keywords.get(aisle, ()):
-            keyword_words = keyword.split()
-            keyword_len = len(keyword_words)
-            if keyword_len < min_keyword_words:
-                continue
-            if max_keyword_words is not None and keyword_len > max_keyword_words:
-                continue
-            if single_word_head_only and not _single_token_keyword_matches(
-                name_words,
-                keyword_words[0],
-            ):
-                continue
-            if ending_at_head:
-                if keyword_len > len(name_words) or not _contains_word_phrase(
-                    name_words[-keyword_len:],
-                    keyword_words,
-                ):
-                    continue
-            elif not _contains_word_phrase(name_words, keyword_words):
-                continue
-            if keyword_len > best_keyword_len or (
-                keyword_len == best_keyword_len and rank < best_aisle_rank
-            ):
-                best_aisle = aisle
-                best_keyword_len = keyword_len
-                best_aisle_rank = rank
+            words = keyword.split()
+            index.setdefault(words[0], []).append((rank, aisle, words))
+    _KEYWORD_INDEX[id(cfg)] = (cfg, index)
+    return index
 
-    return best_aisle
+
+def _singular_forms(word: str) -> set[str]:
+    """Keyword words that ``_word_matches(word, keyword_word)`` can accept."""
+    forms = {word}
+    if word.endswith("s"):
+        forms.add(word[:-1])
+    if word.endswith("es"):
+        forms.add(word[:-2])
+    if word.endswith("ies"):
+        forms.add(word[:-3] + "y")
+    return forms
+
+
+def _keywords_starting_with_any(
+    name_words: list[str],
+    cfg: StoreAisleConfig,
+) -> list[tuple[int, str, list[str]]]:
+    index = _keyword_index(cfg)
+    seen: set[int] = set()
+    found: list[tuple[int, str, list[str]]] = []
+    for word in name_words:
+        for form in _singular_forms(word):
+            for entry in index.get(form, ()):
+                if id(entry) not in seen:
+                    seen.add(id(entry))
+                    found.append(entry)
+    found.sort(key=lambda entry: entry[0])
+    return found
 
 
 def _single_token_keyword_matches(name_words: list[str], keyword: str) -> bool:

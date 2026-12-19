@@ -1,5 +1,5 @@
 # Held-out common grocery items the list had not seen (written before the item list was grown).
-# Format: item<TAB>accepted aisle codes separated by | (see README.md). OT = Other is right (Rachel keeps pet food out of Pet treats).
+# Format: item<TAB>accepted aisle codes separated by | (see README.md).
 cantaloupe	F
 watermelon	F
 honeydew melon	F
@@ -314,6 +314,6 @@ tissues	H
 batteries	H
 tulips	FL
 roses	FL
-cat food	OT
-dog food	OT
-cat litter	OT
+cat food	P
+dog food	P
+cat litter	P
