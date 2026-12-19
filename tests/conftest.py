@@ -71,7 +71,7 @@ def _notion_test_doubles(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     monkeypatch.setattr(
         "src.grocery_manager.ui.notion_cache._load_aisle_fixes_cached",
-        lambda _generation: [],
+        list,
     )
 
     fake_db = MagicMock()

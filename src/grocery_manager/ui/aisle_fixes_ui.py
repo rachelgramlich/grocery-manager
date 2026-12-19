@@ -33,6 +33,7 @@ from src.grocery_manager.ui.notion_cache import cached_aisle_fixes, invalidate_a
 
 _FIX_ERRORS: tuple[type[Exception], ...] = (*NOTION_BOUNDARY_ERRORS, httpx.HTTPError)
 _LOAD_ERROR_KEY = "aisle_fixes_load_error"
+_SAVED_NOTICE_KEY = "aisle_fixes_saved_notice"
 
 
 def apply_saved_aisle_fixes() -> list:
@@ -70,7 +71,7 @@ def render_fix_aisle_form(items: list[str]) -> None:
         return
     cfg = load_store_aisles()
     current = {line: classify_aisle(line, config=cfg) for line in lines}
-    with st.expander("Fix an item's aisle", expanded=False):
+    with st.expander("Fix an item's aisle", expanded=_SAVED_NOTICE_KEY in st.session_state):
         st.caption(
             "Pick an item and the aisle it's really in at your store. The app remembers it "
             "for every future list (saved in Notion under **Aisle fixes**; change or remove "
@@ -78,7 +79,13 @@ def render_fix_aisle_form(items: list[str]) -> None:
         )
         if st.session_state.get(_LOAD_ERROR_KEY):
             st.caption(f"Saved fixes couldn't load: {st.session_state[_LOAD_ERROR_KEY]}")
-        with st.form(control_streamlit_key(CONTROL_WEEKLY_GROCERY_RESULT_FIX_AISLE)):
+        notice = st.session_state.pop(_SAVED_NOTICE_KEY, None)
+        if notice:
+            st.success(notice)
+        with st.form(
+            control_streamlit_key(CONTROL_WEEKLY_GROCERY_RESULT_FIX_AISLE),
+            clear_on_submit=True,
+        ):
             line = st.selectbox(
                 "Item",
                 options=lines,
@@ -90,13 +97,15 @@ def render_fix_aisle_form(items: list[str]) -> None:
             new_aisle = st.selectbox(
                 "Aisle it belongs in",
                 options=list(cfg.aisle_order),
+                index=None,
+                placeholder="Pick an aisle…",
                 format_func=lambda aisle_id: aisle_label(aisle_id, config=cfg),
                 key="grocery_fix_aisle_target",
             )
             if not st.form_submit_button("Save aisle"):
                 return
-        if line is None:
-            st.warning("Pick an item first.")
+        if line is None or new_aisle is None:
+            st.warning("Pick an item and an aisle first.")
             return
         label = aisle_label(new_aisle, config=cfg)
         item = ingredient_name(line) or line
@@ -108,7 +117,7 @@ def render_fix_aisle_form(items: list[str]) -> None:
             return
         invalidate_aisle_fixes_cache()
         apply_saved_aisle_fixes()
-        st.success(f"“{item}” will always go in {label}.")
+        st.session_state[_SAVED_NOTICE_KEY] = f"“{item}” will always go in {label}."
         st.rerun()
 
 

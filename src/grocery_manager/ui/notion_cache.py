@@ -187,12 +187,10 @@ def _list_saved_plans_for_ui(
         return list_saved_plans(recipes_db=recipes_db)
 
 
-_AISLE_FIXES_GENERATION_KEY = "notion_aisle_fixes_generation"
-
-
-@st.cache_data(show_spinner=False)
-def _load_aisle_fixes_cached(generation: int) -> list[AisleFix]:
-    del generation
+# Shared by every browser session; a save clears it for all of them. The TTL picks up
+# rows edited directly in Notion.
+@st.cache_data(show_spinner=False, ttl=600)
+def _load_aisle_fixes_cached() -> list[AisleFix]:
     from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
 
     return NotionAisleFixesDB().list_fixes()
@@ -200,14 +198,11 @@ def _load_aisle_fixes_cached(generation: int) -> list[AisleFix]:
 
 def cached_aisle_fixes() -> list[AisleFix]:
     """Saved grocery-list aisle fixes (Notion "Aisle fixes"), cached until a save."""
-    generation = int(st.session_state.get(_AISLE_FIXES_GENERATION_KEY, 0))
-    return list(_load_aisle_fixes_cached(generation))
+    return list(_load_aisle_fixes_cached())
 
 
 def invalidate_aisle_fixes_cache() -> None:
-    st.session_state[_AISLE_FIXES_GENERATION_KEY] = (
-        int(st.session_state.get(_AISLE_FIXES_GENERATION_KEY, 0)) + 1
-    )
+    _load_aisle_fixes_cached.clear()
 
 
 def cached_query_recipes(db: NotionRecipesDB) -> list[Recipe]:
