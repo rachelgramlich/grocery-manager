@@ -55,10 +55,357 @@ pet treats: dog treat oreos
 frozen: frozen sweet potato
 frozen: frozen green bean
 canned goods: canned green bean
+# Added Dec 2026: jarred/canned forms and look-alike names.
+vegetables: peppers
+sauces/condiments: chipotle peppers
+sauces/condiments: chipotle peppers in adobo
+sauces/condiments: chipotle chiles in adobo
+sauces/condiments: roasted red peppers
+sauces/condiments: roasted red pepper
+sauces/condiments: pickled peppers
+sauces/condiments: calabrian chiles
+sauces/condiments: calabrian chile
+candy: mints
+candy: breath mints
+nuts/desserts: pumpkin seeds
+canned goods: canned green chiles
+canned goods: diced green chiles
+canned goods: chopped green chiles
+sauces/condiments: cashew butter
+sauces/condiments: almond butter
+dairy/eggs: plant butter
+frozen: ice cream sandwiches
+cereal: rice krispies
+nuts/desserts: rice krispies treats
+
+# Brands and store names (added Dec 2026). Checked before any other rule.
+dairy/eggs: fairlife
+dairy/eggs: oatly
+dairy/eggs: chobani
+dairy/eggs: yoplait
+dairy/eggs: fage
+dairy/eggs: siggi's
+dairy/eggs: siggis
+dairy/eggs: noosa
+dairy/eggs: dannon
+dairy/eggs: activia
+dairy/eggs: silk
+dairy/eggs: califia
+dairy/eggs: horizon
+dairy/eggs: kerrygold
+dairy/eggs: land o lakes
+dairy/eggs: daisy sour cream
+dairy/eggs: half and half
+drinks: la croix
+drinks: lacroix
+drinks: gatorade
+drinks: powerade
+drinks: bubly
+drinks: polar seltzer
+drinks: liquid death
+drinks: vitamin water
+drinks: snapple
+drinks: tropicana
+drinks: simply orange
+drinks: simply lemonade
+drinks: honest kids
+drinks: body armor
+drinks: bodyarmor
+drinks: white claw
+drinks: truly
+coffee: folgers
+coffee: maxwell house
+coffee: dunkin
+coffee: starbucks
+coffee: peet's
+coffee: lavazza
+coffee: illy
+coffee: nespresso
+coffee: keurig
+coffee: twinings
+coffee: celestial seasonings
+coffee: bigelow
+coffee: yogi tea
+coffee: tazo
+coffee: swiss miss
+snacks/crackers: ritz
+snacks/crackers: kind bars
+snacks/crackers: kind bar
+snacks/crackers: clif bars
+snacks/crackers: clif bar
+snacks/crackers: rxbar
+snacks/crackers: larabar
+snacks/crackers: quest bars
+snacks/crackers: lay's
+snacks/crackers: ruffles
+snacks/crackers: pringles
+snacks/crackers: tostitos
+snacks/crackers: cheez-it
+snacks/crackers: goldfish
+snacks/crackers: wheat thins
+snacks/crackers: triscuit
+snacks/crackers: smartfood
+snacks/crackers: skinny pop
+snacks/crackers: skinnypop
+snacks/crackers: boom chicka pop
+snacks/crackers: annie's bunnies
+snacks/crackers: annies bunnies
+snacks/crackers: simple mills
+snacks/crackers: mary's gone crackers
+snacks/crackers: popcorn kernels
+cereal: nature valley
+cereal: quaker oats
+cereal: kodiak
+cereal: kashi
+frozen: ben & jerry's
+frozen: ben and jerry's
+frozen: ben and jerrys
+frozen: haagen-dazs
+frozen: haagen dazs
+frozen: halo top
+frozen: talenti
+frozen: tillamook ice cream
+frozen: breyers
+frozen: totino's
+frozen: digiorno
+frozen: amy's
+frozen: stouffer's
+frozen: birds eye
+frozen: ore-ida
+frozen: eggo
+frozen: eggos
+frozen: van's waffles
+candy: reese's
+candy: hershey's kisses
+candy: kit kat
+candy: haribo
+candy: trolli
+candy: sour patch kids
+candy: werther's
+candy: andes mints
+nuts/desserts: oreo
+nuts/desserts: chips ahoy
+nuts/desserts: tate's
+nuts/desserts: pepperidge farm cookies
+nuts/desserts: blue diamond
+nuts/desserts: wonderful pistachios
+nuts/desserts: craisins
+pasta/grains: rao's
+pasta/grains: raos
+pasta/grains: barilla
+pasta/grains: de cecco
+pasta/grains: banza
+pasta/grains: annie's mac
+pasta/grains: kraft mac
+pasta/grains: uncle ben's
+pasta/grains: ben's original
+pasta/grains: rice-a-roni
+pasta/grains: near east
+sauces/condiments: hellmann's
+sauces/condiments: hellmanns
+sauces/condiments: duke's mayo
+sauces/condiments: heinz
+sauces/condiments: french's
+sauces/condiments: grey poupon
+sauces/condiments: kikkoman
+sauces/condiments: huy fong
+sauces/condiments: smucker's
+sauces/condiments: bonne maman
+sauces/condiments: jif
+sauces/condiments: skippy
+sauces/condiments: justin's
+sauces/condiments: hidden valley
+sauces/condiments: primal kitchen
+sauces/condiments: newman's own
+sauces/condiments: sweet baby ray's
+sauces/condiments: stubb's
+sauces/condiments: la costena
+sauces/condiments: tostitos salsa
+canned goods: campbell's
+canned goods: progresso
+canned goods: swanson
+canned goods: pacific foods
+canned goods: amy's soup
+canned goods: bush's
+canned goods: goya beans
+canned goods: muir glen
+canned goods: hunt's
+canned goods: del monte
+canned goods: starkist
+canned goods: bumble bee
+canned goods: chicken of the sea
+canned goods: better than bouillon
+baking: king arthur
+baking: gold medal
+baking: domino
+baking: c&h
+baking: nestle toll house
+baking: ghirardelli
+baking: guittard
+baking: betty crocker
+baking: duncan hines
+baking: pillsbury
+baking: krusteaz
+baking: bob's red mill
+baking: arm & hammer
+baking: arm and hammer
+baking: fleischmann's
+baking: mccormick vanilla
+spices: mccormick
+spices: morton salt
+spices: diamond crystal
+spices: lawry's
+oils & vinegars: pam
+oils & vinegars: california olive ranch
+oils & vinegars: bertolli
+oils & vinegars: chosen foods
+oils & vinegars: crisco
+oils & vinegars: bragg
+refrigerated: boursin
+refrigerated: babybel
+refrigerated: tillamook
+refrigerated: cabot
+refrigerated: sargento
+refrigerated: kraft singles
+refrigerated: philadelphia
+refrigerated: athenos
+refrigerated: sabra
+refrigerated: cedar's
+refrigerated: violife
+refrigerated: daiya
+refrigerated: miyoko's
+refrigerated: nasoya
+refrigerated: wildwood
+refrigerated: buitoni
+refrigerated: rana
+refrigerated: giovanni rana
+refrigerated: fresh mozz
+refrigerated: vegan shreds
+meat/fish: oscar mayer
+meat/fish: boar's head
+meat/fish: applegate
+meat/fish: hillshire
+meat/fish: hormel
+meat/fish: johnsonville
+meat/fish: aidells
+meat/fish: jimmy dean
+meat/fish: ball park
+meat/fish: hebrew national
+meat/fish: perdue
+meat/fish: tyson
+meat/fish: butterball
+meat/fish: jennie-o
+bakery: dave's killer
+bakery: thomas'
+bakery: thomas english muffins
+bakery: arnold
+bakery: pepperidge farm bread
+bakery: sara lee
+bakery: king's hawaiian
+bakery: mission tortillas
+bakery: siete
+bakery: la banderita
+bakery: hostess
+household/personal care: bounty
+household/personal care: charmin
+household/personal care: cottonelle
+household/personal care: scott
+household/personal care: kleenex
+household/personal care: puffs tissues
+household/personal care: glad
+household/personal care: hefty
+household/personal care: reynolds
+household/personal care: saran wrap
+household/personal care: dawn
+household/personal care: palmolive
+household/personal care: seventh generation
+household/personal care: method soap
+household/personal care: mrs. meyer's
+household/personal care: mrs meyers
+household/personal care: tide
+household/personal care: gain
+household/personal care: downy
+household/personal care: bounce
+household/personal care: finish
+household/personal care: dishwasher
+household/personal care: colgate
+household/personal care: crest
+household/personal care: tylenol
+household/personal care: advil
+household/personal care: dishwasher tabs
+pet treats: milk-bone
+pet treats: greenies
+pet treats: temptations
+pet treats: blue buffalo treats
+vegetables: poblano
+vegetables: poblanos
+vegetables: anaheim
+vegetables: anaheims
+vegetables: hatch chiles
+
+pet treats: canned cat food
+pet treats: canned dog food
+pet treats: wet cat food
+pet treats: wet dog food
+baking: canned frosting
+nuts/desserts: milk chocolate
+household/personal care: scotch tape
+cereal: pop tarts
 
 # --- flowers: Flowers ---
 flowers
 bouquet
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+flower
+roses
+rose bouquet
+tulip
+sunflowers
+lilies
+carnations
+peonies
+hydrangeas
+daisies
+orchid
+succulent
+houseplant
+potted plant
+plant
+herb plant
+greenery
+eucalyptus
+poinsettia
+wreath
+christmas tree
+
+# Added Dec 19 2026: second round of common items.
+bouquet of flowers
+fresh flowers
+cut flowers
+mixed bouquet
+single rose
+dozen roses
+ranunculus
+anemones
+lilacs
+daffodils
+alstroemeria
+chrysanthemums
+mums
+gerbera daisies
+baby's breath
+stock flowers
+snapdragons
+dahlias
+lavender bunch
+amaryllis
+paperwhites
+hyacinth
+potted herbs
+air plant
+money tree
+pothos
 
 # --- fruit: Fruit ---
 pink lady
@@ -88,6 +435,146 @@ fruit
 strawberry
 blueberry
 raspberry
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+apricot
+blackberry
+blood orange
+boysenberry
+cantaloupe
+cherry
+clementine
+coconut
+cranberry
+cuties
+dragon fruit
+durian
+elderberry
+feijoa
+fig
+gooseberry
+guava
+honeycrisp
+honeydew
+huckleberry
+jackfruit
+key lime
+kiwi
+kiwifruit
+kumquat
+lemon juice
+lime juice
+loquat
+lychee
+mandarin
+meyer lemon
+mulberry
+nectarine
+papaya
+passion fruit
+pawpaw
+persimmon
+plantain
+pluot
+pomegranate
+pomelo
+quince
+rambutan
+satsuma
+star fruit
+tangelo
+tangerine
+ugli fruit
+watermelon
+yuzu
+fuji
+gala
+granny smith
+golden delicious
+red delicious
+cosmic crisp
+jazz apple
+envy apple
+bosc
+bartlett
+anjou
+asian pear
+concord grape
+cotton candy grape
+fruit salad
+fruit cup
+cut fruit
+melon chunks
+
+# Added Dec 19 2026: second round of common items.
+citrus
+sumo
+sumo citrus
+cara cara
+cara cara oranges
+navel orange
+valencia orange
+minneola
+pixie tangerine
+finger limes
+white grapefruit
+ruby red grapefruit
+pink grapefruit
+black grapes
+muscat grapes
+champagne grapes
+sugar plum
+white peaches
+donut peaches
+saturn peaches
+yellow peaches
+rainier cherries
+bing cherries
+sour cherries
+tart cherries
+strawberry clamshell
+golden berries
+goldenberries
+physalis
+currants fresh
+red currants
+lingonberries
+marionberries
+ataulfo mango
+champagne mango
+honey mango
+kent mango
+tommy atkins
+young coconut
+thai coconut
+cherimoya
+custard apple
+soursop
+longan
+mangosteen
+jujube
+sapote
+mamey
+tamarillo
+kiwano
+horned melon
+galia melon
+canary melon
+crenshaw melon
+casaba melon
+seedless watermelon
+mini watermelon
+personal watermelon
+lemons and limes
+apple slices
+sliced apples
+mango chunks
+pineapple chunks
+cut pineapple
+fruit tray
+fruit platter
+melon medley
+berry medley
 
 # --- vegetables: Vegetables ---
 green coleslaw mix
@@ -183,6 +670,395 @@ shiso
 perilla
 greens
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+acorn squash
+alfalfa
+amaranth greens
+artichoke
+baby bella
+baby carrot
+bamboo shoots
+beansprout
+beet greens
+belgian endive
+bibb lettuce
+bitter melon
+bok choi
+boston lettuce
+broccoli rabe
+broccoli slaw
+broccoli florets
+burdock
+butterhead
+button mushroom
+cabbage mix
+cardoon
+carrot sticks
+celeriac
+celery root
+celery heart
+chanterelle
+chayote
+chervil
+chicory
+chile
+chilies
+chilli
+chili pepper
+red chili
+green chili
+thai chili
+chinese broccoli
+choy sum
+collard
+coleslaw mix
+corn on the cob
+cremini
+crimini
+cubanelle
+curly kale
+daikon
+dandelion greens
+delicata
+delicata squash
+dinosaur kale
+edible flowers
+endive
+enoki
+escarole
+fava beans
+fiddlehead
+fingerling
+fresh herbs
+frisee
+gai lan
+galangal
+garlic chives
+garlic scapes
+green garlic
+heart of palm
+hearts of romaine
+horseradish root
+iceberg
+iceberg lettuce
+jerusalem artichoke
+jicama
+kabocha
+kabocha squash
+kohlrabi
+lacinato kale
+lamb's lettuce
+leafy greens
+little gem
+lotus root
+mache
+maitake
+marjoram
+mesclun
+microgreens
+mixed greens
+morel
+mung bean sprouts
+mustard greens
+napa cabbage
+nettles
+new potatoes
+okra
+oyster mushroom
+parsnip
+pattypan
+pea shoots
+pearl onion
+porcini
+portabella
+portobello
+pumpkin
+purple potato
+radicchio
+ramps
+red leaf lettuce
+green leaf lettuce
+red potato
+rhubarb
+romaine
+rutabaga
+salad
+salad kit
+salad mix
+savoy cabbage
+shiitake
+shimeji
+snap pea
+snow pea
+sorrel
+spring mix
+spring onion
+sprouts
+squash blossoms
+sugar snap
+summer squash
+sunchoke
+sweet corn
+sweet onion
+swiss chard
+taro
+thai basil
+holy basil
+turnip greens
+vidalia
+walla walla
+water chestnut
+watercress
+wax beans
+winter squash
+yam
+yellow squash
+yuca
+cassava
+yukon gold
+yukon gold potato
+russet
+fingerling potato
+baby potato
+red onion
+yellow onion
+white onion
+cippolini
+cipollini
+garlic clove
+peeled garlic
+ginger root
+turmeric root
+fresh turmeric
+lemongrass stalk
+kaffir lime leaves
+makrut lime leaves
+curry leaves
+epazote
+lovage
+savory
+mizuna
+tatsoi
+romanesco
+cauliflower florets
+riced broccoli
+zucchini noodles
+zoodles
+spiralized zucchini
+butternut squash cubes
+veggie tray
+vegetable tray
+crudite
+stir fry vegetables
+mirepoix
+pico de gallo
+guacamole
+
+# Added Dec 19 2026: second round of common items.
+heirloom tomatoes
+tomatoes on the vine
+vine tomatoes
+campari tomatoes
+beefsteak tomatoes
+san marzano
+sungold tomatoes
+yellow tomatoes
+green tomatoes
+cocktail tomatoes
+butter lettuce head
+living lettuce
+hydroponic lettuce
+oak leaf lettuce
+lolla rossa
+baby romaine
+chopped romaine
+shredded lettuce
+power greens
+super greens
+baby greens
+herb salad
+arugula mix
+kale salad
+chopped salad kit
+broccoli crowns
+broccolini bunch
+broccoflower
+purple cauliflower
+orange cauliflower
+cauliflower rice fresh
+baby bok choy
+shanghai bok choy
+yu choy
+water spinach
+morning glory
+ong choy
+chinese eggplant
+japanese eggplant
+italian eggplant
+graffiti eggplant
+thai eggplant
+chinese cabbage
+red cabbage head
+green cabbage
+savoy
+kohlrabi greens
+beets with greens
+golden beets
+chioggia beets
+cooked beets
+roasted beets
+baby beets
+rainbow carrots
+heirloom carrots
+carrot coins
+matchstick carrots
+celery sticks
+english peas
+shelling peas
+sweet peas
+pea pods
+green peas fresh
+haricot vert
+romano beans
+yard long beans
+long beans
+gold potatoes
+yellow potatoes
+petite potatoes
+creamer potatoes
+japanese sweet potato
+garnet yams
+jewel yams
+purple sweet potato
+okinawan sweet potato
+white sweet potato
+korean sweet potato
+spaghetti squash half
+honeynut squash
+kuri squash
+red kuri
+hubbard squash
+calabaza
+carnival squash
+sugar pumpkin
+pie pumpkin
+gourds
+mini pumpkins
+orange bell peppers
+yellow bell peppers
+green bell peppers
+sweet peppers
+mini sweet peppers
+snacking peppers
+shishito
+padron
+hatch chile
+fresno chiles
+serrano chiles
+jalapeno peppers
+scotch bonnets
+bird chiles
+long hot peppers
+cherry peppers
+garlic bulbs
+black garlic
+elephant garlic
+shallot bulbs
+red pearl onions
+cippolini onions
+leek hearts
+ramps bunch
+chives bunch
+flat leaf parsley
+italian parsley
+curly parsley
+fresh cilantro bunch
+culantro
+dill bunch
+fresh basil
+basil plant
+genovese basil
+lemon basil
+fresh mint
+spearmint
+fresh oregano
+fresh marjoram
+fresh sage
+fresh tarragon
+fresh chives
+fresh bay leaves
+lime leaves
+shiso leaves
+perilla leaves
+banana leaves
+corn husks
+fresh corn
+white corn
+bicolor corn
+yellow corn
+baby spinach clamshell
+spinach bunch
+kale bunch
+tuscan kale
+red kale
+baby kale
+collard greens bunch
+chard bunch
+rainbow chard
+mustard greens bunch
+broccoli rabe bunch
+rapini
+watercress bunch
+pea tendrils
+sunflower sprouts
+radish sprouts
+broccoli sprouts
+daikon radish
+watermelon radish
+french breakfast radish
+black radish
+horseradish fresh
+turnips bunch
+hakurei turnips
+parsley root
+salsify
+celery root bulb
+fennel bulbs
+artichokes globe
+baby artichokes
+asparagus bunch
+white asparagus
+purple asparagus
+nopales
+cactus paddles
+chayote squash
+bitter gourd
+opo squash
+luffa
+fuzzy melon
+winter melon
+taro root
+malanga
+yautia
+lotus
+burdock root
+gobo
+jicama sticks
+plantain green
+yellow plantains
+maduros
+tomatillos husked
+mixed mushrooms
+wild mushrooms
+lion's mane
+king oyster mushrooms
+trumpet mushrooms
+hen of the woods
+porcini fresh
+white mushrooms
+button mushrooms sliced
+cremini mushrooms
+
 # --- refrigerated: Refrigerated (cheese/tofu) ---
 basil pesto
 hummus
@@ -226,6 +1102,250 @@ kimchi
 sauerkraut
 chimichurri
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+american cheese
+asiago
+babybel
+bel paese
+blue cheese
+bocconcini
+boursin
+brie
+burrata
+camembert
+cheese curds
+cheese slices
+cheese spread
+chevre
+colby
+colby jack
+comte
+cotija
+cream cheese spread
+deli cheese
+emmental
+emmentaler
+fresh mozzarella
+gorgonzola
+grana padano
+havarti
+herbed cheese
+jarlsberg
+labneh
+limburger
+manchego
+mexican blend cheese
+monterey jack
+mozzarella ball
+mozzarella pearls
+muenster
+neufchatel
+oaxaca cheese
+parmigiano
+pepper jack
+pimento cheese
+port salut
+queso
+queso fresco
+queso blanco
+raclette
+ricotta salata
+romano
+roquefort
+shredded cheese
+sliced cheese
+snacking cheese
+stilton
+string cheese
+taleggio
+vegan cheese
+velveeta
+cheese dip
+spinach dip
+french onion dip
+tzatziki
+baba ganoush
+guacamole cup
+salsa fresca
+fresh salsa
+fresh pasta
+refrigerated pasta
+fresh ravioli
+pizza dough
+pie dough
+crescent rolls
+biscuit dough
+cookie dough tub
+egg roll wrappers
+wonton wrappers
+dumpling wrappers
+gyoza wrappers
+spring roll wrappers
+rice paper
+tofu skin
+seitan
+extra firm tofu
+silken tofu
+smoked tofu
+baked tofu
+plant-based meat
+beyond meat
+impossible burger
+fresh noodles
+refrigerated noodles
+fresh udon
+fresh pesto
+sun-dried tomato pesto
+olive tapenade
+tapenade
+kimchee
+sauerkraut jar
+
+# Added Dec 19 2026: second round of common items.
+swiss
+swiss cheese slices
+sliced provolone
+sliced cheddar
+sliced swiss
+sliced pepper jack
+muenster slices
+havarti slices
+cheese platter
+cheese board
+cheese plate
+charcuterie cheese
+aged cheddar
+white cheddar
+extra sharp cheddar
+irish cheddar
+english cheddar
+smoked cheddar
+cheddar curds
+mozzarella shredded
+part skim mozzarella
+whole milk mozzarella
+fior di latte
+buffalo mozzarella
+mozzarella di bufala
+stracciatella
+parmigiano reggiano
+pecorino romano
+grated pecorino
+shaved parmesan
+grated parmesan
+parmesan rind
+gruyere cheese
+comte cheese
+fontina cheese
+taleggio cheese
+gouda cheese
+aged gouda
+manchego cheese
+idiazabal
+mahon
+cotija cheese
+queso oaxaca
+panela
+queso chihuahua
+asadero
+feta cheese
+greek feta
+bulgarian feta
+goat cheese log
+chevre log
+humboldt fog
+camembert wheel
+brie cheese
+triple cream
+saint andre
+cambozola
+gorgonzola dolce
+blue cheese crumbles
+danish blue
+cheese crumbles
+mascarpone cheese
+ricotta cheese
+part skim ricotta
+cottage cheese tub
+farmers cheese
+quark
+cream cheese tub
+whipped cream cheese
+vegan cream cheese
+cashew cheese
+almond ricotta
+plant based cheese
+nutritional cheese
+halloumi cheese
+paneer cubes
+tofu block
+super firm tofu
+medium tofu
+soft tofu
+tofu puffs
+fried tofu
+inari
+yuba
+tempeh strips
+seitan strips
+vegan chicken
+vegan sausage
+plant-based sausage
+plant-based burger
+beyond burger
+beyond sausage
+impossible meat
+tofurky
+field roast
+hummus cup
+roasted red pepper hummus
+garlic hummus
+white bean dip
+bean dip
+queso dip
+artichoke dip
+buffalo chicken dip
+crab dip
+onion dip
+salsa refrigerated
+fresh guacamole
+pico
+ceviche
+fresh tortellini
+fresh gnocchi
+fresh fettuccine
+fresh linguine
+fresh lasagna sheets
+refrigerated ravioli
+mushroom ravioli
+lobster ravioli
+pesto sauce refrigerated
+alfredo refrigerated
+fresh marinara
+fresh mozzarella balls
+marinated mozzarella
+olives deli
+deli olives
+stuffed grape leaves
+dolmas
+kimchi jar
+pickled vegetables
+fermented vegetables
+miso white
+shiro miso
+aka miso
+natto
+egg salad
+chicken salad
+tuna salad
+potato salad
+macaroni salad
+pasta salad
+coleslaw
+cole slaw
+prepared salad
+deli salad
+
 # --- snacks/crackers: Crackers chips & snacks ---
 graham cracker
 ritz cracker
@@ -244,11 +1364,213 @@ protein bar
 chips
 snack
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+animal crackers
+bagel chips
+banana chips
+beef jerky
+jerky
+cheese crackers
+cheez-it
+cheez its
+cheetos
+cheese puffs
+chex mix
+corn chips
+doritos
+fritos
+fruit snacks
+fruit leather
+goldfish
+granola bites
+kettle chips
+lays
+nut bars
+oyster crackers
+pita crisps
+plantain chips
+pirate's booty
+pork rinds
+potato crisps
+pretzel crisps
+pretzel rods
+pretzel chips
+puffs
+rice cakes
+rice crackers
+saltines
+saltine crackers
+seaweed snacks
+snack mix
+sun chips
+sunchips
+takis
+tortilla strips
+triscuit
+veggie chips
+veggie straws
+wheat thins
+water crackers
+crispbread
+flatbread crackers
+cheese straws
+sesame sticks
+popchips
+microwave popcorn
+kettle corn
+crisps
+dip
+
+# Added Dec 19 2026: second round of common items.
+chips bag
+potato chips bag
+salt and vinegar chips
+bbq chips
+sour cream and onion chips
+jalapeno chips
+lentil chips
+chickpea chips
+cassava chips
+taro chips
+sweet potato chips
+beet chips
+kale chips
+apple crisps
+pea crisps
+harvest snaps
+snap pea crisps
+seaweed crisps
+nori snacks
+tortilla chips bag
+blue corn chips
+scoops
+lime tortilla chips
+restaurant style tortilla chips
+multigrain chips
+pita chips bag
+bagel crisps
+crostini
+melba toast
+water crackers box
+crackers box
+gluten free crackers
+almond flour crackers
+seed crackers
+flax crackers
+rice crackers box
+nut thins
+club crackers
+townhouse
+graham crackers box
+teddy grahams
+animal cookies
+pretzel twists
+pretzel sticks
+pretzel bites
+pretzel nuggets
+filled pretzels
+peanut butter pretzels
+yogurt pretzels
+popcorn bag
+popped popcorn
+cheddar popcorn
+caramel corn
+puffed snacks
+cheese puffs bag
+veggie puffs
+baby puffs
+puffcorn
+corn nuts
+pork cracklings
+chicharrones
+jerky bag
+meat sticks
+beef sticks
+slim jim
+chomps
+tuna snack packs
+snack packs
+lunchables
+protein snacks
+protein chips
+granola bites bag
+energy bites
+energy balls
+protein balls
+nut butter bars
+fruit and nut bars
+date bars
+oat bars box
+rice crispy bars
+fruit strips
+fruit rolls
+fruit roll ups
+fruit by the foot
+applesauce pouches
+fruit pouches
+squeeze pouches
+yogurt melts
+snack cups
+fruit cups
+pudding cups snack
+jello snack
+trail mix bag
+snack mix bag
+party mix
+gardetto's
+
 # --- pet treats: Pet treats ---
 cat treats
 pet treats
 dog treats
 dog treat
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+dog chews
+dental chews
+greenies
+rawhide
+bully sticks
+dog biscuits
+milk-bone
+catnip
+temptations
+
+# Added Dec 19 2026: second round of common items.
+dog food
+cat food
+wet cat food
+dry cat food
+wet dog food
+dry dog food
+kibble
+cat litter
+litter
+pet food
+puppy food
+kitten food
+fish food
+bird seed
+birdseed
+poop bags
+dog poop bags
+puppy pads
+pee pads
+flea treatment
+pet shampoo
+cat toys
+dog toys
+chew toys
+pig ears
+dental sticks
+lickable treats
+churu
+fancy feast
+friskies
+purina
+iams
+blue buffalo
+pedigree
 
 # --- drinks: Drinks ---
 apple cider
@@ -260,6 +1582,207 @@ seltzer
 kombucha
 soda
 cola
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+drink
+juice
+orange juice
+apple juice
+grape juice
+cranberry juice
+grapefruit juice
+pineapple juice
+tomato juice
+v8
+lemonade
+limeade
+iced tea
+sweet tea
+arizona
+sports drink
+gatorade
+powerade
+electrolyte drink
+energy drink
+red bull
+celsius
+coconut water
+ginger beer
+tonic water
+tonic
+root beer
+cream soda
+sprite
+coke
+diet coke
+pepsi
+dr pepper
+mountain dew
+bottled water
+water bottles
+spring water
+mineral water
+sparkling cider
+perrier
+san pellegrino
+topo chico
+bubly
+spindrift
+olipop
+poppi
+prebiotic soda
+mixer
+cocktail mixer
+margarita mix
+bloody mary mix
+simple syrup
+grenadine
+bitters
+beer
+wine
+red wine
+white wine
+prosecco
+champagne
+cava
+hard cider
+hard seltzer
+vodka
+gin
+rum
+tequila
+whiskey
+bourbon
+sake
+vermouth
+liqueur
+sherry
+mead
+non-alcoholic beer
+smoothie
+protein shake
+drinkable yogurt
+juice boxes
+capri sun
+sparkling juice
+agua fresca
+horchata
+rose wine
+
+# Added Dec 19 2026: second round of common items.
+pinot noir
+pinot grigio
+pinot gris
+cabernet
+cabernet sauvignon
+merlot
+malbec
+zinfandel
+syrah
+shiraz
+grenache
+tempranillo
+chianti
+rioja
+sangiovese
+montepulciano
+beaujolais
+bordeaux
+burgundy wine
+chardonnay
+sauvignon blanc
+riesling
+moscato
+albarino
+gruner veltliner
+vinho verde
+chenin blanc
+viognier
+lambrusco
+sparkling wine
+sparkling rose
+natural wine
+orange wine
+boxed wine
+port wine
+sangria
+lager
+pilsner
+ipa
+stout
+porter
+pale ale
+wheat beer
+sour beer
+craft beer
+six pack
+seltzer water
+hard kombucha
+mezcal
+scotch
+rye whiskey
+brandy
+cognac
+aperol
+campari
+amaro
+triple sec
+cointreau
+kahlua
+baileys
+limoncello
+st germain
+na beer
+mocktail
+athletic brewing
+ginger shots
+wellness shots
+cold pressed juice
+green juice
+coconut juice
+aloe vera drink
+lemon juice bottle
+cranberry cocktail
+fruit punch
+iced tea bottles
+bottled iced tea
+yerba mate cans
+monster energy
+bang energy
+sparkling energy
+club soda cans
+seltzer cans
+soda cans
+soft drinks
+pop
+fanta
+canada dry
+schweppes
+fever tree
+q mixers
+zevia
+waterloo
+aha sparkling
+hint water
+smartwater
+essentia
+fiji water
+voss
+gallon of water
+distilled water
+alkaline water
+electrolyte water
+liquid iv
+pedialyte
+nuun
+protein drink
+premier protein
+muscle milk
+ensure
+boost drink
+chocolate milk drink
+milk boxes
+almond milk boxes
 
 # --- dairy/eggs: Dairy & eggs ---
 pudding vanilla
@@ -287,6 +1810,142 @@ egg
 eggs
 butter
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+almond milk
+soy milk
+oat milk
+cashew milk
+coconut milk beverage
+rice milk
+lactose free milk
+lactaid
+skim milk
+whole milk
+2% milk
+1% milk
+chocolate milk
+strawberry milk
+eggnog
+egg white
+egg yolk
+liquid egg
+egg beaters
+large eggs
+brown eggs
+cage free eggs
+hard boiled eggs
+salted butter
+unsalted butter
+vegan butter
+plant butter
+earth balance
+margarine
+ghee
+irish butter
+kerrygold
+cultured butter
+whipped butter
+skyr
+icelandic yogurt
+kefir
+yogurt cup
+yogurt tubes
+go-gurt
+vanilla yogurt
+plain yogurt
+whole milk yogurt
+dairy-free yogurt
+coconut yogurt
+oat yogurt
+creme fraiche
+clotted cream
+light cream
+double cream
+cream
+table cream
+half & half
+oat creamer
+almond creamer
+coffee mate
+international delight
+whipped topping
+reddi wip
+sour cream dip
+cottage cheese cups
+string yogurt
+pudding cups
+custard
+rice pudding
+plant milk
+
+# Added Dec 19 2026: second round of common items.
+eggs dozen
+dozen eggs
+egg carton
+pasture raised eggs
+free range eggs
+organic eggs
+jumbo eggs
+extra large eggs
+duck eggs
+quail eggs
+liquid egg whites
+egg substitute
+just egg
+milk gallon
+half gallon milk
+gallon milk
+whole milk gallon
+2 percent milk
+reduced fat milk
+low fat milk
+fat free milk
+nonfat milk
+organic milk
+ultra filtered milk
+a2 milk
+goat milk
+raw milk
+buttermilk quart
+heavy cream quart
+heavy cream pint
+light whipping cream
+whipping cream pint
+sour cream tub
+light sour cream
+greek yogurt tub
+nonfat greek yogurt
+vanilla greek yogurt
+honey greek yogurt
+fruit yogurt
+kids yogurt
+yogurt drinks
+lassi
+ayran
+kefir bottle
+butter sticks
+butter pound
+stick butter
+butter block
+european butter
+plugra
+land o lakes butter
+vegan butter sticks
+ghee jar
+creamer bottle
+oat milk creamer
+almond milk creamer
+coconut creamer
+vanilla creamer
+hazelnut creamer
+french vanilla creamer
+half and half quart
+eggnog quart
+pudding snack
+rice pudding cups
+flan
+tapioca pudding
+
 # --- household/personal care: Household and personal care ---
 laundry detergent
 shaving cream
@@ -299,6 +1958,280 @@ paper towels
 toilet paper
 soap
 sponge
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+aluminum foil
+foil
+plastic wrap
+cling wrap
+parchment paper
+wax paper
+ziploc
+ziploc bags
+zip top bags
+sandwich bags
+freezer bags
+storage bags
+trash bags
+garbage bags
+trash can liners
+paper plates
+paper cups
+plastic cups
+napkins
+paper napkins
+tissues
+kleenex
+facial tissue
+dish detergent
+dishwasher pods
+dishwasher detergent
+cascade
+rinse aid
+laundry pods
+fabric softener
+dryer sheets
+bleach
+stain remover
+all-purpose cleaner
+cleaner
+disinfecting wipes
+clorox wipes
+lysol
+windex
+glass cleaner
+scrub brush
+scrubber
+rubber gloves
+mop
+swiffer
+broom
+light bulbs
+batteries
+matches
+lighter
+air freshener
+shampoo
+conditioner
+body wash
+bar soap
+lotion
+hand lotion
+sunscreen
+toothpaste
+toothbrush
+floss
+mouthwash
+deodorant
+razors
+shaving gel
+cotton balls
+cotton swabs
+q-tips
+band-aids
+bandages
+tylenol
+advil
+ibuprofen
+acetaminophen
+vitamins
+allergy medicine
+cough drops
+chapstick
+lip balm
+tampons
+pads
+diapers
+baby wipes
+wipes
+hand sanitizer
+contact solution
+hair ties
+nail polish remover
+makeup remover
+greeting card
+birthday card
+gift card
+gift bag
+wrapping paper
+tape
+
+# Added Dec 19 2026: second round of common items.
+toilet paper rolls
+paper towel rolls
+napkins pack
+dinner napkins
+cocktail napkins
+paper bowls
+plastic forks
+plastic spoons
+plastic utensils
+plastic plates
+disposable plates
+disposable cups
+solo cups
+straws
+paper straws
+toothpicks
+skewers
+bamboo skewers
+birthday candles
+tea lights
+foil pans
+aluminum pans
+disposable pans
+baking pans disposable
+muffin tin liners
+coffee filters paper
+sandwich bags box
+snack bags
+gallon bags
+quart bags
+freezer bags gallon
+reusable bags
+produce bags
+trash bags kitchen
+kitchen trash bags
+compost bags
+recycling bags
+lawn bags
+dish soap bottle
+dish soap refill
+dishwashing liquid
+dish brush
+dish scrubber
+steel wool
+scouring pads
+magic eraser
+paper towels roll
+surface cleaner
+bathroom cleaner
+toilet bowl cleaner
+tub cleaner
+oven cleaner
+floor cleaner
+wood polish
+disinfectant spray
+bleach spray
+vinegar cleaner
+laundry soap
+laundry detergent pods
+detergent pods
+oxiclean
+color safe bleach
+wool dryer balls
+dryer balls
+lint roller
+stain stick
+starch spray
+hand soap bottle
+foaming hand soap
+hand wash
+body soap
+face wash
+facial cleanser
+moisturizer
+face lotion
+body lotion
+hand cream
+lip gloss
+makeup
+mascara
+cotton pads
+nail polish
+hair spray
+hairspray
+dry shampoo
+hair gel
+mousse
+leave in conditioner
+shaving cream can
+razor blades
+aftershave
+toothbrush heads
+electric toothbrush heads
+dental floss
+floss picks
+whitening strips
+mouth rinse
+cold medicine
+flu medicine
+nyquil
+dayquil
+zyrtec
+claritin
+benadryl
+pepto
+tums
+antacid
+melatonin
+multivitamin
+vitamin d
+vitamin c
+fish oil pills
+probiotics
+eye drops
+saline spray
+nasal spray
+thermometer
+first aid
+neosporin
+hydrocortisone
+heating pad
+ice pack
+sanitary pads
+panty liners
+pregnancy test
+condoms
+diaper cream
+baby shampoo
+baby lotion
+baby food
+baby formula
+formula
+infant formula
+baby cereal
+baby snacks
+teething biscuits
+pull-ups
+training pants
+swim diapers
+sippy cups
+pacifier
+kids toothpaste
+kids vitamins
+bandaids
+hand warmers
+aa batteries
+aaa batteries
+extension cord
+mouse traps
+ant traps
+bug spray
+insect repellent
+citronella
+fly paper
+charcoal
+lighter fluid
+propane
+firewood
+fire starters
+ice melt
+birthday balloons
+balloons
+party supplies
+gift wrap
+tissue paper
+ribbon
+scotch tape
+packing tape
+envelopes
+stamps
+pens
+notebook
+printer paper
+magazine
+newspaper
 
 # --- meat/fish: Meat & fish ---
 salt-packed anchovies
@@ -346,6 +2279,286 @@ lamb
 steak
 poultry
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+andouille
+andouille sausage
+baby back ribs
+beef brisket
+brisket
+bratwurst
+brats
+breakfast links
+burger patties
+hamburger patties
+canadian bacon
+capicola
+carne asada
+catfish
+chicken cutlets
+chicken drumsticks
+drumsticks
+chicken tenders
+chicken tenderloins
+chicken legs
+whole chicken
+rotisserie chicken
+chicken sausage
+chorizo
+chuck roast
+pot roast
+clams
+corned beef
+crab legs
+crab meat
+cube steak
+deli meat
+deli turkey
+deli ham
+deli chicken
+flank steak
+flat iron steak
+filet mignon
+ground lamb
+ground bison
+ground veal
+ground meat
+halibut fillet
+hot dog
+franks
+kielbasa
+lamb chops
+leg of lamb
+lamb shoulder
+london broil
+mahi mahi
+meatballs
+mortadella
+mussels
+new york strip
+oxtail
+oysters
+pancetta
+pepperoni
+pork loin
+pork ribs
+pork sausage
+pork butt
+pulled pork
+prime rib
+ribeye
+rib eye
+ribs
+roast beef
+rockfish
+salmon fillets
+sardines fresh
+sea bass
+short ribs
+sirloin
+skirt steak
+snapper
+sole
+soppressata
+spare ribs
+stew meat
+striped bass
+swordfish
+t-bone
+tri-tip
+turkey breast
+turkey burgers
+turkey sausage
+turkey bacon
+veal
+venison
+duck
+duck breast
+quail
+cornish hen
+chicken livers
+octopus
+squid
+calamari
+monkfish
+haddock
+pollock
+branzino
+arctic char
+ahi
+ahi tuna
+tuna steak
+smoked trout
+whitefish
+herring
+crawfish
+lobster tails
+prawns
+jumbo shrimp
+pre-cooked chicken
+grilled chicken strips
+chicken strips
+
+# Added Dec 19 2026: second round of common items.
+chicken breast tenders
+chicken breast cutlets
+thin sliced chicken breast
+chicken thighs bone-in
+chicken leg quarters
+chicken wings party
+whole fryer
+spatchcock chicken
+ground chicken breast
+ground turkey breast
+turkey meatballs
+chicken meatballs
+beef meatballs
+ground sirloin
+ground chuck
+lean ground beef
+grass fed beef
+wagyu
+beef tenderloin
+beef stew meat
+beef short ribs
+beef shank
+beef cheeks
+chuck steak
+sirloin steak
+strip steak
+ny strip
+hanger steak
+denver steak
+petite sirloin
+top round
+bottom round
+eye of round
+rump roast
+beef roast
+standing rib roast
+tomahawk
+porterhouse
+bone marrow
+soup bones
+beef bones
+tongue
+tripe
+pork shoulder roast
+boston butt
+pork chops bone-in
+boneless pork chops
+pork cutlets
+pork belly slices
+ground pork sausage
+italian sausage hot
+sweet sausage
+breakfast sausage patties
+sausage patties
+chicken apple sausage
+smoked sausage
+polish sausage
+hot italian sausage
+merguez
+lamb shank
+lamb loin
+rack of lamb
+ground lamb meat
+goat meat
+bison
+elk
+rabbit
+duck legs
+whole duck
+turkey legs
+turkey wings
+turkey thighs
+whole turkey
+ham steak
+spiral ham
+honey baked ham
+smoked ham
+ham hock
+bacon bits
+thick cut bacon
+center cut bacon
+uncured bacon
+pork rind
+salt pork
+guanciale
+lardons
+nduja
+speck
+bresaola
+genoa salami
+hard salami
+sopressata
+chorizo links
+mexican chorizo
+spanish chorizo
+pastrami slices
+turkey pepperoni
+deli roast beef
+smoked turkey
+honey turkey
+oven roasted turkey
+chicken breast deli
+lunch meat
+lunchmeat
+cold cuts
+charcuterie
+hot dog franks
+beef franks
+corn dogs
+salmon filet
+king salmon
+sockeye salmon
+coho salmon
+atlantic salmon
+smoked salmon lox
+gravlax
+cod loin
+black cod
+sablefish
+halibut steak
+yellowfin
+swordfish steaks
+mahi
+grouper
+red snapper
+trout fillets
+rainbow trout
+steelhead
+flounder
+perch
+walleye
+tilapia filets
+basa
+swai
+whiting
+shrimp cocktail
+cooked shrimp
+peeled shrimp
+tiger shrimp
+rock shrimp
+bay scallops
+sea scallops
+dungeness crab
+king crab
+snow crab
+crab cakes
+lobster meat
+langostino
+littleneck clams
+manila clams
+cockles
+mussels bag
+oysters shucked
+caviar
+roe
+fish roe
+anchovy fillets
+fresh sardines
+mackerel
+
 # --- bakery: Bakery ---
 packaged puff pastry
 puff pastry
@@ -366,6 +2579,194 @@ bread
 bun
 roll
 croissant
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+biscotti
+brioche
+brioche buns
+burger buns
+cake
+challah
+ciabatta
+cinnamon rolls
+cornbread
+crumpets
+cupcakes
+danish
+donut
+doughnut
+flatbread
+focaccia
+french bread
+garlic bread
+hoagie rolls
+italian bread
+kaiser rolls
+lavash
+loaf
+muffin
+multigrain bread
+pastry
+pie
+pita bread
+pita pockets
+potato bread
+potato rolls
+pretzel buns
+pumpernickel
+rye bread
+scone
+slider buns
+sourdough
+sourdough bread
+sandwich bread
+sub rolls
+flour tortillas
+burrito tortillas
+taco shells
+tostadas
+wraps
+whole wheat bread
+whole grain bread
+white bread
+wheat bread
+dave's killer bread
+sandwich thins
+bread bowl
+breadsticks
+stuffing cubes
+croutons
+brownies
+bakery cookies
+cheesecake
+coffee cake
+pound cake
+banana bread
+zucchini bread
+babka
+baklava
+cannoli
+eclairs
+macarons
+pita flatbread
+naan bread
+chapati
+paratha
+bialy
+
+# Added Dec 19 2026: second round of common items.
+sliced bread
+loaf of bread
+bread loaf
+artisan bread
+rustic bread
+country bread
+boule
+batard
+miche
+seeded bread
+seeded rye
+marble rye
+jewish rye
+raisin bread
+cinnamon raisin bread
+cinnamon bread
+honey wheat bread
+oatmeal bread
+12 grain bread
+sprouted bread
+ezekiel bread
+gluten free bread
+keto bread
+sourdough boule
+sourdough rolls
+ciabatta rolls
+ciabatta bread
+focaccia bread
+olive bread
+pane
+pullman loaf
+milk bread
+shokupan
+hawaiian rolls
+sweet rolls
+parker house rolls
+brioche rolls
+brioche loaf
+challah bread
+pretzel rolls
+bolillos
+teleras
+pan dulce
+conchas
+tortillas de harina
+corn tortillas pack
+street taco tortillas
+whole wheat tortillas
+spinach wraps
+tomato wraps
+low carb wraps
+pita bread pack
+mini pitas
+pocket pita
+naan pack
+garlic naan
+tandoori naan
+roti pack
+flatbread pack
+lavash bread
+tortilla wraps
+english muffins pack
+sourdough english muffins
+bagels pack
+mini bagels
+everything bagel
+plain bagel
+cinnamon raisin bagels
+bagel thins
+croissants pack
+mini croissants
+pain au chocolat
+chocolate croissants
+almond croissants
+turnovers
+apple turnovers
+muffins pack
+blueberry muffin
+bran muffins
+corn muffins
+coffee cake slice
+scones pack
+dinner rolls pack
+rolls pack
+hot dog rolls
+hamburger rolls
+sesame buns
+potato buns
+slider rolls
+sub buns
+hoagies
+bread crumbs fresh
+birthday cake bakery
+layer cake
+sheet cake
+cake slice
+mini cupcakes
+bakery bread
+bakery rolls
+fruit tart
+tart
+cream puffs
+cinnamon buns
+sticky buns
+monkey bread
+kolaches
+bear claws
+fritters
+apple fritters
+donut holes
+munchkins
+churros
 
 # --- nuts/desserts: Nuts dessert & dried fruit ---
 toasted unsweetened coconut flakes
@@ -400,11 +2801,308 @@ cookies
 oreo
 oreos
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+blanched almonds
+marcona almonds
+brazil nuts
+chestnuts
+dried apples
+dried blueberries
+dried cherries
+dried dates
+dried figs
+dried pineapple
+freeze-dried fruit
+freeze dried fruit
+goji berries
+golden raisins
+macadamia nuts
+mixed nuts
+nuts
+pumpkin seeds
+sunflower seeds
+candied pecans
+candied walnuts
+honey roasted peanuts
+coconut chips
+coconut flakes
+craisins
+sultanas
+medjool dates
+deglet noor dates
+chocolate covered almonds
+chocolate covered pretzels
+chips ahoy
+nutter butter
+shortbread
+gingersnaps
+ginger snaps
+wafer cookies
+vanilla wafers
+nilla wafers
+chocolate wafer cookies
+biscoff
+lotus biscoff
+macaroons
+fig newtons
+milano cookies
+sandwich cookies
+snickerdoodles
+stroopwafel
+ladyfingers
+meringues
+dark chocolate bar
+brownie bites
+rice krispies treats
+rice krispie treats
+marshmallow treats
+chocolate
+
+# Added Dec 19 2026: second round of common items.
+almonds bag
+raw almonds
+roasted almonds
+salted almonds
+smoked almonds
+slivered almonds
+almond slices
+walnut pieces
+walnut halves
+pecan halves
+pecan pieces
+cashew pieces
+whole cashews
+roasted cashews
+salted cashews
+pistachios shelled
+shelled pistachios
+in shell pistachios
+peanuts in shell
+roasted peanuts
+salted peanuts
+spanish peanuts
+boiled peanuts
+pine nuts jar
+hazelnut meal
+filberts
+mixed nuts can
+deluxe mixed nuts
+cocktail peanuts
+nut mix
+pepitas raw
+sunflower kernels
+watermelon seeds
+chia pudding
+dried fruit mix
+dried plums
+dried peaches
+dried pears
+dried bananas
+dried kiwi
+dried strawberries
+dried raspberries
+dried coconut
+candied ginger
+crystallized ginger
+candied orange peel
+candied fruit
+fruit cake
+dates medjool
+deglet dates
+date rolls
+figs dried mission
+mission figs
+turkish figs
+apricots dried
+turkish apricots
+zante currants
+dried currants
+chocolate raisins
+yogurt raisins
+chocolate almonds
+chocolate peanuts
+chocolate covered nuts
+chocolate covered raisins
+chocolate covered espresso beans
+dark chocolate almonds
+dark chocolate squares
+chocolate bark
+peppermint bark
+brittle
+peanut brittle
+chocolate chip cookies
+sugar cookies
+oatmeal cookies
+oatmeal raisin cookies
+peanut butter cookies
+shortbread cookies
+butter cookies
+danish butter cookies
+girl scout cookies
+thin mints
+samoas
+tagalongs
+lemon cookies
+ginger cookies
+molasses cookies
+biscotti bag
+pirouline
+rolled wafers
+wafers
+madeleines
+ladyfinger cookies
+amaretti
+pizzelle
+animal crackers frosted
+cookie tin
+famous amos
+nilla
+keebler
+milano
+newtons
+little debbie
+snack cakes
+zebra cakes
+oatmeal creme pies
+swiss rolls
+twinkies
+ding dongs
+honey buns
+brownie mix bites
+marshmallow cookies
+mallomars
+moon pies
+stroopwafels pack
+stroopwaffle
+milk chocolate
+
 # --- candy: Candy ---
 tamarind candy straws
 candy snacks
 candy bar
 candy
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+gummy
+gummy bears
+gummy worms
+sour gummies
+jelly beans
+licorice
+twizzlers
+m&ms
+m&m's
+reese's
+reeses
+peanut butter cups
+kit kat
+snickers
+twix
+hershey's
+hersheys
+chocolate bar
+chocolate candy
+candy corn
+caramels
+toffee
+lollipop
+suckers
+hard candy
+peppermints
+mints
+breath mints
+tic tacs
+gum
+chewing gum
+bubble gum
+skittles
+starburst
+nerds
+sour patch
+swedish fish
+mike and ikes
+jolly ranchers
+peeps
+candy canes
+chocolate truffles
+truffles
+bonbons
+fudge
+cotton candy
+marshmallow peeps
+halloween candy
+easter candy
+chocolate eggs
+advent calendar
+
+# Added Dec 19 2026: second round of common items.
+fun size candy
+mini candy bars
+chocolate assortment
+box of chocolates
+ferrero rocher
+lindt
+lindor
+ghirardelli squares
+dove chocolate
+toblerone
+milky way
+three musketeers
+butterfinger
+baby ruth
+almond joy
+mounds
+york peppermint patties
+junior mints
+milk duds
+whoppers
+raisinets
+goobers
+sno caps
+hot tamales
+dots
+good and plenty
+red vines
+airheads
+laffy taffy
+salt water taffy
+tootsie rolls
+tootsie pops
+dum dums
+blow pops
+ring pops
+pez
+sweet tarts
+smarties
+runts
+gobstoppers
+warheads
+sour candy
+chewy candy
+gummy rings
+gummy sharks
+peach rings
+sour straws
+candy necklace
+rock candy
+caramel chews
+butterscotch candy
+chocolate coins
+chocolate bunnies
+cadbury eggs
+mini eggs
+candy hearts
+valentine candy
+christmas candy
+stocking stuffers
+mint chocolate
+after dinner mints
+altoids
+mentos
+trident
+extra gum
+orbit gum
+5 gum
 
 # --- oils & vinegars: Oils & vinegars ---
 neutral oil
@@ -426,12 +3124,173 @@ vinegar
 wine vinegar
 balsamic vinegar
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+oil
+peanut oil
+grapeseed oil
+walnut oil
+toasted sesame oil
+chili oil
+chile oil
+truffle oil
+light olive oil
+olive oil spray
+avocado oil spray
+pan spray
+pam
+shortening
+crisco
+lard
+rice vinegar
+rice wine vinegar
+seasoned rice vinegar
+red wine vinegar
+white wine vinegar
+white vinegar
+distilled vinegar
+distilled white vinegar
+champagne vinegar
+sherry vinegar
+malt vinegar
+cider vinegar
+black vinegar
+chinkiang vinegar
+balsamic glaze
+balsamic reduction
+coconut vinegar
+
+# Added Dec 19 2026: second round of common items.
+olive oil bottle
+evoo bottle
+spanish olive oil
+italian olive oil
+greek olive oil
+finishing oil
+garlic oil
+lemon olive oil
+herb oil
+frying oil
+deep fry oil
+corn oil
+soybean oil
+cottonseed oil
+rice bran oil
+high heat oil
+hazelnut oil
+pumpkin seed oil
+flaxseed oil
+mct oil
+red palm oil
+palm oil
+coconut oil spray
+canola spray
+butter spray
+apple cider vinegar bottle
+raw apple cider vinegar
+braggs vinegar
+golden balsamic
+white balsamic
+aged balsamic
+fig balsamic
+raspberry vinegar
+tarragon vinegar
+ume plum vinegar
+sushi vinegar
+cane vinegar
+pickling vinegar
+cleaning vinegar
+
 # --- cereal: Cereal & granola ---
 oats
 oatmeal
 cereal
 granola
 granola bar
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+cheerios
+honey nut cheerios
+corn flakes
+frosted flakes
+raisin bran
+rice krispies
+special k
+chex
+rice chex
+corn chex
+life cereal
+kix
+froot loops
+lucky charms
+cinnamon toast crunch
+cap'n crunch
+mini wheats
+shredded wheat
+grape nuts
+muesli
+granola clusters
+oat bars
+breakfast bars
+nutrigrain bars
+instant oatmeal
+oatmeal packets
+steel cut oats
+rolled oats
+old-fashioned oats
+quick oats
+overnight oats
+cream of wheat
+grits
+puffed rice
+kashi
+bran flakes
+fruity pebbles
+cocoa puffs
+honey bunches of oats
+
+# Added Dec 19 2026: second round of common items.
+cereal box
+granola bag
+granola cereal
+protein cereal
+keto cereal
+bran cereal
+oat cereal
+o's cereal
+puffins
+barbara's puffins
+cascadian farm
+magic spoon
+catalina crunch
+three wishes
+frosted mini wheats
+golden grahams
+cocoa krispies
+apple jacks
+trix
+reese's puffs
+cookie crisp
+corn pops
+honey smacks
+crispix
+wheaties
+total cereal
+fiber one
+cracklin oat bran
+cinnamon life
+quaker oatmeal
+oatmeal cups
+instant grits
+cream of rice
+farina
+malt o meal
+pop tarts
+poptarts
+toaster pastries
+toaster strudel
+breakfast biscuits
+belvita
+nutri grain
 
 # --- spices: Spices & seasonings ---
 taco seasoning
@@ -474,9 +3333,273 @@ old bay
 curry powder
 italian seasoning
 bay leaves
+bay
 bay leaf
 pepper
 salt
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+ancho chile
+ancho chili powder
+anise
+anise seed
+annatto
+achiote
+amchur
+amchoor
+arbol chiles
+chiles de arbol
+asafoetida
+hing
+basil dried
+berbere
+bouillon powder
+cajun seasoning
+caraway
+caraway seeds
+cardamom
+cardamom pods
+celery salt
+celery seed
+chaat masala
+chili flakes
+chile flakes
+chinese five spice
+five spice
+chipotle powder
+chives dried
+cinnamon sticks
+cloves
+coriander
+cream of tartar
+cumin seed
+curry leaves dried
+dill seed
+dill weed
+dried basil
+dried chiles
+dried chilies
+dried dill
+dried herbs
+dried oregano
+dried parsley
+dried rosemary
+dried sage
+dried thyme
+dried mint
+everything bagel seasoning
+everything seasoning
+fajita seasoning
+fennel seed
+fenugreek
+fines herbes
+flaky salt
+fleur de sel
+furikake
+garlic powder
+garlic salt
+ginger powder
+gochugaru
+greek seasoning
+guajillo chiles
+guajillo
+herbes de provence
+jerk seasoning
+juniper berries
+kosher salt
+lemon pepper
+mace
+maldon
+marjoram dried
+mexican oregano
+msg
+mustard powder
+mustard seed
+nigella seeds
+nutritional yeast
+onion powder
+onion flakes
+pasilla chiles
+peppercorns
+black peppercorns
+pink peppercorns
+white pepper
+pickling spice
+pimenton
+pink salt
+himalayan salt
+poultry seasoning
+pumpkin pie spice
+apple pie spice
+ras el hanout
+rubbed sage
+sea salt
+seasoned salt
+lawry's
+shichimi togarashi
+togarashi
+smoked salt
+star anise
+steak seasoning
+table salt
+tandoori masala
+tarragon dried
+thyme dried
+vanilla salt
+adobo seasoning
+sazon
+goya sazon
+dukkah
+baharat
+herb seasoning
+spice blend
+seasoning
+seasoning mix
+taco seasoning mix
+chili seasoning
+ranch seasoning
+italian herbs
+oregano dried
+red chili powder
+cayenne pepper
+ground cumin
+ground cinnamon
+ground nutmeg
+ground turmeric
+ground allspice
+ground mustard
+ground cayenne
+white sesame seeds
+black sesame seeds
+pequin chiles
+tianjin chiles
+morita chiles
+cascabel chiles
+
+# Added Dec 19 2026: second round of common items.
+onion salt
+seasoning salt
+truffle salt
+black salt
+kala namak
+smoked sea salt
+celery seed ground
+ground ginger spice
+ground cloves spice
+whole cloves
+whole nutmeg
+nutmeg whole
+ground mace
+cinnamon ground
+ceylon cinnamon
+saigon cinnamon
+cassia
+green cardamom
+black cardamom
+cardamom ground
+cumin ground
+whole cumin
+black cumin
+fennel pollen
+coriander ground
+whole coriander
+turmeric ground
+turmeric powder
+ginger ground
+paprika sweet
+hungarian paprika
+spanish paprika
+smoked spanish paprika
+chipotle chili powder
+guajillo powder
+chile de arbol
+chiles de arbol dried
+dried ancho
+dried guajillo
+dried pasilla
+dried chipotle
+kashmiri chili
+kashmiri chili powder
+deggi mirch
+red chili flakes
+crushed red pepper flakes
+cayenne powder
+white peppercorns
+szechuan peppercorns
+tellicherry peppercorns
+peppercorn medley
+lemon pepper seasoning
+garlic pepper
+steak rub
+bbq rub
+dry rub
+chicken rub
+pork rub
+brisket rub
+blackening seasoning
+creole seasoning
+old bay seasoning
+crab boil
+zatarain's
+tony chachere's
+montreal steak seasoning
+mrs dash
+lawrys seasoned salt
+tajin seasoning
+chili lime seasoning
+elote seasoning
+birria seasoning
+carne asada seasoning
+chicken bouillon powder
+consomme powder
+knorr
+caldo de pollo
+curry powder hot
+madras curry powder
+japanese curry
+golden curry
+curry roux
+curry blocks
+sambar powder
+rasam powder
+chole masala
+pav bhaji masala
+biryani masala
+kasoori methi
+dried fenugreek leaves
+methi
+ajwain
+kalonji
+panch phoron
+mustard seeds black
+brown mustard seeds
+yellow mustard seeds
+dried lemongrass
+galangal powder
+lemongrass powder
+szechuan pepper
+white pepper ground
+msg powder
+accent seasoning
+umami seasoning
+mushroom powder
+porcini powder
+onion flakes dried
+minced onion dried
+dried minced garlic
+garlic granules
+dried chives
+dried tarragon
+dried marjoram
+dried savory
+dried lavender
+culinary lavender
+dried rose petals
+saffron threads
+vanilla powder
+cocoa nibs spice
+spice rack
+spices
 
 # --- pasta/grains: Pasta grains & rice ---
 dried lasagna sheets
@@ -515,6 +3638,280 @@ couscous
 farro
 barley
 bulgur
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+angel hair
+bucatini
+campanelle
+capellini
+casarecce
+conchiglie
+ditalini
+elbow macaroni
+elbows
+egg noodles
+gemelli
+lasagna
+lasagna noodles
+no-boil lasagna noodles
+macaroni
+mac and cheese
+mac n cheese
+kraft mac and cheese
+manicotti
+mafaldine
+paccheri
+pappardelle
+penne rigate
+radiatore
+rotini
+shells
+pasta shells
+jumbo shells
+stuffed shells
+tagliatelle
+tortiglioni
+trofie
+vermicelli
+rice noodles
+rice vermicelli
+rice sticks
+pad thai noodles
+glass noodles
+cellophane noodles
+lo mein
+lo mein noodles
+chow mein noodles
+udon
+udon noodles
+soba
+soba noodles
+somen
+instant noodles
+instant ramen
+ramen noodles
+cup noodles
+yakisoba
+whole wheat pasta
+gluten-free pasta
+chickpea pasta
+lentil pasta
+banza
+orzo pasta
+israeli couscous
+pearl couscous
+arborio
+arborio rice
+risotto rice
+sushi rice
+sticky rice
+glutinous rice
+long-grain rice
+short-grain rice
+white rice
+black rice
+forbidden rice
+red rice
+instant rice
+minute rice
+microwave rice
+rice pilaf
+rice mix
+spanish rice
+yellow rice
+fried rice mix
+quinoa blend
+millet
+amaranth
+buckwheat
+kasha
+freekeh
+sorghum
+wheat berries
+pearl barley
+polenta
+dry polenta
+semolina
+red lentils
+green lentils
+french lentils
+black lentils
+beluga lentils
+dried beans
+dry beans
+dried black beans
+dried chickpeas
+mung beans
+alfredo sauce
+arrabbiata
+puttanesca sauce
+tomato basil sauce
+pizza sauce
+spaghetti sauce
+rao's
+ragu
+prego
+
+# Added Dec 19 2026: second round of common items.
+spaghetti noodles
+thin spaghetti
+spaghettini
+linguine pasta
+fettuccine pasta
+fettuccini
+fettucine
+pappardelle pasta
+tagliatelle pasta
+egg pasta
+fresh egg noodles
+wide egg noodles
+extra wide egg noodles
+kluski
+spaetzle
+gnocchi shelf stable
+potato gnocchi
+cauliflower gnocchi
+sweet potato gnocchi
+ravioli shelf stable
+tortellini dried
+dried tortellini
+mostaccioli
+ziti pasta
+rigatoni pasta
+paccheri pasta
+calamarata
+lumache
+cavatelli
+orecchiette pasta
+farfalle pasta
+bow tie pasta
+bowtie pasta
+fusilli pasta
+rotini pasta
+gemelli pasta
+campanelle pasta
+radiatori
+cascatelli
+mafalde
+ditalini pasta
+tubetti
+acini de pepe
+alphabet pasta
+stelline
+fideo
+lasagne
+lasagna sheets oven ready
+oven ready lasagna
+cannelloni
+manicotti shells
+jumbo pasta shells
+medium shells
+small shells
+elbow pasta
+cellentani
+protein pasta
+whole grain pasta
+brown rice pasta
+corn pasta
+red lentil pasta
+edamame pasta
+shirataki noodles
+konjac noodles
+kelp noodles
+rice ramen
+ramen packets
+ramen bowl
+shin ramyun
+buldak
+neoguri
+maruchan
+top ramen
+nissin
+cup of noodles
+udon packs
+frozen udon
+dried udon
+soba buckwheat
+somen noodles
+hiyamugi
+ho fun
+chow fun
+wide rice noodles
+pad see ew noodles
+rice stick noodles
+bun noodles
+pho noodles
+banh pho
+mung bean noodles
+sweet potato noodles
+japchae noodles
+dangmyeon
+lo mein egg noodles
+hong kong noodles
+wonton noodles
+mei fun
+rice paper wrappers
+jasmine rice bag
+basmati rice bag
+white rice bag
+calrose rice
+sushi rice bag
+sticky rice bag
+sweet rice
+brown basmati
+brown jasmine
+red rice bag
+wild rice blend
+rice medley
+parboiled rice
+converted rice
+instant brown rice
+microwave rice pouch
+ready rice
+cauliflower rice shelf
+quinoa tricolor
+red quinoa
+black quinoa
+bulgur wheat
+cracked wheat
+farro grain
+pearled farro
+spelt berries
+kamut
+oat groats
+hominy dried
+couscous box
+whole wheat couscous
+moroccan couscous
+giant couscous
+fregola
+polenta tube
+instant polenta
+grits quick
+corn grits
+masa for tamales
+tamale masa
+brown lentils
+puy lentils
+yellow lentils
+masoor dal
+toor dal
+chana dal
+moong dal
+urad dal
+dal
+lentils dried
+split peas green
+yellow split peas
+dried pinto beans
+dried kidney beans
+dried navy beans
+dried cannellini
+dried lima beans
+dried black eyed peas
+dried split peas
+16 bean soup mix
+bean soup mix
 
 # --- baking: Baking ---
 dry breadcrumbs
@@ -560,6 +3957,256 @@ mini chocolate chips
 white chocolate chips
 butterscotch chips
 peanut butter chips
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+almond extract
+almond flour
+almond meal
+almond paste
+baking chocolate
+baking chips
+bread crumbs
+breadcrumbs
+panko
+panko bread crumbs
+brownie batter
+buckwheat flour
+caramel sauce
+chia
+chia seeds
+chocolate syrup
+cocoa nibs
+cacao nibs
+coconut flour
+coconut sugar
+condensed milk
+confectioners sugar
+corn syrup
+cornmeal
+corn meal
+masa
+masa harina
+dark brown sugar
+light brown sugar
+dulce de leche
+evaporated milk
+food coloring
+frosting
+icing
+funfetti
+gel food coloring
+gelatin
+graham cracker crust
+pie crust
+graham cracker crumbs
+hemp seeds
+hemp hearts
+instant pudding
+jello
+jell-o
+lemon extract
+peppermint extract
+marshmallow fluff
+marshmallow creme
+marshmallows
+mini marshmallows
+meringue powder
+monk fruit
+oat flour
+pancake syrup
+pastry flour
+pectin
+pie filling
+pumpkin pie filling
+protein powder
+rice flour
+rye flour
+self-rising flour
+semisweet chocolate
+semi-sweet chocolate
+semisweet chocolate chips
+semi sweet chocolate chips
+chocolate chunks
+sprinkles
+stevia
+splenda
+sweetener
+sugar substitute
+superfine sugar
+caster sugar
+turbinado sugar
+raw sugar
+cane sugar
+sanding sugar
+pearl sugar
+toffee bits
+unbleached flour
+vanilla bean
+vital wheat gluten
+whole wheat flour
+xanthan gum
+active dry yeast
+instant yeast
+agave nectar
+agave syrup
+date syrup
+golden syrup
+honey bear
+hot honey
+maple
+pure maple syrup
+syrup
+butterscotch
+pie shell
+tart shell
+flax meal
+flaxseed
+ground flaxseed
+wheat germ
+powdered milk
+dry milk
+baking cocoa
+candy melts
+almond bark
+white chocolate
+chocolate wafers
+nonpareils
+funnel cake mix
+waffle mix
+bisquick
+pancake and waffle mix
+
+# Added Dec 19 2026: second round of common items.
+flour bag
+bread flour bag
+00 flour
+tipo 00
+semolina flour
+spelt flour
+einkorn flour
+cassava flour
+tapioca flour
+arrowroot
+arrowroot powder
+potato starch
+chickpea flour
+besan
+gram flour
+teff flour
+sorghum flour
+millet flour
+paleo flour
+keto flour
+pancake mix box
+waffle mix box
+muffin mix box
+cookie mix
+brownie mix box
+cake mix box
+frosting can
+cream cheese frosting
+chocolate frosting
+vanilla frosting
+sprinkles jar
+colored sugar
+decorating sugar
+edible glitter
+fondant
+royal icing
+candy eyes
+food color gel
+cupcake liners
+baking cups
+muffin liners
+parchment rounds
+baking powder can
+baking soda box
+cream of tartar jar
+vanilla extract bottle
+imitation vanilla
+vanilla essence
+coconut extract
+maple extract
+rum extract
+orange extract
+anise extract
+rose water
+orange blossom water
+granulated sugar bag
+white sugar
+cane sugar bag
+brown sugar bag
+dark muscovado
+muscovado
+piloncillo
+jaggery
+palm sugar
+date sugar
+maple sugar
+powdered sugar bag
+icing sugar
+allulose
+erythritol
+swerve
+truvia
+sugar in the raw
+honey jar
+agave bottle
+light corn syrup
+dark corn syrup
+brown rice syrup
+lyle's golden syrup
+treacle
+blackstrap molasses
+unsweetened chocolate
+bittersweet chocolate bar
+baking bar
+chocolate chips bag
+mini chips
+white chips
+caramel bits
+butterscotch chips bag
+peanut butter chips bag
+mint chips
+cinnamon chips
+toffee chips
+heath bits
+chopped nuts baking
+pie filling can
+cherry pie filling
+apple pie filling
+lemon pie filling
+pumpkin puree can
+sweet potato puree
+mincemeat
+pie crust mix
+graham crust
+oreo crust
+shortbread crust
+puff pastry box
+crescent dough
+evaporated milk can
+sweetened condensed milk can
+dulce de leche can
+coconut milk powder
+buttermilk powder
+dry yeast
+rapid rise yeast
+yeast jar
+sourdough starter
+gelatin sheets
+agar agar
+pectin box
+cornstarch box
+corn starch
+baking spray
+flour spray
+honeycomb
+manuka honey
+raw honey
+clover honey
+local honey
+wildflower honey
 
 # --- sauces/condiments: Sauces & condiments ---
 thai red curry paste
@@ -621,6 +4268,340 @@ jam
 seaweed sheets
 seaweed
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+sauce
+dressing
+aioli
+almond butter
+cashew butter
+sunflower butter
+sunbutter
+nut butter
+apple butter
+bbq sauce
+barbecue sauce
+bearnaise
+black bean sauce
+bragg's
+liquid aminos
+coconut aminos
+buffalo wing sauce
+caesar dressing
+ranch
+ranch dressing
+italian dressing
+balsamic vinaigrette
+vinaigrette
+blue cheese dressing
+thousand island
+honey mustard
+salad dressing
+caper berries
+chili garlic sauce
+chili sauce
+sweet chili sauce
+chutney
+mango chutney
+cocktail sauce
+cranberry sauce
+curry paste
+green curry paste
+yellow curry paste
+massaman curry paste
+doenjang
+duck sauce
+enchilada sauce
+fish sauce
+frank's
+frank's red hot
+garlic paste
+ginger paste
+lemongrass paste
+gochujang paste
+green olives
+black olives
+olives
+hoisin
+hoisin sauce
+horseradish
+prepared horseradish
+jelly
+grape jelly
+marmalade
+orange marmalade
+preserves
+strawberry preserves
+fruit spread
+lemon curd
+mayo
+vegan mayo
+kewpie
+miracle whip
+mustard
+yellow mustard
+spicy brown mustard
+dijon
+whole grain mustard
+nutella
+hazelnut spread
+pad thai sauce
+peanut sauce
+dill pickles
+bread and butter pickles
+pickle spears
+pickled jalapenos
+pickled onions
+pickled red onions
+pickled ginger
+sushi ginger
+banana peppers
+pepperoncini
+giardiniera
+relish
+sweet relish
+roasted red peppers
+sun-dried tomatoes
+salsa roja
+salsa macha
+picante sauce
+sambal
+satay sauce
+low sodium soy sauce
+dark soy sauce
+light soy sauce
+ponzu
+steak sauce
+a1
+sweet and sour sauce
+tabasco
+cholula
+valentina
+tahini sauce
+tartar sauce
+teriyaki
+tzatziki sauce
+wasabi
+wasabi paste
+worcestershire
+yum yum sauce
+chili crisp
+lao gan ma
+xo sauce
+mirin
+rice wine
+cooking wine
+cooking sherry
+marsala wine
+shaoxing
+nori
+roasted seaweed
+anchovy paste
+tomato chutney
+harissa sauce
+zhoug
+tamarind paste
+tamarind concentrate
+pomegranate molasses
+date paste
+miso dressing
+sesame dressing
+goddess dressing
+green goddess
+
+# Added Dec 19 2026: second round of common items.
+oyster sauce bottle
+black bean garlic sauce
+chili bean paste
+doubanjiang
+douchi
+fermented black beans
+sweet bean sauce
+tianmianjiang
+char siu sauce
+plum sauce
+orange sauce
+general tso sauce
+stir fry sauce
+kung pao sauce
+szechuan sauce
+sichuan chili oil
+chili oil crisp
+fly by jing
+sesame sauce
+korean bbq sauce
+bulgogi sauce
+gochujang sauce
+ssamjang
+kimchi base
+yuzu kosho
+tonkatsu sauce
+okonomiyaki sauce
+unagi sauce
+eel sauce
+mentsuyu
+tsuyu
+dashi
+hondashi
+furikake rice seasoning
+sushi nori
+roasted seaweed snacks
+umeboshi
+kewpie mayo
+japanese mayo
+sweet soy sauce
+kecap manis
+nam pla
+nuoc mam
+thai sweet chili
+peanut satay sauce
+massaman curry
+panang curry paste
+tom yum paste
+laksa paste
+curry sauce jar
+tikka masala sauce
+butter chicken sauce
+korma sauce
+vindaloo paste
+madras curry paste
+mango pickle
+lime pickle
+indian pickle
+tamarind chutney
+mint chutney
+cilantro chutney
+green chutney
+papadums
+pappadums
+harissa jar
+zhug
+toum
+garlic sauce
+shatta
+amba
+tahini paste
+pomegranate syrup
+muhammara
+ajvar
+pesto jar
+sun dried tomato pesto
+olive tapenade jar
+bruschetta topping
+giardiniera jar
+cornichons
+gherkins
+capers in brine
+caperberries
+pickled beets
+pickled okra
+pickled garlic
+sauerkraut jarred
+kimchi shelf stable
+chipotle in adobo
+adobo sauce
+mole
+mole paste
+mole sauce
+salsa casera
+salsa taquera
+green salsa
+red salsa
+mild salsa
+medium salsa
+hot salsa
+chunky salsa
+restaurant style salsa
+salsa con queso
+nacho cheese sauce
+cheese sauce
+taco sauce
+hot sauce bottle
+habanero sauce
+louisiana hot sauce
+crystal hot sauce
+tapatio
+el yucateco
+secret aardvark
+truff
+chili garlic
+garlic chili sauce
+sweet chili
+mango habanero
+wing sauce
+buffalo ranch
+honey bbq sauce
+carolina bbq
+alabama white sauce
+burger sauce
+special sauce
+fry sauce
+remoulade
+tartar
+cocktail sauce shrimp
+horseradish sauce
+creamy horseradish
+dijonnaise
+honey dijon
+stone ground mustard
+german mustard
+hot mustard
+chinese mustard
+mustard sauce
+ketchup squeeze
+organic ketchup
+sugar free ketchup
+mayo squeeze
+avocado mayo
+olive oil mayo
+light mayo
+vegenaise
+salad cream
+thousand island dressing
+french dressing
+catalina
+russian dressing
+greek dressing
+lemon vinaigrette
+raspberry vinaigrette
+poppyseed dressing
+sesame ginger dressing
+asian dressing
+peanut dressing
+tahini dressing
+balsamic dressing
+red wine vinaigrette
+blue cheese dip
+ranch dip
+jam jar
+apricot jam
+peach preserves
+cherry preserves
+blackberry jam
+raspberry preserves
+fig preserves
+grape jam
+seedless jam
+sugar free jam
+apple jelly
+pepper jelly
+hot pepper jelly
+mint jelly
+lingonberry jam
+orange marmalade jar
+lemon curd jar
+chocolate hazelnut spread
+cookie butter
+biscoff spread
+speculoos
+peanut butter jar
+powdered peanut butter
+pb2
+pecan butter
+pistachio butter
+tahini jar
+sunflower seed butter
+marshmallow spread
+
 # --- canned goods: Canned goods soups & broths ---
 canned peaches
 tomato soup
@@ -652,12 +4633,295 @@ garbanzo
 canned
 beans
 
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+canned tuna
+canned salmon
+canned chicken
+sardines
+tinned fish
+smoked oysters
+spam
+vienna sausages
+chili beans
+canned chili
+chili
+baked beans
+refried beans
+pinto beans
+cannellini beans
+navy beans
+great northern beans
+butter beans
+lima beans
+black eyed peas
+black-eyed peas
+red beans
+garbanzo beans
+lentil soup
+chicken noodle soup
+cream of mushroom
+cream of mushroom soup
+cream of chicken
+cream of chicken soup
+minestrone
+clam chowder
+chowder
+bisque
+pho broth
+ramen broth
+bone broth
+miso soup
+soup mix
+onion soup mix
+bouillon cubes
+better than bouillon
+broth concentrate
+tomato puree
+tomato passata
+passata
+san marzano tomatoes
+whole tomatoes
+whole peeled tomatoes
+fire roasted tomatoes
+stewed tomatoes
+rotel
+diced green chiles
+chipotles in adobo
+hearts of palm
+water chestnuts
+baby corn
+canned beets
+canned carrots
+canned peas
+canned mushrooms
+canned pumpkin
+canned pineapple
+mandarin oranges
+fruit cocktail
+canned pears
+canned fruit
+coconut cream
+cream of coconut
+canned jackfruit
+canned lentils
+canned beans
+canned potatoes
+mushroom soup
+butternut squash soup
+split pea soup
+tortilla soup
+french onion soup
+
+# Added Dec 19 2026: second round of common items.
+canned tomatoes whole
+tomato puree can
+crushed tomatoes can
+diced tomatoes can
+petite diced tomatoes
+tomatoes with green chiles
+italian style tomatoes
+tomato paste tube
+tomato paste can
+pizza sauce can
+tomato soup can
+chicken soup
+chicken and rice soup
+vegetable soup
+beef stew
+beef stew can
+chunky soup
+lentil soup can
+black bean soup
+pea soup
+potato soup
+broccoli cheddar soup
+corn chowder
+tomato bisque
+ramen soup
+wonton soup
+miso soup packets
+chicken broth carton
+beef broth carton
+vegetable broth carton
+bone broth carton
+chicken stock carton
+seafood stock
+fish stock
+clam juice
+dashi stock
+bouillon jar
+chicken base
+beef base
+vegetable base
+consomme
+canned black beans
+canned pinto beans
+canned kidney beans
+canned cannellini
+canned chickpeas
+canned white beans
+canned navy beans
+canned great northern
+canned butter beans
+canned lima beans
+canned black eyed peas
+canned refried beans
+vegetarian refried beans
+ranch style beans
+pork and beans
+canned corn kernels
+creamed corn
+cream style corn
+canned green beans
+canned asparagus
+canned spinach
+canned artichokes
+canned hearts of palm
+canned bamboo shoots
+canned water chestnuts
+canned baby corn
+canned sweet potatoes
+canned yams
+canned pumpkin puree
+canned beets sliced
+canned sauerkraut
+canned olives
+canned jalapenos
+canned chipotles
+canned green chilies
+canned tuna packs
+tuna pouch
+salmon pouch
+chicken pouch
+canned crab
+canned clams
+canned oysters
+canned sardines
+sardines in oil
+anchovies in oil
+canned mackerel
+canned anchovies
+canned ham
+corned beef hash
+canned corned beef
+deviled ham
+potted meat
+canned peaches sliced
+canned pears halves
+canned mandarin oranges
+canned pineapple chunks
+crushed pineapple
+pineapple tidbits
+canned cherries
+canned apricots
+canned fruit cocktail
+canned coconut milk
+light coconut milk
+coconut cream can
+canned evaporated milk
+canned condensed milk
+cranberry sauce jellied
+whole berry cranberry sauce
+canned chili beans
+chili con carne
+canned chili no beans
+hormel chili
+canned soup
+
 # --- coffee: Coffee & tea ---
 coffee beans
 coffee
 espresso
 tea
 matcha
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+ground coffee
+whole bean coffee
+decaf
+decaf coffee
+instant coffee
+espresso beans
+cold brew
+cold brew concentrate
+k cups
+k-cups
+kcups
+coffee pods
+nespresso pods
+coffee filters
+tea bags
+green tea
+black tea
+herbal tea
+chamomile
+chamomile tea
+peppermint tea
+earl grey
+english breakfast tea
+chai
+chai concentrate
+chai tea
+rooibos
+oolong
+jasmine tea
+loose leaf tea
+iced coffee
+hot chocolate
+hot cocoa
+cocoa mix
+yerba mate
+matcha powder
+
+# Added Dec 19 2026: second round of common items.
+coffee bag
+bag of coffee
+coffee grounds
+espresso ground
+espresso pods
+nespresso capsules
+coffee capsules
+instant espresso
+espresso powder
+decaf espresso
+half caf
+french roast
+dark roast
+medium roast
+light roast
+breakfast blend
+house blend
+colombian coffee
+ethiopian coffee
+coffee concentrate
+iced coffee concentrate
+bottled cold brew
+canned coffee
+starbucks frappuccino
+tea box
+tea sachets
+herbal tea bags
+mint tea
+ginger tea
+lemon ginger tea
+sleepytime
+hibiscus tea
+white tea
+pu erh
+genmaicha
+hojicha
+sencha
+matcha tea
+chai latte mix
+golden milk
+turmeric latte
+cocoa powder drink
+drinking chocolate
+hot cocoa mix
+marshmallow cocoa
+coffee syrup
+torani
+coffee sweetener
 
 # --- frozen: Frozen ---
 eomuk
@@ -678,6 +4942,229 @@ ice cream
 cookie dough
 frozen
 popsicle
+
+# Added Dec 2026: common US grocery items (aisle accuracy work).
+tater tots
+tots
+french fries
+fries
+sweet potato fries
+onion rings
+waffles
+eggo
+frozen waffles
+frozen pancakes
+breakfast sandwiches
+breakfast burritos
+burritos
+frozen burritos
+taquitos
+egg rolls
+spring rolls
+potstickers
+dumplings
+gyoza
+pierogi
+fish sticks
+frozen fish
+frozen shrimp
+frozen fruit
+frozen mango
+frozen blueberries
+frozen strawberries
+frozen spinach
+frozen broccoli
+frozen vegetables
+mixed vegetables
+frozen edamame
+frozen dinners
+frozen meals
+tv dinner
+lean cuisine
+hot pockets
+pizza rolls
+bagel bites
+mini pizzas
+frozen meatballs
+vegan meatballs
+veggie burger
+black bean burgers
+gardein
+morningstar
+popcorn chicken
+ice cream sandwiches
+ice cream bars
+ice cream cones
+frozen yogurt
+froyo
+sorbet
+sherbet
+gelato
+ice pops
+freeze pops
+italian ice
+mochi
+mochi ice cream
+frozen custard
+cool whip
+frozen pie
+frozen pie crust
+puff pastry sheets
+frozen puff pastry
+phyllo
+ice
+bagged ice
+ice cubes
+frozen cookie dough
+frozen garlic bread
+texas toast
+frozen biscuits
+frozen pizza dough
+cauliflower pizza crust
+frozen hash browns
+frozen potatoes
+frozen peppers
+frozen onions
+frozen cherries
+frozen banana
+acai packs
+smoothie packs
+
+# Added Dec 19 2026: second round of common items.
+frozen chicken breasts
+frozen chicken thighs
+frozen chicken wings
+frozen turkey burgers
+frozen burgers
+frozen beef patties
+frozen salmon fillets
+frozen tilapia
+frozen cod fillets
+frozen scallops
+frozen crab
+frozen lobster
+breaded fish
+fish fillets breaded
+fish tacos frozen
+frozen egg rolls
+frozen spring rolls
+frozen potstickers
+frozen gyoza
+frozen bao
+bao buns
+steamed buns
+frozen samosas
+samosas
+frozen naan
+frozen paratha
+frozen roti
+frozen tortillas
+frozen empanadas
+empanadas
+frozen tamales
+tamales
+frozen enchiladas
+frozen lasagna
+frozen mac and cheese
+frozen ravioli
+frozen tortellini
+frozen gnocchi
+frozen pierogies
+frozen meatloaf
+frozen chicken pot pie
+pot pie
+frozen soup
+frozen fried rice
+frozen stir fry
+frozen pad thai
+frozen curry
+frozen burrito bowl
+frozen bowls
+frozen breakfast
+frozen breakfast sandwich
+frozen pancakes box
+frozen french toast
+french toast sticks
+frozen crepes
+frozen hash brown patties
+hash brown patties
+frozen tater tots
+crinkle fries
+steak fries
+curly fries
+waffle fries
+shoestring fries
+potato wedges
+frozen onion rings
+mozzarella sticks
+jalapeno poppers
+pizza bites
+frozen calzones
+frozen stromboli
+frozen flatbread pizza
+french bread pizza
+cauliflower crust pizza
+frozen garlic knots
+frozen dinner rolls
+frozen croissants
+frozen pie shells
+frozen fruit bars
+fruit bars frozen
+frozen smoothie
+smoothie cubes
+acai bowls
+frozen acai
+frozen pineapple
+frozen peaches
+frozen mixed berries
+frozen raspberries
+frozen blackberries
+frozen dark cherries
+frozen avocado
+frozen kale
+frozen collards
+frozen okra
+frozen butternut squash
+frozen cauliflower
+frozen riced cauliflower
+frozen brussels sprouts
+frozen green beans
+frozen asparagus
+frozen artichoke hearts
+frozen pearl onions
+frozen stir fry vegetables
+frozen peppers and onions
+frozen mirepoix
+frozen herbs
+frozen garlic cubes
+dorot
+frozen ginger
+ice cream pint
+ice cream tub
+ice cream carton
+pint of ice cream
+non-dairy ice cream
+oat milk ice cream
+dairy free ice cream
+frozen dessert
+ice cream cake
+ice cream pie
+frozen cheesecake
+cool whip tub
+frozen whipped topping
+popsicle box
+fudge bars
+fudgesicles
+creamsicles
+drumstick cones
+klondike
+magnum bars
+choco taco
+frozen custard pint
+frozen novelties
+ice bags
+crushed ice
+block ice
 
 # --- other: Other ---
 # Catch-all for unmatched items (no keywords).

@@ -1,0 +1,249 @@
+# Distinct items from Rachel's saved grocery list logs (Notion debug logs, Dec 2026).
+# Format: item<TAB>accepted aisle codes separated by | (see README.md). X = not a grocery item, skipped.
+1 1/2 lb boneless skinless chicken breasts or thighs	M
+1 1/2 lb frozen or fresh udon noodles	FZ|PG|R
+1 1/2 lb skinless salmon fillet	M
+1 avocados	F
+1 bay leaf	SP
+1 bell pepper	V
+1 block extra-firm tofu	R
+1 box cornbread mix	K
+1 box nondairy butter	E
+1 box normal butter	E
+1 broccolini bunch	V
+1 bunch broccolini	V
+1 can chickpeas	CG
+1 can coconut milk	CG
+1 can corn	CG
+1 can diced tomatoes	CG
+1 can evaporated milk	CG|K
+1 can tomato purée	CG
+1 cauliflower heads	V
+1 fresno pepper	V
+1 green pepper	V
+1 kale bunch	V
+1 lb brussels sprouts	V
+1 lb cavatappi pasta	PG
+1 lb colby jack cheese	R
+1 lb cremini mushrooms	V
+1 lb mozzarella cheese	R
+1 lemons	F
+1 limes	F
+1 pint grape tomatoes	V
+1 pkg refrigerated or frozen cheese tortellini	R|FZ
+1 red onions	V
+1 salmon fillet	M
+1 vidalia or yellow onions	V
+1 white or yellow onions	V
+1 yellow onions	V
+1 zucchini	V
+1/2 lb sharp cheddar cheese	R
+1/2 napa cabbage head	V
+1/2 onions	V
+15 pounds of potatoes yukon gold: 25-30 medium potatoes	V
+2 -2.5 cups milk or cream	E
+2 avocados	F
+2 bay leaf	SP
+2 blocks feta	R
+2 cans artichoke hearts	CG
+2 cans beans	CG
+2 cans pumpkin puree	K|CG
+2 cans white beans	CG
+2 chicken broth	CG
+2 cloves garlic	V
+2 frozen pie crusts	FZ
+2 grapefruits	F
+2 packets nori sheets	SC
+2 pints cherry tomatoes	V
+2 pkgs extra-firm tofu	R
+2 red onions	V
+2 red or yellow onions	V
+2 scallions	V
+2 shallots	V
+2 tomatoes	V
+3 avocados	F
+3 bfast sausage	FZ
+3 mangoes	F
+3 yukon gold potatoes potatoes	V
+4 carrots	V
+4 celery	V
+5 lemons	F
+8 corn tortillas	B
+a few mini red bag of dark choc pretzels	S|C
+apple chips	N|S
+apple drinks	D
+apples	F
+arugula	V
+avocado oil	O
+avocados	F
+b gift shh	X
+bacon	M
+bananas	F
+basil	V
+basil or cilantro leaves	V
+berries	F
+blackberries	F
+blueberries	F
+boursin	R
+boursin cheese	R
+bread	B
+bread for grilled cheese	B
+bread for toast	B
+brioche bread	B
+broccoli	V
+broccolini	V
+brooke chicken nuggets	FZ
+bucatini	PG
+butter	E
+butter lettuce	V
+caffeine coffee beans	CF
+canned peaches	CG
+cardamom	SP
+carrots or celery	V
+cashew	N
+cauliflower	V
+cauliflower rice	FZ|V
+cereal	G
+cheddar	R
+cherry tomatoes	V
+chicken broth	CG
+chickpeas	CG
+chives	V
+cilantro	V
+coconut milk	CG
+cold foam	E
+cold foam of some kind	E
+coriander powder	SP
+corn ravioli	R
+couscous	PG
+crackers	S
+cream cheese	R|E
+creamer	E
+croissants	B
+crushed red pepper	SP
+dark choc granola	G
+decaf coffee beans	CF
+dried apricots :	N
+dried fennel seeds	SP
+edamame	V|FZ
+egg noodles	PG
+eggs	E
+english muffins	B
+farro	PG
+fig jam	SC
+flour	K
+flowers	FL
+freeze dried pineapple	N|S
+fresh ginger	V
+frozen cheese curds	FZ
+frozen grilled chicken	FZ
+frozen mashed potatoes	FZ
+frozen meal	FZ
+frozen meatballs	FZ
+frozen peas	FZ
+frozen pistachio baklava	FZ
+frozen pizza	FZ
+frozen pre cooked	FZ
+frozen sweet potatoes	FZ
+fruit	F
+fruit salad fruit	F
+garlic bread	B|FZ
+goat cheese	R
+grapes	F
+gravy	CG
+green beans	V
+green grapes	F
+greens	V
+ground coriander	SP
+gummy candy in a bag	C
+hash browns	FZ
+heavy cream	E
+hummus	R
+jalapeño	V
+japanese sweet potatoes	V
+kernels from one ears of corn	V
+kiwi	F
+lemon or limes	F
+limes	F
+lox	M
+mango	F
+maple butter	K
+maple syrup	K
+maybe another self care type thing for aunt amy	X
+medjool dates	N|F
+mexican cheese	R
+milk	E
+milk at least 4 cups	E
+mini cucumber	V
+mini cucumbers	V
+mini pizzas	FZ
+mini tomatoes	V
+mini tortillas	B
+mint	V
+mozzarella	R
+naan	B
+nondairy milk	E
+oat creamer for b tea	E
+oat milk	E
+oranges	F
+oyster mushrooms	V
+paneer	R
+parmesan	R
+parmesean	R
+parsley or cilantro leaves	V
+pasta sauce	PG|SC
+peanut butter	SC
+peanut sauce	SC
+pears	F
+pecan	N
+peppermint hold the cones	X
+peppermint oreos	N
+peppermint protein bars	S
+persian cucumbers	V
+persimmons	F
+pesto	R|SC
+pineapple	F
+pomegranate drink mixer thing	D
+pomegranate seeds	F
+popcorn for movie night	S
+potatoes for mashed potatoes	V
+pre-cooked grilled chicken	M|R|FZ
+pretzel chips	S
+rachel chicken nuggets	FZ
+red bell pepper	V
+red curry paste	SC
+red onions	V
+rice krispies treats	S|C|N
+ricotta	R
+rigatoni	PG
+roasted salted pistachios	N
+russet potatoes	V
+salsa	SC
+scallions	V
+semi sweet choc chips	K
+sesame oil	O
+shredded carrots	V
+shredded cheese	R
+shredded green cabbage	V
+shredded red cabbage	V
+sliced almonds	N|K
+snacking cheese	R
+snap peas	V
+sneaky cheese individual servings	R
+snowflake cookies	N
+soy sauce	SC
+spinach	V
+stock	CG
+stroopwaffle ice cream sammies!!!	FZ
+tomato paste	CG
+tomato soup	CG
+tomatoes	V
+tortellini	R
+tub o butter	E
+turkey bacon	M
+vanilla paste	K
+vegan meatballs	FZ
+vegetable or chicken stock	CG
+vodka sauce	PG|SC
+waffles	FZ
+white miso	R

@@ -1,0 +1,207 @@
+# Second held-out set of everyday grocery items, written after the item list was grown and never tuned on.
+# Mixes plain names, brands, shorthand and typos the way a shopping list gets typed.
+# Format: item<TAB>accepted aisle codes separated by | (see README.md).
+2 lbs gala apples	F
+bag of clementines	F
+red seedless grapes	F
+fresh raspberries	F
+1 pineapple	F
+3 limes for guac	F
+lemons x4	F
+black plums	F
+green pears	F
+banana bunch	F
+frozen blueberries	FZ
+bag of salad	V
+caesar salad kit	V
+spring mix clamshell	V
+hearts of celery	V
+broccoli crowns	V
+1 head romaine	V
+red cabbage half	V
+baby carrots	V
+yellow potatoes 5 lb bag	V
+garlic, 2 heads	V
+ginger knob	V
+1 bunch cilantro + 1 bunch parsley	V
+fresh dill	V
+2 poblanos	V
+sweet mini peppers	V
+cucumbers x3	V
+zucchini squash	V
+portobello caps	V
+sliced mushrooms	V
+shredded parm	R
+fresh mozz	R
+sharp cheddar block	R
+feta crumbles	R
+goat cheese crumbles	R
+swiss slices	R
+provolone slices	R
+vegan shreds	R
+extra firm tofu x2	R
+tempeh	R
+hummus tub	R
+refrigerated pie crust	R|K
+cheese ravioli	R
+deli turkey slices	M|R
+sliced ham	M|R
+salami slices	M|R
+italian sausage links	M
+ground turkey 93%	M
+chicken thighs boneless	M
+2 lb chicken wings	M
+pork tenderloin	M
+bacon thick cut	M
+steaks for grilling	M
+salmon (wild)	M
+cod fillets	M
+raw shrimp peeled	M
+frozen salmon	FZ
+lump crab	M
+2 dozen eggs	E
+1/2 gallon whole milk	E
+gallon 2% milk	E
+fairlife	E
+oatly	E
+silk almond milk	E
+plain greek yogurt tub	E
+chobani	E
+yoplait	E
+sour cream small	E
+heavy whipping cream	E
+half n half	E
+salted butter sticks	E
+cottage cheese 4%	E
+coffee creamer hazelnut	E
+lacroix	D
+la croix lime	D
+seltzer 12 pack	D
+diet coke 12pk	D
+ginger ale for B	D
+orange juice no pulp	D|E
+apple juice boxes	D
+gatorade zero	D
+sparkling water	D
+cold brew coffee	CF|D
+oolong tea	CF
+peppermint tea bags	CF
+decaf k cups	CF
+folgers	CF
+starbucks ground coffee	CF
+english muffins	B
+everything bagels	B
+hamburger buns x8	B
+hoagie rolls	B
+sourdough loaf	B
+pita pockets	B
+low carb tortillas	B
+birthday cake	B
+dinner rolls	B
+croissant x4	B
+cheerios	G
+granola	G
+instant oatmeal packets	G
+kind bars	S|G
+clif bars	S|G
+triscuits	S
+ritz	S
+tortilla chips + salsa	S
+pita chips	S
+pretzels	S
+goldfish crackers	S
+popcorn kernels	S
+microwave popcorn	S
+peanut m&ms	C
+reeses cups	C
+sour patch kids	C
+dark chocolate sea salt bar	N|C
+almonds roasted	N
+mixed nuts unsalted	N
+raisins	N
+dried cranberries	N
+oreos	N
+choc chip cookies	N
+spaghetti 2 boxes	PG
+penne pasta	PG
+basmati rice	PG
+jasmine rice 5lb	PG
+brown rice	PG
+couscous	PG
+ramen packs	PG
+marinara	PG
+raos marinara	PG
+lasagna noodles	PG
+olive oil	O
+extra virgin olive oil	O
+canola oil	O
+red wine vinegar	O
+cooking spray	O
+salt	SP
+black pepper grinder	SP
+garlic powder	SP
+cumin	SP
+smoked paprika	SP
+cinnamon	SP
+chili powder	SP
+italian seasoning	SP
+red pepper flakes	SP
+bay leaves	SP
+flour 5 lb	K
+sugar	K
+brown sugar	K
+powdered sugar	K
+baking soda	K
+baking powder	K
+vanilla extract	K
+chocolate chips	K
+yeast packets	K
+honey	K
+maple syrup	K
+ketchup	SC
+mayo	SC
+dijon	SC
+yellow mustard	SC
+sriracha	SC
+soy sauce low sodium	SC
+ranch	SC
+italian dressing	SC
+peanut butter crunchy	SC
+strawberry jam	SC
+pickles	SC
+salsa jar	SC
+black beans x2	CG
+chickpeas	CG
+diced tomatoes	CG
+tomato paste	CG
+chicken stock	CG
+veggie broth	CG
+cream of chicken soup	CG
+canned tuna in water	CG
+coconut milk	CG
+frozen peas	FZ
+frozen corn	FZ
+frozen mixed veggies	FZ
+ice cream	FZ
+ben & jerry's	FZ
+frozen pizza x2	FZ
+chicken nuggets	FZ
+fish sticks	FZ
+eggos	FZ
+frozen fries	FZ
+paper towels	H
+toilet paper	H
+dish soap	H
+dishwasher tabs	H
+laundry detergent	H
+trash bags 13 gal	H
+ziploc gallon bags	H
+tin foil	H
+hand soap refill	H
+shampoo	H
+toothpaste	H
+sunscreen	H
+dog treats	P
+cat treats	P
+flowers for mom	FL
+bouquet	FL
