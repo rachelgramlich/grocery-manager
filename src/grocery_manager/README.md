@@ -205,6 +205,8 @@ Check accuracy with `just aisle-accuracy` (`--misses` for detail) after editing 
 
 Under **Grocery list**, open **Fix an item's aisle**, pick the item and the aisle, and press **Save aisle**. The choice is saved to a Notion database titled **Aisle fixes** (`Item`, `Store Aisle`) and wins over every rule from then on, for any line with the same item (amounts, package words and plurals are ignored, so `2 cans white beans` and `white bean` match). The app creates that database on the first save, on the same Notion page as Pantry; set `NOTION_AISLE_FIXES_DATABASE_ID` to point at a different one. Saved fixes are listed on the **Pantry** page, each with a **Remove** button.
 
+To fix several lists at once, press **Flag for aisle fixes** next to **Copy list**. That ticks **Needs aisle fixes** on the list's row in the Debug Logs database and saves the list as plain lines in its **Grocery list** column (the app adds both columns the first time). The **Pantry** page then shows every item from all flagged lists in one table: change **Move to** for anything in the wrong aisle and press **Save aisle changes and clear flags**. Changed rows become aisle fixes; the flags are cleared.
+
 Current walk order (matches the store; `products` overrides are checked first):
 
 1. Flowers

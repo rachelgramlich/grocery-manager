@@ -28,7 +28,10 @@ from src.grocery_manager.shopping.store_aisles import (
     load_store_aisles,
     resolve_pantry_aisle_id,
 )
-from src.grocery_manager.ui.aisle_fixes_ui import render_saved_aisle_fixes
+from src.grocery_manager.ui.aisle_fixes_ui import (
+    render_flagged_lists_batch,
+    render_saved_aisle_fixes,
+)
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.notion_cache import (
     cached_pantry_entries,
@@ -375,4 +378,5 @@ def render_pantry_and_recurring() -> None:
     st.divider()
     _render_staples_block()
     st.divider()
+    render_flagged_lists_batch()
     render_saved_aisle_fixes()

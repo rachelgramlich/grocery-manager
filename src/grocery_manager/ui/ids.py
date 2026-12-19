@@ -37,6 +37,7 @@ CONTROL_WEEKLY_GROCERY_RESULT_VIEW_DEBUG_LOG_NOTION: Final = (
 )
 CONTROL_WEEKLY_GROCERY_RESULT_DOWNLOAD_DEBUG_LOG: Final = "weekly.grocery_result.download_debug_log"
 CONTROL_WEEKLY_GROCERY_RESULT_FIX_AISLE: Final = "weekly.grocery_result.fix_aisle"
+CONTROL_WEEKLY_GROCERY_RESULT_FLAG_AISLE_FIXES: Final = "weekly.grocery_result.flag_aisle_fixes"
 
 # --- Add blocks ---
 
@@ -50,6 +51,8 @@ BLOCK_PANTRY_RECURRING: Final = "pantry.recurring"
 BLOCK_PANTRY_STAPLES: Final = "pantry.staples"
 BLOCK_PANTRY_AISLE_FIXES: Final = "pantry.aisle_fixes"
 CONTROL_PANTRY_AISLE_FIXES_REMOVE: Final = "pantry.aisle_fixes.remove"
+BLOCK_PANTRY_FLAGGED_LISTS: Final = "pantry.flagged_lists"
+CONTROL_PANTRY_FLAGGED_LISTS_SAVE: Final = "pantry.flagged_lists.save"
 
 # --- Browse blocks ---
 

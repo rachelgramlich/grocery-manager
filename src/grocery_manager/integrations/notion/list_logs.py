@@ -6,18 +6,22 @@ Only the weekly grocery list flow writes here today; other app surfaces do not l
 from __future__ import annotations
 
 __all__ = [
+    "LIST_LOG_AISLE_ITEMS_COLUMN",
     "LIST_LOG_BUILT_AT_COLUMN",
     "LIST_LOG_JSON_COLUMN",
     "LIST_LOG_MEALS_COLUMN",
     "LIST_LOG_NAME_COLUMN",
+    "LIST_LOG_NEEDS_AISLE_FIXES_COLUMN",
     "LIST_LOG_TYPE_VALUE",
     "WEEKLY_LIST_LOG_TITLE_PREFIX",
+    "FlaggedListLog",
     "NotionListDebugLogsDB",
     "list_log_notion_title",
     "persist_list_log_to_notion",
 ]
 
 import logging
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -34,6 +38,18 @@ LIST_LOG_JSON_COLUMN = "Log JSON"
 LIST_LOG_TYPE_COLUMNS = ("Type", "Surface")
 LIST_LOG_TYPE_VALUE = "weekly grocery list"
 WEEKLY_LIST_LOG_TITLE_PREFIX = "[weekly list]"
+# "Flag for aisle fixes": a checkbox plus the list as plain lines, so flagged lists can be
+# fetched and fixed in one go (the app adds both columns the first time it flags a list).
+LIST_LOG_NEEDS_AISLE_FIXES_COLUMN = "Needs aisle fixes"
+LIST_LOG_AISLE_ITEMS_COLUMN = "Grocery list"
+
+
+@dataclass(frozen=True)
+class FlaggedListLog:
+    page_id: str
+    title: str
+    items: tuple[str, ...]
+
 
 _LOG = logging.getLogger(__name__)
 
@@ -95,6 +111,69 @@ class NotionListDebugLogsDB:
         if LIST_LOG_MEALS_COLUMN in self._db.column_types:
             props.update(self._db.property_payload(LIST_LOG_MEALS_COLUMN, _meals_summary(log)))
         self._db.update_page(page_id, props)
+
+    # --- aisle-fix flags ---------------------------------------------------------------
+
+    def _ensure_flag_columns(self) -> None:
+        missing: dict[str, Any] = {}
+        if LIST_LOG_NEEDS_AISLE_FIXES_COLUMN not in self._db.column_types:
+            missing[LIST_LOG_NEEDS_AISLE_FIXES_COLUMN] = {"checkbox": {}}
+        if LIST_LOG_AISLE_ITEMS_COLUMN not in self._db.column_types:
+            missing[LIST_LOG_AISLE_ITEMS_COLUMN] = {"rich_text": {}}
+        if missing:
+            self._db.update_data_source_properties(missing)
+
+    def flag_for_aisle_fixes(
+        self,
+        items: list[str],
+        *,
+        page_id: str | None = None,
+        log: dict[str, Any] | None = None,
+    ) -> str:
+        """Tick "Needs aisle fixes" on this list's log row (creating the row if needed)."""
+        self._ensure_flag_columns()
+        props: dict[str, Any] = {}
+        props.update(self._db.property_payload(LIST_LOG_NEEDS_AISLE_FIXES_COLUMN, value=True))
+        props.update(
+            self._db.property_payload(LIST_LOG_AISLE_ITEMS_COLUMN, "\n".join(items)),
+        )
+        if page_id:
+            self._db.update_page(page_id, props)
+            return page_id
+        base = (
+            self._properties_for_log(log)
+            if log
+            else {
+                **self._db.property_payload(
+                    LIST_LOG_NAME_COLUMN, f"{WEEKLY_LIST_LOG_TITLE_PREFIX} flagged list"
+                ),
+            }
+        )
+        return self._db.create_page({**base, **props}).page_id
+
+    def flagged_lists(self) -> list[FlaggedListLog]:
+        """Every log row still flagged "Needs aisle fixes"."""
+        if LIST_LOG_NEEDS_AISLE_FIXES_COLUMN not in self._db.column_types:
+            return []
+        rows = self._db.query_all_pages(
+            filter={
+                "property": LIST_LOG_NEEDS_AISLE_FIXES_COLUMN,
+                "checkbox": {"equals": True},
+            },
+        )
+        flagged: list[FlaggedListLog] = []
+        for row in rows:
+            text = str(self._db.read(row, LIST_LOG_AISLE_ITEMS_COLUMN) or "")
+            items = tuple(line.strip() for line in text.splitlines() if line.strip())
+            title = str(self._db.read(row, LIST_LOG_NAME_COLUMN) or "").strip()
+            flagged.append(FlaggedListLog(page_id=row.page_id, title=title, items=items))
+        return flagged
+
+    def clear_aisle_fix_flag(self, page_id: str) -> None:
+        self._db.update_page(
+            page_id,
+            self._db.property_payload(LIST_LOG_NEEDS_AISLE_FIXES_COLUMN, value=False),
+        )
 
     def _properties_for_log(self, log: dict[str, Any]) -> dict[str, Any]:
         props: dict[str, Any] = {}

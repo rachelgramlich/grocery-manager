@@ -57,6 +57,7 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | `weekly.grocery_result.view_debug_log_notion` | Grocery list — open latest debug log in Notion |
 | `weekly.grocery_result.download_debug_log` | Grocery list — optional JSON download (advanced) |
 | `weekly.grocery_result.fix_aisle` | Grocery list — fix an item's aisle (saved to Notion **Aisle fixes**, used for every future list) |
+| `weekly.grocery_result.flag_aisle_fixes` | Next to **Copy list** — flag this list in Notion Debug Logs (**Needs aisle fixes**) to fix its aisles later in one batch |
 
 ### `add`
 
@@ -75,6 +76,8 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | `pantry.staples.move` | Change an item's store aisle |
 | `pantry.aisle_fixes` | Aisle fixes saved from the grocery list |
 | `pantry.aisle_fixes.remove` | Remove one aisle fix (back to the built-in aisle) |
+| `pantry.flagged_lists` | Lists flagged for aisle fixes: every item in one table to re-aisle at once |
+| `pantry.flagged_lists.save` | Save the aisle changes from the table and clear the flags |
 
 ### `browse`
 
