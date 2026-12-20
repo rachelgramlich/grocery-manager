@@ -72,7 +72,7 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | Block ID | UI |
 |----------|-----|
 | `pantry.recurring` | Recurring weekly items |
-| `pantry.staples` | Pantry (names only, alphabetical; no aisles) |
+| `pantry.staples` | Pantry: names only, shown grouped by the in-app aisles (computed, not stored) |
 | `pantry.aisle_fixes` | Aisle overrides to promote (from the grocery list); goal is empty |
 | `pantry.aisle_fixes.remove` | Remove one aisle override (back to the built-in aisle) |
 | `pantry.aisle_fixes.clear_promoted` | Remove every override the built-in list now agrees with |

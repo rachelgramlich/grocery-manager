@@ -207,7 +207,7 @@ Under **Grocery list**, open **Fix an item's aisle**, pick the item and the aisl
 
 To fix several lists at once, press **Flag for aisle fixes** next to **Copy list**. That ticks **Needs aisle fixes** on the list's row in the Debug Logs database and saves the list as plain lines in its **Grocery list** column (the app adds both columns the first time). The **Pantry** page then shows every item from all flagged lists in one table: change **Move to** for anything in the wrong aisle and press **Save aisle changes and clear flags**. Changed rows become aisle fixes; the flags are cleared.
 
-**One source of truth, kept empty.** The built-in list (`store_aisles.txt`) decides every aisle. Hand changes, from **Fix an item's aisle** or the flagged-lists table, go to **Aisle fixes** as overrides. The Pantry has no aisles at all (just item names), so nothing there can drift.
+**One source of truth, kept empty.** The built-in list (`store_aisles.txt`) decides every aisle. Hand changes, from **Fix an item's aisle** or the flagged-lists table, go to **Aisle fixes** as overrides. The Pantry stores no aisle (just item names); the Pantry page groups items by the same in-app aisles at display time, so nothing there can drift.
 
 The goal is an empty overrides table. The Pantry page shows **Aisle overrides to promote**. To promote, run `just promote-aisle-overrides` (`--dry-run` to preview): one-word items become keywords under their aisle, longer ones product overrides; each is added to `tests/fixtures/aisle_eval/promoted_overrides.tsv`, and nothing is written if any labeled item would change aisle. Open a PR; once it is live, press **Clear overrides the list now covers**.
 
