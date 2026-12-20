@@ -1,4 +1,8 @@
-"""Notion "Aisle fixes" database: store aisles Rachel set by hand from the grocery list.
+"""Notion "Aisle fixes" database: aisle overrides Rachel set by hand.
+
+The one place overrides live (grocery list fixes and Pantry aisle changes alike). The
+goal is to keep it empty: ``just promote-aisle-overrides`` copies overrides into the
+built-in list (``store_aisles.txt``), and the Pantry page clears the ones the list covers.
 
 One row per item: ``Item`` (title, as shown on the list) and ``Store Aisle`` (select,
 same labels as Pantry). ``classify_aisle`` checks these before any rule.
@@ -151,6 +155,17 @@ class NotionAisleFixesDB:
                 db.archive_page(duplicate.page_id)
         else:
             db.create_page(properties)
+
+    def remove_fix_for_item(self, item: str) -> int:
+        """Remove every saved fix for *item* (same key rules as saving). Returns how many."""
+        db = self._database(create=False)
+        if db is None:
+            return 0
+        key = aisle_fix_key(item)
+        rows = [row for row in db.query_all_pages() if key and _row_key(db, row) == key]
+        for row in rows:
+            db.archive_page(row.page_id)
+        return len(rows)
 
     def remove_fix(self, page_id: str) -> None:
         db = self._database(create=False)

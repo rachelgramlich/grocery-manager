@@ -74,8 +74,10 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | `pantry.recurring` | Recurring weekly items |
 | `pantry.staples` | Pantry |
 | `pantry.staples.move` | Change an item's store aisle |
-| `pantry.aisle_fixes` | Aisle fixes saved from the grocery list |
-| `pantry.aisle_fixes.remove` | Remove one aisle fix (back to the built-in aisle) |
+| `pantry.aisle_fixes` | Aisle overrides to promote (from the grocery list or Pantry page); goal is empty |
+| `pantry.aisle_fixes.remove` | Remove one aisle override (back to the built-in aisle) |
+| `pantry.aisle_fixes.clear_promoted` | Remove every override the built-in list now agrees with |
+| `pantry.aisle_fixes.use_notion` | Turn hand-edited Pantry Store Aisle values in Notion into overrides |
 | `pantry.flagged_lists` | Lists flagged for aisle fixes: every item in one table to re-aisle at once |
 | `pantry.flagged_lists.save` | Save the aisle changes from the table and clear the flags |
 

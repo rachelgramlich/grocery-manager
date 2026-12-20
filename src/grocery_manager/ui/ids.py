@@ -51,6 +51,8 @@ BLOCK_PANTRY_RECURRING: Final = "pantry.recurring"
 BLOCK_PANTRY_STAPLES: Final = "pantry.staples"
 BLOCK_PANTRY_AISLE_FIXES: Final = "pantry.aisle_fixes"
 CONTROL_PANTRY_AISLE_FIXES_REMOVE: Final = "pantry.aisle_fixes.remove"
+CONTROL_PANTRY_AISLE_OVERRIDES_CLEAR_PROMOTED: Final = "pantry.aisle_fixes.clear_promoted"
+CONTROL_PANTRY_AISLE_OVERRIDES_USE_NOTION: Final = "pantry.aisle_fixes.use_notion"
 BLOCK_PANTRY_FLAGGED_LISTS: Final = "pantry.flagged_lists"
 CONTROL_PANTRY_FLAGGED_LISTS_SAVE: Final = "pantry.flagged_lists.save"
 

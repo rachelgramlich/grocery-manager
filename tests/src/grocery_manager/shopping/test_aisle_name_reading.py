@@ -134,6 +134,7 @@ ACCURACY_FLOORS = {
     "final_check": 0.94,
     "final_check_2": 0.95,
     "logged_lists": 0.98,
+    "promoted_overrides": 1.0,
 }
 
 

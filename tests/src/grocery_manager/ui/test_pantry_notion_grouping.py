@@ -1,10 +1,10 @@
-"""Tests for pantry UI grouping from Notion Store Aisle values."""
+"""Pantry UI grouping: same aisles as the grocery list (Notion Store Aisle is not read)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from src.grocery_manager.shopping.store_aisles import load_store_aisles
+from src.grocery_manager.shopping.store_aisles import load_store_aisles, set_saved_aisle_fixes
 from src.grocery_manager.ui.views.pantry_recurring import (
     _filter_grouped_pantry_aisles,
     _group_pantry_items_by_store_aisle,
@@ -18,18 +18,23 @@ class _Entry:
     section: str | None
 
 
-def test_pantry_display_uses_exact_notion_aisle_label() -> None:
+def test_pantry_display_ignores_notion_store_aisle_column() -> None:
     config = load_store_aisles()
     entry = _Entry(name="bananas", section="Baking")
-    assert _pantry_display_aisle_label(entry, config=config) == "Baking"
+    assert _pantry_display_aisle_label(entry, config=config) == "Fruit"
 
 
-def test_pantry_groups_under_notion_label_not_classifier() -> None:
+def test_pantry_groups_follow_saved_aisle_override() -> None:
     config = load_store_aisles()
-    entries = [_Entry(name="bananas", section="Baking")]
-    grouped = _group_pantry_items_by_store_aisle(entries, config=config)
-    assert grouped[0][0] == "Baking"
-    assert grouped[0][1][0] == "bananas"
+    set_saved_aisle_fixes({"bananas": "baking"})
+    try:
+        grouped = _group_pantry_items_by_store_aisle(
+            [_Entry(name="bananas", section=None)],
+            config=config,
+        )
+    finally:
+        set_saved_aisle_fixes({})
+    assert grouped == [("Baking", ["bananas"])]
 
 
 def test_filter_grouped_pantry_aisles_matches_item_names() -> None:
