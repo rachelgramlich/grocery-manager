@@ -21,6 +21,8 @@ from src.grocery_manager.ui.ingredient_index_warm import clear_ingredient_index_
 
 if TYPE_CHECKING:
     from src.grocery_manager.integrations.notion import NotionRecipesDB, Recipe
+    from src.grocery_manager.integrations.notion.aisle_fixes import AisleFix
+    from src.grocery_manager.integrations.notion.list_logs import FlaggedListLog
     from src.grocery_manager.integrations.notion_household import PantryEntry
 
 _GENERATION_KEY = "notion_cache_generation"
@@ -184,6 +186,40 @@ def _list_saved_plans_for_ui(
         # callers that pass ``recipe_names_by_page_id`` (#417). Retry without the kwarg
         # so the weekly saved-plan picker still loads; not dead code — keep with lazy import.
         return list_saved_plans(recipes_db=recipes_db)
+
+
+# Shared by every browser session; a save clears it for all of them. The TTL picks up
+# rows edited directly in Notion.
+@st.cache_data(show_spinner=False, ttl=600)
+def _load_aisle_fixes_cached() -> list[AisleFix]:
+    from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
+
+    return NotionAisleFixesDB().list_fixes()
+
+
+def cached_aisle_fixes() -> list[AisleFix]:
+    """Saved grocery-list aisle fixes (Notion "Aisle fixes"), cached until a save."""
+    return list(_load_aisle_fixes_cached())
+
+
+def invalidate_aisle_fixes_cache() -> None:
+    _load_aisle_fixes_cached.clear()
+
+
+@st.cache_data(show_spinner=False, ttl=600)
+def _load_flagged_lists_cached() -> list[FlaggedListLog]:
+    from src.grocery_manager.integrations.notion.list_logs import NotionListDebugLogsDB
+
+    return NotionListDebugLogsDB().flagged_lists()
+
+
+def cached_flagged_lists() -> list[FlaggedListLog]:
+    """Grocery lists flagged "Needs aisle fixes" in Notion Debug Logs."""
+    return list(_load_flagged_lists_cached())
+
+
+def invalidate_flagged_lists_cache() -> None:
+    _load_flagged_lists_cached.clear()
 
 
 def cached_query_recipes(db: NotionRecipesDB) -> list[Recipe]:

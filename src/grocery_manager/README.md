@@ -197,6 +197,16 @@ garlic
 
 Unmatched items land in **Other** (always last). Longer keyword phrases win over shorter ones (`potato chips` → snacks, not produce).
 
+Matching is fully deterministic (no model or network calls). `shopping/aisle_name_reading.py` reads each list line into a few lookup names, most faithful first: accents and curly quotes folded, notes dropped (`milk at least 4 cups`), each side of `X or Y` tried, package and size words ignored wherever they sit (`1 kale bunch`), one-letter typos fixed against known words (`parmesean`). `classify_aisle` then checks, in order: `products` overrides and brands against the whole line, `frozen`/`canned`, a phrase ending at the last word, the last word itself, then any phrase. Dried/ground/seed/powder forms of herbs move to spices and dried fruit to *Nuts dessert & dried fruit*. Display text is never changed; only the aisle it sorts into.
+
+Check accuracy with `just aisle-accuracy` (`--misses` for detail) after editing keywords; the labeled sets live in `tests/fixtures/aisle_eval/`.
+
+### Fixing an item's aisle from the app
+
+Under **Grocery list**, open **Fix an item's aisle**, pick the item and the aisle, and press **Save aisle**. The choice is saved to a Notion database titled **Aisle fixes** (`Item`, `Store Aisle`) and wins over every rule from then on, for any line with the same item (amounts, package words and plurals are ignored, so `2 cans white beans` and `white bean` match). The app creates that database on the first save, on the same Notion page as Pantry; set `NOTION_AISLE_FIXES_DATABASE_ID` to point at a different one. Saved fixes are listed on the **Pantry** page, each with a **Remove** button.
+
+To fix several lists at once, press **Flag for aisle fixes** next to **Copy list**. That ticks **Needs aisle fixes** on the list's row in the Debug Logs database and saves the list as plain lines in its **Grocery list** column (the app adds both columns the first time). The **Pantry** page then shows every item from all flagged lists in one table: change **Move to** for anything in the wrong aisle and press **Save aisle changes and clear flags**. Changed rows become aisle fixes; the flags are cleared.
+
 Current walk order (matches the store; `products` overrides are checked first):
 
 1. Flowers

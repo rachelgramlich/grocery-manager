@@ -49,6 +49,10 @@ smoke-ui:
 golden-grocery:
     uv run pytest -m golden_grocery
 
+# Store-aisle accuracy on the labeled sets in tests/fixtures/aisle_eval (add --misses for detail)
+aisle-accuracy *ARGS:
+    uv run python -m src.grocery_manager.dev.aisle_accuracy {{ARGS}}
+
 # Export your real Notion meal plan into tests/fixtures/golden_grocery_weeks/<id>.json
 export-golden-week ID RECIPES *ARGS:
     PYTHONPATH=src uv run python -m src.grocery_manager.dev.export_golden_week --id {{ID}} {{RECIPES}} {{ARGS}}

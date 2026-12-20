@@ -22,6 +22,11 @@ from src.grocery_manager.shopping.grocery_list_edits import (
     removal_matches_grocery_line,
 )
 from src.grocery_manager.shopping.meal_recipe_links import meal_entries_with_links
+from src.grocery_manager.ui.aisle_fixes_ui import (
+    apply_saved_aisle_fixes,
+    render_fix_aisle_form,
+    render_flag_for_aisle_fixes_button,
+)
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.db_access import get_db
 from src.grocery_manager.ui.grocery_flow import (
@@ -231,6 +236,7 @@ def render_grocery_list_section(
     if not current_plan:
         st.caption("Build a meal plan above to continue.")
         return
+    apply_saved_aisle_fixes()
 
     render_weekly_sub_block_anchor(BLOCK_WEEKLY_GROCERY_PRE_BUILD)
 
@@ -316,6 +322,7 @@ def _render_grocery_result() -> None:
     additional_text = result.get("additional_text", "")
 
     run_removals = set(result.get("run_removals") or [])
+    apply_saved_aisle_fixes()
     _, final_items = compute_grocery_drafts(
         items,
         readd,
@@ -376,6 +383,7 @@ def _render_grocery_result() -> None:
         )
 
         st.markdown("**Grocery list**")
+        render_fix_aisle_form(final_items)
         grocery_fingerprint = (tuple(final_items),)
         if st.session_state.get("grocery_final_list_fingerprint") != grocery_fingerprint:
             st.session_state["grocery_final_list_fingerprint"] = grocery_fingerprint
@@ -388,10 +396,14 @@ def _render_grocery_result() -> None:
             help="Edit this consolidated list directly before copy.",
         )
         grocery_for_copy = st.session_state.get("grocery_final_list", grocery_copy_text)
-        render_copy_button(
-            grocery_for_copy,
-            label="Copy list",
-            key="grocery_copy",
-        )
+        col_copy, col_flag = st.columns(2)
+        with col_copy:
+            render_copy_button(
+                grocery_for_copy,
+                label="Copy list",
+                key="grocery_copy",
+            )
+        with col_flag:
+            render_flag_for_aisle_fixes_button(result, final_items)
     elif not excluded and not meal_names:
         st.warning("No grocery items found.")

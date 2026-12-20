@@ -76,6 +76,11 @@ class Config(BaseSettings):
     notion_debug_logs_database_id: str = Field(
         validation_alias="NOTION_DEBUG_LOGS_DATABASE_ID",
     )
+    # Optional: the app finds or creates an "Aisle fixes" database next to Pantry when unset.
+    notion_aisle_fixes_database_id: str | None = Field(
+        default=None,
+        validation_alias="NOTION_AISLE_FIXES_DATABASE_ID",
+    )
     default_meals: int = Field(
         default=7,
         validation_alias="DEFAULT_MEALS",
@@ -154,6 +159,7 @@ class Config(BaseSettings):
         "notion_recurring_weekly_database_id",
         "notion_weekly_meal_plans_database_id",
         "notion_debug_logs_database_id",
+        "notion_aisle_fixes_database_id",
         "notion_data_source_id",
         "name_column",
         "link_column",

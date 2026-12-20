@@ -1,0 +1,319 @@
+# Held-out common grocery items the list had not seen (written before the item list was grown).
+# Format: item<TAB>accepted aisle codes separated by | (see README.md).
+cantaloupe	F
+watermelon	F
+honeydew melon	F
+cherries	F
+nectarines	F
+plums	F
+apricots	F
+clementines	F
+cuties	F
+mandarin oranges	F|CG
+blood oranges	F
+kiwis	F
+papaya	F
+dragon fruit	F
+passion fruit	F
+figs	F
+pomegranate	F
+cranberries	F
+raspberries	F
+lemons	F
+key limes	F
+granny smith apples	F
+honeycrisp apples	F
+bartlett pears	F
+plantains	F|V
+coconut	F|V
+romaine	V
+romaine lettuce	V
+iceberg lettuce	V
+spring mix	V
+baby spinach	V
+collard greens	V
+swiss chard	V
+watercress	V
+endive	V
+radicchio	V
+artichokes	V
+celery root	V
+parsnips	V
+rutabaga	V
+jicama	V
+okra	V
+yellow squash	V
+acorn squash	V
+delicata squash	V
+pumpkin	V
+red potatoes	V
+fingerling potatoes	V
+yams	V
+shiitake mushrooms	V
+portobello mushrooms	V
+baby bella mushrooms	V
+garlic bulb	V
+sweet onion	V
+pearl onions	V|FZ
+chayote	V
+daikon	V
+napa cabbage	V
+sugar snap peas	V
+snow peas	V
+corn on the cob	V
+ears of corn	V
+poblano peppers	V
+serrano peppers	V
+jalapenos	V
+rosemary	V
+fresh thyme	V
+oregano	SP|V
+microgreens	V
+coleslaw mix	V
+salad kit	V
+brie	R
+camembert	R
+blue cheese	R
+gorgonzola	R
+manchego	R
+havarti	R
+muenster	R
+pepper jack	R
+monterey jack	R
+american cheese	R
+string cheese	R
+babybel	R
+burrata	R
+fresh mozzarella	R
+queso fresco	R
+cotija	R
+asiago	R
+grated parmesan	R
+deli sliced turkey	M|R
+deli ham	M|R
+hot dogs	M
+bratwurst	M
+chorizo	M
+pepperoni	M|R
+ground beef	M
+chuck roast	M
+ribeye	M
+flank steak	M
+short ribs	M
+pork ribs	M
+baby back ribs	M
+pork loin	M
+lamb chops	M
+whole chicken	M
+chicken drumsticks	M
+rotisserie chicken	M
+turkey breast	M
+tilapia fillets	M
+mahi mahi	M
+sea bass	M
+canned tuna	CG
+canned salmon	CG
+sardines	CG
+mussels	M
+clams	M
+oysters	M
+greek yogurt	E
+vanilla yogurt	E
+skyr	E
+kefir	E|D
+almond milk	E
+soy milk	E
+chocolate milk	E
+eggnog	E
+egg whites	E
+large eggs	E
+unsalted butter	E
+salted butter	E
+ghee	E|O
+margarine	E
+whipped topping	FZ|E
+orange juice	D|E
+apple juice	D
+lemonade	D
+iced tea	D
+sports drink	D
+gatorade	D
+energy drink	D
+coconut water	D
+ginger beer	D
+tonic water	D
+bottled water	D
+sparkling cider	D
+beer	D
+wine	D
+red wine	D|SC
+prosecco	D
+coke	D
+diet coke	D
+sprite	D
+ground coffee	CF
+k cups	CF
+coffee pods	CF
+cold brew	CF|D
+green tea	CF
+chamomile tea	CF
+black tea	CF
+chai	CF
+hot chocolate	CF|K
+sourdough	B
+sourdough bread	B
+rye bread	B
+whole wheat bread	B
+ciabatta	B
+focaccia	B
+hamburger buns	B
+hot dog buns	B
+bagels	B
+muffins	B
+donuts	B
+cinnamon rolls	B|R
+pie	B
+cake	B
+cupcakes	B
+flour tortillas	B
+pita bread	B
+lavash	B
+wraps	B
+pizza dough	R|B
+tater tots	FZ
+french fries	FZ
+frozen broccoli	FZ
+frozen spinach	FZ
+frozen mango	FZ
+frozen dumplings	FZ
+potstickers	FZ
+frozen burritos	FZ
+fish sticks	FZ
+frozen shrimp	FZ
+ice cream sandwiches	FZ
+popsicles	FZ
+frozen yogurt	FZ
+sorbet	FZ
+gelato	FZ
+pie crust	FZ|K
+frozen waffles	FZ
+eggo waffles	FZ
+spaghetti	PG
+lasagna noodles	PG
+macaroni	PG
+elbow macaroni	PG
+mac and cheese	PG
+angel hair	PG
+egg noodles	PG
+rice noodles	PG
+udon	PG|FZ
+soba noodles	PG
+arborio rice	PG
+instant rice	PG
+oats	G
+quick oats	G
+cheerios	G
+grits	G|PG
+pancake syrup	K|G
+black beans	CG
+pinto beans	CG
+refried beans	CG
+cannellini beans	CG
+canned chicken	CG
+chicken noodle soup	CG
+cream of mushroom soup	CG
+chili	CG
+diced green chiles	CG
+roasted red peppers	SC|CG
+olives	SC
+green olives	SC
+black olives	SC|CG
+dill pickles	SC
+relish	SC
+yellow mustard	SC
+mustard	SC
+bbq sauce	SC
+barbecue sauce	SC
+ranch dressing	SC
+italian dressing	SC
+salad dressing	SC
+caesar dressing	SC
+fish sauce	SC
+hoisin	SC
+hoisin sauce	SC
+sweet chili sauce	SC
+enchilada sauce	SC|CG
+alfredo sauce	PG|SC
+nutella	SC
+almond butter	SC
+honey mustard	SC
+horseradish	SC
+apple butter	SC
+grape jelly	SC
+strawberry preserves	SC
+marshmallows	K|C
+sprinkles	K
+food coloring	K
+almond extract	K
+gelatin	K
+corn syrup	K
+evaporated milk	K|CG
+condensed milk	K
+bread crumbs	K|B
+panko	K
+chocolate chip cookies	N
+tortilla chips	S
+goldfish	S
+cheez its	S
+veggie straws	S
+rice cakes	S
+beef jerky	S|M
+granola bars	G|S
+fruit snacks	S|C
+gummy bears	C
+chocolate bar	C
+m&ms	C
+lollipops	C
+gum	C
+peanuts	N
+mixed nuts	N
+sunflower seeds	N
+chia seeds	K|N
+flaxseed	K|N
+prunes	N
+garlic powder	SP
+onion powder	SP
+cumin seeds	SP
+chili flakes	SP
+everything bagel seasoning	SP
+cajun seasoning	SP
+dried rosemary	SP
+dried dill	SP
+vanilla bean	K
+peppercorns	SP
+sea salt	SP
+kosher salt	SP
+white vinegar	O
+rice vinegar	O
+sherry vinegar	O
+peanut oil	O
+grapeseed oil	O
+toilet paper	H
+paper towels	H
+trash bags	H
+aluminum foil	H
+plastic wrap	H
+ziploc bags	H
+parchment paper	H|K
+dishwasher pods	H
+laundry pods	H
+shampoo	H
+toothpaste	H
+deodorant	H
+tissues	H
+batteries	H
+tulips	FL
+roses	FL
+cat food	P
+dog food	P
+cat litter	P

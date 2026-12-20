@@ -1,0 +1,302 @@
+"""Fix an item's store aisle from the grocery list; the app remembers it for every list.
+
+Fixes live in the Notion "Aisle fixes" database (see
+``integrations/notion/aisle_fixes.py``) and win over every built-in rule.
+"""
+
+from __future__ import annotations
+
+__all__ = [
+    "apply_saved_aisle_fixes",
+    "render_fix_aisle_form",
+    "render_flag_for_aisle_fixes_button",
+    "render_flagged_lists_batch",
+    "render_saved_aisle_fixes",
+]
+
+from typing import Any
+
+import httpx
+import streamlit as st
+
+from src.grocery_manager.integrations.notion_io_errors import NOTION_BOUNDARY_ERRORS
+from src.grocery_manager.shopping.aisle_name_reading import aisle_fix_key
+from src.grocery_manager.shopping.store_aisles import (
+    aisle_label,
+    classify_aisle,
+    ingredient_name,
+    load_store_aisles,
+    set_saved_aisle_fixes,
+)
+from src.grocery_manager.ui.components.loading import loading_indicator
+from src.grocery_manager.ui.ids import (
+    CONTROL_PANTRY_AISLE_FIXES_REMOVE,
+    CONTROL_PANTRY_FLAGGED_LISTS_SAVE,
+    CONTROL_WEEKLY_GROCERY_RESULT_FIX_AISLE,
+    CONTROL_WEEKLY_GROCERY_RESULT_FLAG_AISLE_FIXES,
+    control_streamlit_key,
+)
+from src.grocery_manager.ui.notion_cache import (
+    cached_aisle_fixes,
+    cached_flagged_lists,
+    invalidate_aisle_fixes_cache,
+    invalidate_flagged_lists_cache,
+)
+
+_FIX_ERRORS: tuple[type[Exception], ...] = (*NOTION_BOUNDARY_ERRORS, httpx.HTTPError)
+_LOAD_ERROR_KEY = "aisle_fixes_load_error"
+_SAVED_NOTICE_KEY = "aisle_fixes_saved_notice"
+_BATCH_NOTICE_KEY = "aisle_fixes_batch_notice"
+_FLAGGED_RESULT_KEY = "aisle_fix_flagged_items"
+
+
+def apply_saved_aisle_fixes() -> list:
+    """Load saved fixes from Notion and hand them to ``classify_aisle``.
+
+    A Notion problem never blocks the list: it falls back to the built-in rules and
+    the fix form shows why.
+    """
+    try:
+        fixes = cached_aisle_fixes()
+    except _FIX_ERRORS as exc:
+        st.session_state[_LOAD_ERROR_KEY] = str(exc)
+        return []
+    st.session_state.pop(_LOAD_ERROR_KEY, None)
+    set_saved_aisle_fixes({fix.item: fix.aisle_id for fix in fixes})
+    return fixes
+
+
+def _save_fix(item: str, label: str) -> None:
+    from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
+
+    NotionAisleFixesDB().save_fix(item, label)
+
+
+def _remove_fix(page_id: str) -> None:
+    from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
+
+    NotionAisleFixesDB().remove_fix(page_id)
+
+
+def render_fix_aisle_form(items: list[str]) -> None:
+    """Grocery list control: pick an item and the aisle it is really in."""
+    lines = [line.strip() for line in items if line.strip()]
+    if not lines:
+        return
+    cfg = load_store_aisles()
+    current = {line: classify_aisle(line, config=cfg) for line in lines}
+    with st.expander("Fix an item's aisle", expanded=_SAVED_NOTICE_KEY in st.session_state):
+        st.caption(
+            "Pick an item and the aisle it's really in at your store. The app remembers it "
+            "for every future list (saved in Notion under **Aisle fixes**; change or remove "
+            "fixes on the Pantry & recurring page).",
+        )
+        if st.session_state.get(_LOAD_ERROR_KEY):
+            st.caption(f"Saved fixes couldn't load: {st.session_state[_LOAD_ERROR_KEY]}")
+        notice = st.session_state.pop(_SAVED_NOTICE_KEY, None)
+        if notice:
+            st.success(notice)
+        with st.form(
+            control_streamlit_key(CONTROL_WEEKLY_GROCERY_RESULT_FIX_AISLE),
+            clear_on_submit=True,
+        ):
+            line = st.selectbox(
+                "Item",
+                options=lines,
+                index=None,
+                placeholder="Pick an item…",
+                format_func=lambda value: f"{value}  ·  {aisle_label(current[value], config=cfg)}",
+                key="grocery_fix_aisle_item",
+            )
+            new_aisle = st.selectbox(
+                "Aisle it belongs in",
+                options=list(cfg.aisle_order),
+                index=None,
+                placeholder="Pick an aisle…",
+                format_func=lambda aisle_id: aisle_label(aisle_id, config=cfg),
+                key="grocery_fix_aisle_target",
+            )
+            if not st.form_submit_button("Save aisle"):
+                return
+        if line is None or new_aisle is None:
+            st.warning("Pick an item and an aisle first.")
+            return
+        label = aisle_label(new_aisle, config=cfg)
+        item = ingredient_name(line) or line
+        try:
+            with loading_indicator("Saving aisle fix…"):
+                _save_fix(item, label)
+        except _FIX_ERRORS as exc:
+            st.error(f"Couldn't save the aisle fix: {exc}")
+            return
+        invalidate_aisle_fixes_cache()
+        apply_saved_aisle_fixes()
+        st.session_state[_SAVED_NOTICE_KEY] = f"“{item}” will always go in {label}."
+        st.rerun()
+
+
+def render_saved_aisle_fixes() -> None:
+    """Pantry page block: every saved fix, with a way to undo it."""
+    st.markdown("### Aisle fixes")
+    st.caption(
+        "Items you moved to another aisle from the grocery list. These win over the "
+        "built-in aisle rules. Add more from **Fix an item's aisle** under a built list.",
+    )
+    fixes = apply_saved_aisle_fixes()
+    if st.session_state.get(_LOAD_ERROR_KEY):
+        st.caption(f"Couldn't load aisle fixes: {st.session_state[_LOAD_ERROR_KEY]}")
+        return
+    if not fixes:
+        st.caption("No aisle fixes yet.")
+        return
+    cfg = load_store_aisles()
+    for fix in sorted(fixes, key=lambda f: (cfg.aisle_order.index(f.aisle_id), f.item.lower())):
+        col_item, col_button = st.columns([5, 1])
+        col_item.markdown(f"{fix.item} → **{aisle_label(fix.aisle_id, config=cfg)}**")
+        if col_button.button(
+            "Remove",
+            key=f"{control_streamlit_key(CONTROL_PANTRY_AISLE_FIXES_REMOVE)}_{fix.page_id}",
+            help="Go back to the built-in aisle for this item",
+        ):
+            try:
+                with loading_indicator("Removing aisle fix…"):
+                    _remove_fix(fix.page_id)
+            except _FIX_ERRORS as exc:
+                st.error(f"Couldn't remove it: {exc}")
+                return
+            invalidate_aisle_fixes_cache()
+            apply_saved_aisle_fixes()
+            st.rerun()
+
+
+# --- flag a whole list now, fix it later in one batch ----------------------------------
+
+
+def _flag_list(items: list[str], *, page_id: str | None, log: dict[str, Any] | None) -> str:
+    from src.grocery_manager.integrations.notion.list_logs import NotionListDebugLogsDB
+
+    return NotionListDebugLogsDB().flag_for_aisle_fixes(items, page_id=page_id, log=log)
+
+
+def render_flag_for_aisle_fixes_button(result: dict[str, Any], items: list[str]) -> None:
+    """Next to Copy list: mark this list in Notion Debug Logs as needing aisle fixes."""
+    lines = [line.strip() for line in items if line.strip()]
+    if not lines:
+        return
+    if result.get(_FLAGGED_RESULT_KEY) == tuple(lines):
+        st.caption("Flagged for aisle fixes ✓ — fix it with the others on the Pantry page.")
+        return
+    if not st.button(
+        "Flag for aisle fixes",
+        key=control_streamlit_key(CONTROL_WEEKLY_GROCERY_RESULT_FLAG_AISLE_FIXES),
+        help="Save this list to Notion Debug Logs, flagged to fix its aisles later "
+        "together with other flagged lists (Pantry page).",
+        width="stretch",
+    ):
+        return
+    try:
+        with loading_indicator("Flagging list…"):
+            page_id = _flag_list(
+                lines,
+                page_id=result.get("debug_log_notion_page_id"),
+                log=result.get("debug_log"),
+            )
+    except _FIX_ERRORS as exc:
+        st.error(f"Couldn't flag the list: {exc}")
+        return
+    result["debug_log_notion_page_id"] = page_id
+    result[_FLAGGED_RESULT_KEY] = tuple(lines)
+    invalidate_flagged_lists_cache()
+    st.rerun()
+
+
+def _clear_flags(page_ids: list[str]) -> None:
+    from src.grocery_manager.integrations.notion.list_logs import NotionListDebugLogsDB
+
+    db = NotionListDebugLogsDB()
+    for page_id in page_ids:
+        db.clear_aisle_fix_flag(page_id)
+
+
+def _batch_rows(flagged: list[Any]) -> list[dict[str, str]]:
+    cfg = load_store_aisles()
+    rows: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for flagged_list in flagged:
+        for line in flagged_list.items:
+            key = aisle_fix_key(line)
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            current = aisle_label(classify_aisle(line, config=cfg), config=cfg)
+            rows.append({"Item": line, "Aisle now": current, "Move to": current})
+    order = {aisle_label(a, config=cfg): i for i, a in enumerate(cfg.aisle_order)}
+    rows.sort(key=lambda row: (order.get(row["Aisle now"], 99), row["Item"].lower()))
+    return rows
+
+
+def render_flagged_lists_batch() -> None:
+    """Pantry page block: every item from lists flagged for aisle fixes, fixed in one go."""
+    st.markdown("### Lists flagged for aisle fixes")
+    notice = st.session_state.pop(_BATCH_NOTICE_KEY, None)
+    if notice:
+        st.success(notice)
+    apply_saved_aisle_fixes()
+    try:
+        flagged = cached_flagged_lists()
+    except _FIX_ERRORS as exc:
+        st.caption(f"Couldn't load flagged lists: {exc}")
+        return
+    if not flagged:
+        st.caption(
+            "No flagged lists. Use **Flag for aisle fixes** next to **Copy list** at the "
+            "end of the weekly plan to collect lists here.",
+        )
+        return
+    titles = ", ".join(f.title or "untitled list" for f in flagged)
+    st.caption(
+        f"{len(flagged)} flagged list(s): {titles}. Change **Move to** for anything in the "
+        "wrong aisle, then save. Unchanged rows are left alone.",
+    )
+    cfg = load_store_aisles()
+    rows = _batch_rows(flagged)
+    edited = st.data_editor(
+        rows,
+        key="aisle_fix_batch_editor",
+        hide_index=True,
+        width="stretch",
+        disabled=["Item", "Aisle now"],
+        column_config={
+            "Move to": st.column_config.SelectboxColumn(
+                "Move to",
+                options=[aisle_label(a, config=cfg) for a in cfg.aisle_order],
+                required=True,
+            ),
+        },
+    )
+    if not st.button(
+        "Save aisle changes and clear flags",
+        key=control_streamlit_key(CONTROL_PANTRY_FLAGGED_LISTS_SAVE),
+        type="primary",
+    ):
+        return
+    changes = [
+        (row["Item"], row["Move to"])
+        for row in edited
+        if row.get("Move to") and row["Move to"] != row["Aisle now"]
+    ]
+    try:
+        with loading_indicator("Saving aisle fixes…"):
+            for line, label in changes:
+                _save_fix(ingredient_name(line) or line, label)
+            _clear_flags([f.page_id for f in flagged])
+    except _FIX_ERRORS as exc:
+        st.error(f"Couldn't save everything: {exc}")
+        return
+    invalidate_aisle_fixes_cache()
+    invalidate_flagged_lists_cache()
+    apply_saved_aisle_fixes()
+    st.session_state[_BATCH_NOTICE_KEY] = (
+        f"Saved {len(changes)} aisle fix(es) and cleared {len(flagged)} flag(s)."
+    )
+    st.rerun()

@@ -1,0 +1,161 @@
+# Final unseen check: written after all tuning was done and measured once. Do not tune against this set;
+# add a new set instead when measuring future changes.
+# Format: item<TAB>accepted aisle codes separated by | (see README.md).
+honeycrisp apples 3lb bag	F
+navel oranges	F
+1 cantaloupe	F
+ripe bananas	F
+lemon	F
+blueberries pint	F
+fresh figs	F
+2 avocados ripe	F
+asian pears	F
+sumo citrus	F
+golden kiwi	F
+grape tomatoes	V
+roma tomatoes x6	V
+2 sweet potatoes	V
+1 bag russet potatoes	V
+leeks	V
+fennel bulb	V
+butternut squash cubed	V
+baby kale	V
+arugula clamshell	V
+green onions	V
+thai basil	V
+fresh rosemary	V
+jalapenos x3	V
+english cucumber	V
+cauliflower head	V
+enoki mushrooms	V
+bean sprouts	V
+ginger root	V
+lemongrass	V
+shredded mozzarella	R
+parmesan wedge	R
+brie wheel	R
+burrata ball	R
+halloumi	R
+fresh pasta	R
+tortellini family size	R
+firm tofu	R
+miso	R
+kimchi	R
+tzatziki	R
+guacamole	V|R
+chicken breasts boneless skinless	M
+ground beef 80/20	M
+pork chops	M
+bone-in chicken thighs	M
+ribeye steaks x2	M
+salmon fillets skin on	M
+frozen cod	FZ
+shrimp raw deveined	M
+breakfast sausage links	M|FZ
+prosciutto	M|R
+turkey burgers	M
+large brown eggs	E
+oat milk barista	E
+greek yogurt vanilla	E
+string cheese	R
+sour cream	E
+whipped cream can	E
+salted butter	E
+heavy cream pint	E
+buttermilk	E
+sparkling water lemon	D
+coke zero	D
+orange juice	D|E
+lemonade	D
+tonic water	D
+prosecco	D
+ipa beer	D
+pinot noir	D
+coffee beans decaf	CF
+green tea bags	CF
+chamomile	CF
+whole wheat sandwich bread	B
+brioche buns	B
+naan	B
+plain bagels	B
+corn tortillas	B
+blueberry muffins	B
+granola bars chocolate chip	G|S
+steel cut oats	G
+corn flakes	G
+saltines	S
+pita chips	S
+kettle chips	S
+cheese crackers	S
+gummy bears	C
+peanut butter cups	C
+chocolate covered almonds	N|C
+walnut halves	N
+pecan pieces	N
+dried mango	N
+graham crackers	S|K
+rigatoni pasta	PG
+orzo	PG
+arborio rice	PG
+wild rice	PG
+red lentils	PG
+ramen noodles	PG
+farro	PG
+marinara sauce	PG
+extra virgin olive oil	O
+sesame oil	O
+rice vinegar	O
+balsamic vinegar	O
+kosher salt	SP
+peppercorns	SP
+garam masala	SP
+ground cumin	SP
+paprika	SP
+oregano dried	SP
+cinnamon sticks	SP
+all purpose flour	K
+granulated sugar	K
+confectioners sugar	K
+baking soda	K
+cornstarch	K
+dark chocolate chips	K
+vanilla bean paste	K
+coconut flakes	N|K
+honey	K
+agave	K
+soy sauce	SC
+fish sauce	SC
+hoisin sauce	SC
+sriracha	SC
+dijon mustard	SC
+mayonnaise	SC
+bbq sauce	SC
+salsa verde	SC
+capers	SC
+olives kalamata	SC
+apricot jam	SC
+peanut butter creamy	SC
+tahini	SC
+black beans canned	CG
+kidney beans	CG
+crushed tomatoes	CG
+chicken broth low sodium	CG
+coconut milk full fat	CG
+chickpeas x2	CG
+tomato sauce	CG
+frozen spinach	FZ
+frozen edamame	FZ
+frozen pizza	FZ
+ice cream vanilla	FZ
+frozen berries	FZ
+frozen waffles	FZ
+sweet potato fries	FZ
+dumplings frozen	FZ
+paper towels	H
+dish sponge	H
+laundry detergent	H
+trash bags	H
+aluminum foil	H
+toothpaste	H
+dog treats	P
+sunflowers	FL
