@@ -1,8 +1,8 @@
 # Logged lists (Dec 20 2026): every typed or recipe line from the Notion debug logs
 # (149 lists, Nov 5 - Dec 18 2026) not already in another set, plus every Pantry item
 # labeled with its Pantry Store Aisle. Measured before any change in this round.
-# Held out until Rachel confirms: almond butter (Pantry: Dairy), ground ginger and
-# onion powder (Pantry: Vegetables), which go against the store conventions.
+# almond butter, ground ginger and onion powder were set wrong in Pantry; Rachel had
+# them corrected in Notion on Dec 20 2026 (Sauces, Spices, Spices).
 # Format: item<TAB>accepted aisle codes separated by | (see README.md).
 # --- typed and recipe lines from the logs ---
 - gummy candy in a bag	C
@@ -66,6 +66,9 @@ yellow curry powder	SP
 zest of 1 lemon	F
 # --- Pantry items (Store Aisle as set in Notion) ---
 sliced almonds	N
+almond butter	SC
+ground ginger	SP
+onion powder	SP
 bay leaf	SP
 old bay	SP
 avocado oil	O
