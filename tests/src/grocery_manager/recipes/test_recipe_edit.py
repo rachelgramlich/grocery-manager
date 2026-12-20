@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 from src.grocery_manager.integrations.notion import ColumnInfo, NotionRecipesDB, Recipe
 from src.grocery_manager.integrations.notion.recipes import NOTION_CLEAR_SELECT, DatabaseSchema
-from src.grocery_manager.integrations.notion_household import NotionPantryDB, NotionWeeklyPlansDB
+from src.grocery_manager.integrations.notion_household import NotionWeeklyPlansDB
 from src.grocery_manager.recipes.recipe_edit import recipe_edit_changes, recipe_edit_fields
 
 
@@ -104,17 +104,6 @@ def test_trash_recipe_moves_page_to_trash() -> None:
     db, client = _db()
     db.trash_recipe("p1")
     client.pages.update.assert_called_once_with(page_id="p1", in_trash=True)
-
-
-def test_pantry_set_item_section_updates_store_aisle() -> None:
-    pantry = NotionPantryDB.__new__(NotionPantryDB)
-    pantry._db = MagicMock()
-    pantry._db.property_payload.side_effect = lambda col, val: {col: {"select": {"name": val}}}
-    pantry._aisle_column = "Store Aisle"
-    pantry.set_item_section("row-1", "Frozen")
-    pantry._db.update_page.assert_called_once_with(
-        "row-1", {"Store Aisle": {"select": {"name": "Frozen"}}}
-    )
 
 
 def test_delete_saved_plan_archives_the_page() -> None:

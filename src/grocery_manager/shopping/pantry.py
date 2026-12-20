@@ -99,10 +99,13 @@ def write_pantry_file(path: Path, lines: list[str]) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def append_pantry_item(name: str, path: Path | None = None, *, section: str | None = None) -> bool:
-    """Append an item to the pantry (last section). Returns False if invalid or duplicate."""
+def append_pantry_item(name: str, path: Path | None = None) -> bool:
+    """Append an item to the pantry. Returns False if invalid or duplicate.
+
+    Pantry has no aisles: the grocery list's built-in aisles (plus overrides) decide.
+    """
     if path is None:
-        return notion_pantry_db().append_item(name, section=section)
+        return notion_pantry_db().append_item(name)
 
     pantry_path = path
     cleaned = name.strip()
@@ -131,11 +134,6 @@ def append_pantry_item(name: str, path: Path | None = None, *, section: str | No
     lines.insert(insert_at, cleaned)
     write_pantry_file(pantry_path, lines)
     return True
-
-
-def set_pantry_item_aisle(page_id: str, section: str) -> None:
-    """Move a Notion pantry row to another store aisle."""
-    notion_pantry_db().set_item_section(page_id, section)
 
 
 def remove_pantry_item_by_name(search: str, path: Path | None = None) -> bool:

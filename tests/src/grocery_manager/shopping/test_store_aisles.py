@@ -7,14 +7,10 @@ from typing import TYPE_CHECKING
 import pytest
 
 from src.grocery_manager.shopping.store_aisles import (
-    aisle_label,
     built_in_aisle,
-    canonical_pantry_section_label,
     classify_aisle,
     group_grocery_items_by_aisle,
-    is_legacy_notion_aisle_label,
     load_store_aisles,
-    pantry_aisle_for_item,
     parse_store_aisles_file,
     resolve_pantry_aisle_id,
     set_saved_aisle_fixes,
@@ -502,38 +498,14 @@ def test_resolve_pantry_aisle_id_accepts_id_or_label() -> None:
     assert resolve_pantry_aisle_id(None, config=config) is None
 
 
-def test_legacy_notion_aisle_label() -> None:
-    assert is_legacy_notion_aisle_label("Dry goods / cans / cereal / rice")
-    assert is_legacy_notion_aisle_label("dry goods")
-    assert not is_legacy_notion_aisle_label("Spices & seasonings")
-
-
-def test_pantry_aisle_for_item_follows_the_grocery_list() -> None:
-    """The Pantry Store Aisle column is ignored: Pantry and lists can't disagree."""
-    config = load_store_aisles()
-    assert pantry_aisle_for_item("cumin", "Dry goods / cans / cereal / rice", config=config) == (
-        "spices"
-    )
-    assert pantry_aisle_for_item("bananas", "Baking", config=config) == "fruit"
-    assert pantry_aisle_for_item("bananas", None, config=config) == "fruit"
-
-
-def test_pantry_aisle_for_item_uses_saved_override() -> None:
+def test_saved_override_wins_over_built_in_list() -> None:
     config = load_store_aisles()
     set_saved_aisle_fixes({"bananas": "baking"})
     try:
-        assert pantry_aisle_for_item("bananas", None, config=config) == "baking"
+        assert classify_aisle("bananas", config=config) == "baking"
         assert built_in_aisle("bananas", config=config) == "fruit"
     finally:
         set_saved_aisle_fixes({})
-
-
-def test_canonical_pantry_section_label_from_aisle_id() -> None:
-    config = load_store_aisles()
-    assert canonical_pantry_section_label(None, aisle_id="fruit", config=config) == aisle_label(
-        "fruit",
-        config=config,
-    )
 
 
 def test_candy_sorts_after_dried_fruit() -> None:

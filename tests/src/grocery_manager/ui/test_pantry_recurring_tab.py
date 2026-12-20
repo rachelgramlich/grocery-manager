@@ -30,11 +30,11 @@ def test_pantry_and_recurring_share_one_page() -> None:
     assert "### Recurring weekly items" in pantry_fn
     assert pantry_fn.index("### Recurring weekly items") < pantry_fn.index("### Pantry")
     assert "Save recurring template" not in pantry_fn
-    assert "load_store_aisles" in pantry_fn
-    assert '"Store aisle (optional)"' in pantry_fn
+    # Pantry has no aisles: no picker, no grouping, no move form.
+    assert "aisle_order" not in pantry_fn
+    assert "pantry_move" not in pantry_fn
     assert "store_aisles.txt" not in pantry_fn
     assert "Search pantry" in pantry_fn
-    assert "st.expander" in pantry_fn
     assert "pantry_tab_remove_pick" not in pantry_fn
     assert "invalidate_household_cache()" in pantry_fn
-    assert "_append_pantry_item_idempotent(name, aisle_label=aisle_name)" in pantry_fn
+    assert "_append_pantry_item_idempotent(name)" in pantry_fn

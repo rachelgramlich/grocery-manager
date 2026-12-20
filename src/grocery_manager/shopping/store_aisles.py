@@ -7,12 +7,9 @@ __all__ = [
     "aisle_fix_for_item",
     "aisle_label",
     "built_in_aisle",
-    "canonical_pantry_section_label",
     "group_grocery_items_by_aisle",
     "ingredient_name",
-    "is_legacy_notion_aisle_label",
     "load_store_aisles",
-    "pantry_aisle_for_item",
     "pantry_aisle_section_labels",
     "resolve_pantry_aisle_id",
     "saved_aisle_fixes",
@@ -35,21 +32,6 @@ from src.grocery_manager.shopping.aisle_name_reading import (
     fold_text,
 )
 from src.grocery_manager.shopping.line_items import strip_checklist_prefix
-
-# Notion rows may still use labels from before the dry-goods split.
-_LEGACY_NOTION_AISLE_LABELS = frozenset(
-    {
-        "dry goods / cans / cereal / rice",
-        "dry goods",
-        "canned drinks",
-        "crackers & cookies",
-        "snacks",
-        "nuts & dried fruit",
-        "rice grains & cereal",
-        "pasta & noodles",
-        "canned goods",
-    },
-)
 
 _SECTION_HEADER_RE = re.compile(r"^#\s*---\s*(?P<id>.+?)(?::\s*(?P<label>.+?))?\s*---\s*$")
 _PRODUCT_LINE_RE = re.compile(r"^(?P<aisle>[^:]+):\s*(?P<phrase>.+)$")
@@ -611,13 +593,6 @@ def aisle_label(aisle: str, *, config: StoreAisleConfig | None = None) -> str:
     return cfg.aisle_labels.get(aisle, aisle.title())
 
 
-def is_legacy_notion_aisle_label(section: str | None) -> bool:
-    """True when a Notion pantry aisle value predates a store-aisle taxonomy change."""
-    if section is None or not str(section).strip():
-        return False
-    return str(section).strip().lower() in _LEGACY_NOTION_AISLE_LABELS
-
-
 def resolve_pantry_aisle_id(
     section: str | None,
     *,
@@ -638,42 +613,10 @@ def resolve_pantry_aisle_id(
     return "other"
 
 
-def pantry_aisle_for_item(
-    item_name: str,
-    section: str | None = None,
-    *,
-    config: StoreAisleConfig | None = None,
-) -> str:
-    """Aisle id for a pantry item: the same answer the grocery list gives.
-
-    The Pantry ``Store Aisle`` column is no longer read (*section* is ignored, kept for
-    callers): one source of truth, the built-in list plus saved aisle overrides, so the
-    Pantry page and the grocery list can't drift apart.
-    """
-    del section
-    return classify_aisle(item_name, config=config)
-
-
 def pantry_aisle_section_labels(*, config: StoreAisleConfig | None = None) -> list[str]:
     """Display labels for pantry Notion ``Section`` select options (store walk order)."""
     cfg = config or load_store_aisles()
     return [aisle_label(aisle_id, config=cfg) for aisle_id in cfg.aisle_order]
-
-
-def canonical_pantry_section_label(
-    section: str | None,
-    *,
-    aisle_id: str | None = None,
-    config: StoreAisleConfig | None = None,
-) -> str:
-    """Notion select name for a pantry item's store aisle."""
-    cfg = config or load_store_aisles()
-    if aisle_id is not None:
-        return aisle_label(aisle_id, config=cfg)
-    resolved = resolve_pantry_aisle_id(section, config=cfg)
-    if resolved is None:
-        resolved = "other"
-    return aisle_label(resolved, config=cfg)
 
 
 def _contains_word_phrase(haystack_words: list[str], needle_words: list[str]) -> bool:

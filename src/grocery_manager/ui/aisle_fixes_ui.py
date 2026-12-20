@@ -8,12 +8,10 @@ from __future__ import annotations
 
 __all__ = [
     "apply_saved_aisle_fixes",
-    "remove_aisle_override",
     "render_aisle_override_queue",
     "render_fix_aisle_form",
     "render_flag_for_aisle_fixes_button",
     "render_flagged_lists_batch",
-    "save_aisle_override",
 ]
 
 from typing import Any
@@ -29,14 +27,12 @@ from src.grocery_manager.shopping.store_aisles import (
     classify_aisle,
     ingredient_name,
     load_store_aisles,
-    resolve_pantry_aisle_id,
     set_saved_aisle_fixes,
 )
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.ids import (
     CONTROL_PANTRY_AISLE_FIXES_REMOVE,
     CONTROL_PANTRY_AISLE_OVERRIDES_CLEAR_PROMOTED,
-    CONTROL_PANTRY_AISLE_OVERRIDES_USE_NOTION,
     CONTROL_PANTRY_FLAGGED_LISTS_SAVE,
     CONTROL_WEEKLY_GROCERY_RESULT_FIX_AISLE,
     CONTROL_WEEKLY_GROCERY_RESULT_FLAG_AISLE_FIXES,
@@ -76,22 +72,6 @@ def _save_fix(item: str, label: str) -> None:
     from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
 
     NotionAisleFixesDB().save_fix(item, label)
-
-
-def save_aisle_override(item: str, label: str) -> None:
-    """Save an aisle override for *item* and refresh what ``classify_aisle`` sees."""
-    _save_fix(item, label)
-    invalidate_aisle_fixes_cache()
-    apply_saved_aisle_fixes()
-
-
-def remove_aisle_override(item: str) -> None:
-    """Drop any override for *item* (no-op when there is none)."""
-    from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
-
-    if NotionAisleFixesDB().remove_fix_for_item(item):
-        invalidate_aisle_fixes_cache()
-        apply_saved_aisle_fixes()
 
 
 def _remove_fix(page_id: str) -> None:
@@ -163,23 +143,7 @@ _PROMOTE_HELP = (
 )
 
 
-def _notion_column_drift(pantry_entries: list, cfg: Any) -> list[tuple[Any, str, str]]:
-    """Pantry rows whose Notion Store Aisle (edited by hand) differs from the app's aisle."""
-    drift: list[tuple[Any, str, str]] = []
-    for entry in pantry_entries:
-        stored = str(getattr(entry, "section", None) or "").strip()
-        if not stored or not getattr(entry, "page_id", None):
-            continue
-        stored_id = resolve_pantry_aisle_id(stored, config=cfg)
-        if stored_id is None or stored_id not in cfg.aisle_order or stored_id == "other":
-            continue
-        app_id = classify_aisle(entry.name, config=cfg)
-        if stored_id != app_id:
-            drift.append((entry, stored_id, app_id))
-    return drift
-
-
-def render_aisle_override_queue(pantry_entries: list | None = None) -> None:
+def render_aisle_override_queue() -> None:
     """Pantry page block: aisle overrides waiting to be promoted into the built-in list.
 
     The goal is an empty table. Each row shows the override next to what the built-in
@@ -187,7 +151,7 @@ def render_aisle_override_queue(pantry_entries: list | None = None) -> None:
     """
     st.markdown("### Aisle overrides to promote")
     st.caption(
-        "Aisles you changed by hand, from the grocery list or this page. They win over "
+        "Aisles you changed by hand from the grocery list. They win over "
         "the built-in list until they're promoted into it. Goal: keep this empty.",
     )
     fixes = apply_saved_aisle_fixes()
@@ -195,7 +159,6 @@ def render_aisle_override_queue(pantry_entries: list | None = None) -> None:
         st.caption(f"Couldn't load aisle overrides: {st.session_state[_LOAD_ERROR_KEY]}")
         return
     cfg = load_store_aisles()
-    _render_notion_column_drift(pantry_entries or [], cfg)
     if not fixes:
         st.caption("No overrides. The built-in list covers everything ✓")
         return
@@ -237,39 +200,6 @@ def _remove_and_rerun(page_ids: list[str], message: str) -> None:
     invalidate_aisle_fixes_cache()
     apply_saved_aisle_fixes()
     st.rerun()
-
-
-def _render_notion_column_drift(pantry_entries: list, cfg: Any) -> None:
-    """Hand edits to the Pantry Store Aisle column in Notion aren't read by the app.
-
-    Show them so they can become overrides (then promoted) instead of silently drifting.
-    """
-    drift = _notion_column_drift(pantry_entries, cfg)
-    if not drift:
-        return
-    st.warning(
-        f"{len(drift)} Pantry item(s) have a different Store Aisle in Notion than the app "
-        "uses. The app no longer reads that column; turn them into overrides to keep them.",
-    )
-    for entry, stored_id, app_id in drift:
-        st.caption(
-            f"{entry.name}: Notion says **{aisle_label(stored_id, config=cfg)}**, "
-            f"app uses **{aisle_label(app_id, config=cfg)}**",
-        )
-    if st.button(
-        "Use the Notion aisles (save as overrides)",
-        key=control_streamlit_key(CONTROL_PANTRY_AISLE_OVERRIDES_USE_NOTION),
-    ):
-        try:
-            with loading_indicator("Saving aisle overrides…"):
-                for entry, stored_id, _app_id in drift:
-                    _save_fix(entry.name, aisle_label(stored_id, config=cfg))
-        except _FIX_ERRORS as exc:
-            st.error(f"Couldn't save everything: {exc}")
-            return
-        invalidate_aisle_fixes_cache()
-        apply_saved_aisle_fixes()
-        st.rerun()
 
 
 # --- flag a whole list now, fix it later in one batch ----------------------------------
