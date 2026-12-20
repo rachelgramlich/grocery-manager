@@ -30,7 +30,7 @@ Match production **property names** (see [`src/grocery_manager/config/README.md`
 | Database | Required properties |
 | --- | --- |
 | **`[GW CI] Recipes`** | **Name** (title), **Link** (url), **Ingredients** (text). **Dinner/Lunch Category** multi_select must include **N/A**; **Cuisine** and **Tags** should include **N/A**; **Protein** should include **None**. Other columns help UI smoke tests. |
-| **`[GW CI] Pantry Staples`** | **Name**, **Store Aisle** (select — labels from `store_aisles.txt`; run `just sync-pantry-aisles` after copying prod or creating a sparse CI pantry). |
+| **`[GW CI] Pantry Staples`** | **Name** only. Pantry has no aisles (grocery lists use `store_aisles.txt` plus Aisle fixes); an old **Store Aisle** column is ignored. |
 | **`[GW CI] Recurring Weekly Items`** | **Name** only. |
 | **`[GW CI] Weekly Meal Plans`** | **Name**, **Week start** (date), **Recipes** (relation → **`[GW CI] Recipes`**). Plan **Name** format: `YYYY-MM-DD_plan` (e.g. `2026-09-13_plan`). |
 

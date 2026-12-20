@@ -22,7 +22,6 @@ from src.grocery_manager.integrations.notion.household import (
     PLAN_RECIPES_COLUMN,
     PLAN_WEEK_START_COLUMN,
     RECURRING_NAME_COLUMN,
-    resolve_pantry_aisle_column,
 )
 from src.grocery_manager.integrations.notion.recipes import DatabaseSchema, NotionRecipesDB, Recipe
 from src.grocery_manager.integrations.notion.table import NotionDatabase
@@ -119,19 +118,6 @@ def collect_pantry_schema_errors(
             expected_types=("title",),
         ),
     )
-    try:
-        aisle_column = resolve_pantry_aisle_column(column_types)
-    except ValueError as exc:
-        errors.append(f"{database_label}: {exc}")
-    else:
-        errors.extend(
-            _column_type_errors(
-                database_label=database_label,
-                column_types=column_types,
-                name=aisle_column,
-                expected_types=("select",),
-            ),
-        )
     return errors
 
 

@@ -18,7 +18,6 @@ from src.grocery_manager.integrations.notion_ci_schema import (
     verify_recipe_query_smoke,
 )
 from src.grocery_manager.integrations.notion_household import (
-    PANTRY_STORE_AISLE_COLUMN,
     PLAN_NAME_COLUMN,
 )
 
@@ -67,13 +66,14 @@ def test_collect_recipes_schema_errors_missing_ingredients() -> None:
 
 
 def test_collect_pantry_schema_errors_ok() -> None:
-    column_types = {"Name": "title", PANTRY_STORE_AISLE_COLUMN: "select"}
+    column_types = {"Name": "title"}
     assert collect_pantry_schema_errors(column_types) == []
 
 
-def test_collect_pantry_schema_errors_missing_aisle() -> None:
-    errors = collect_pantry_schema_errors({"Name": "title"})
-    assert any("store-aisle" in err for err in errors)
+def test_collect_pantry_schema_errors_needs_no_aisle_column() -> None:
+    """Pantry has no aisles; an old Store Aisle column is simply ignored."""
+    assert collect_pantry_schema_errors({"Name": "title", "Store Aisle": "select"}) == []
+    assert collect_pantry_schema_errors({}) != []
 
 
 def test_collect_recurring_schema_errors_missing_name() -> None:
@@ -125,9 +125,7 @@ def test_run_notion_ci_checks_happy_path(
 
     def _column_types_for_db(_config: object, database_id: str) -> MagicMock:
         handle = MagicMock()
-        if database_id == "pantry-id":
-            handle.column_types = {"Name": "title", PANTRY_STORE_AISLE_COLUMN: "select"}
-        elif database_id == "recurring-id":
+        if database_id in {"pantry-id", "recurring-id"}:
             handle.column_types = {"Name": "title"}
         elif database_id == "plans-id":
             handle.column_types = {

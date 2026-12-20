@@ -84,83 +84,25 @@ def test_saved_plan_can_be_deleted(monkeypatch: pytest.MonkeyPatch) -> None:
     assert deleted == ["plan-1"]
 
 
-def test_pantry_item_can_move_to_another_aisle(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fake_pantry(_gen: int, _db_id: str) -> list[PantryEntry]:
-        return [PantryEntry(page_id="row-1", name="frozen peas", section="Other")]
-
-    monkeypatch.setattr("src.grocery_manager.ui.notion_cache._load_pantry_cached", fake_pantry)
-    monkeypatch.setattr(
-        "src.grocery_manager.ui.views.pantry_recurring.invalidate_household_cache", lambda: None
-    )
-    moved: list[tuple[str, str]] = []
-    monkeypatch.setattr(
-        "src.grocery_manager.ui.views.pantry_recurring.set_pantry_item_aisle",
-        lambda page_id, label: moved.append((page_id, label)),
-    )
-    overrides: list[tuple[str, str]] = []
-    removed: list[str] = []
-    monkeypatch.setattr(
-        "src.grocery_manager.ui.views.pantry_recurring.save_aisle_override",
-        lambda item, label: overrides.append((item, label)),
-    )
-    monkeypatch.setattr(
-        "src.grocery_manager.ui.views.pantry_recurring.remove_aisle_override",
-        removed.append,
-    )
-    monkeypatch.setattr(
-        "src.grocery_manager.ui.aisle_fixes_ui.cached_aisle_fixes",
-        list,
-    )
-    at = apptest_start_app()
-    apptest_open_page(at, PAGE_LABEL_PANTRY)
-    at.selectbox(key="pantry_move_item").set_value("row-1")
-    target_id = _aisle_ids()[1]  # not Frozen, where the built-in list puts frozen peas
-    at.selectbox(key="pantry_move_aisle").set_value(target_id)
-    target = _label(target_id)
-    next(b for b in at.button if b.label == "Move item").click().run()
-    apptest_assert_no_exception(at, context="move pantry item")
-    # The move is an aisle override (one source of truth); the Notion column follows.
-    assert overrides == [("frozen peas", target)]
-    assert removed == []
-    assert moved == [("row-1", target)]
-
-
-def _aisle_ids() -> list[str]:
-    from src.grocery_manager.shopping.store_aisles import load_store_aisles
-
-    return list(load_store_aisles().aisle_order)
-
-
-def _label(aisle_id: str) -> str:
-    from src.grocery_manager.shopping.store_aisles import aisle_label, load_store_aisles
-
-    return aisle_label(aisle_id, config=load_store_aisles())
-
-
-def test_pantry_add_defaults_to_the_built_in_aisle(monkeypatch: pytest.MonkeyPatch) -> None:
-    """No aisle picked: the item lands where the grocery list puts it, no override saved."""
+def test_pantry_add_saves_the_name_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pantry has no aisles: adding an item stores just its name."""
     monkeypatch.setattr(
         "src.grocery_manager.ui.notion_cache._load_pantry_cached",
-        lambda _gen, _db_id: [],
+        lambda _gen, _db_id: [PantryEntry(page_id="row-1", name="cumin")],
     )
     monkeypatch.setattr(
         "src.grocery_manager.ui.views.pantry_recurring.invalidate_household_cache", lambda: None
     )
     monkeypatch.setattr("src.grocery_manager.ui.aisle_fixes_ui.cached_aisle_fixes", list)
-    added: list[tuple[str, str]] = []
+    added: list[str] = []
     monkeypatch.setattr(
         "src.grocery_manager.ui.views.pantry_recurring.append_pantry_item",
-        lambda name, section: added.append((name, section)) or True,
-    )
-    overrides: list[tuple[str, str]] = []
-    monkeypatch.setattr(
-        "src.grocery_manager.ui.views.pantry_recurring.save_aisle_override",
-        lambda item, label: overrides.append((item, label)),
+        lambda name: added.append(name) or True,
     )
     at = apptest_start_app()
     apptest_open_page(at, PAGE_LABEL_PANTRY)
+    assert not [s for s in at.selectbox if "aisle" in str(s.label).lower()]
     next(t for t in at.text_input if t.label == "Add pantry item").set_value("garam masala")
     next(b for b in at.button if b.label == "Add to pantry").click().run()
     apptest_assert_no_exception(at, context="add pantry item")
-    assert added == [("garam masala", _label("spices"))]
-    assert overrides == []
+    assert added == ["garam masala"]

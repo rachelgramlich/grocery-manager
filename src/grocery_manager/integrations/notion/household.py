@@ -7,10 +7,8 @@ __all__ = [
     "NotionRecurringDB",
     "NotionWeeklyPlansDB",
     "PantryEntry",
-    "resolve_pantry_aisle_column",
 ]
 
-import re
 from dataclasses import dataclass
 from datetime import date
 
@@ -38,36 +36,12 @@ from src.grocery_manager.shopping.pantry import (
 from src.grocery_manager.shopping.pantry_matching import _matches_pantry_search
 from src.grocery_manager.shopping.store_aisles import (
     aisle_label,
-    canonical_pantry_section_label,
     classify_aisle,
-    is_legacy_notion_aisle_label,
     load_store_aisles,
-    pantry_aisle_for_item,
 )
 
 PANTRY_NAME_COLUMN = "Name"
-PANTRY_AISLE_COLUMN = "Aisle"
-PANTRY_STORE_AISLE_COLUMN = "Store Aisle"
-LEGACY_PANTRY_SECTION_COLUMN = "Section"
 RECURRING_NAME_COLUMN = "Name"
-
-_PANTRY_AISLE_COLUMN_CANDIDATES = (
-    PANTRY_STORE_AISLE_COLUMN,
-    PANTRY_AISLE_COLUMN,
-    LEGACY_PANTRY_SECTION_COLUMN,
-)
-
-
-def resolve_pantry_aisle_column(column_types: dict[str, str]) -> str:
-    """Return the pantry store-aisle property.
-
-    Accepts ``Store Aisle``, ``Aisle``, or legacy ``Section``.
-    """
-    for name in _PANTRY_AISLE_COLUMN_CANDIDATES:
-        if name in column_types:
-            return name
-    expected = ", ".join(repr(n) for n in _PANTRY_AISLE_COLUMN_CANDIDATES)
-    raise ValueError(f"Pantry database needs a store-aisle column ({expected}).")
 
 
 PLAN_NAME_COLUMN = "Name"
@@ -106,22 +80,12 @@ def _section_header(label: str | None) -> str | None:
     return f"# --- {text} ---"
 
 
-def _section_label_from_header(header: str | None) -> str | None:
-    if not header:
-        return None
-    text = header.strip()
-    if not text.startswith("#"):
-        return text or None
-    inner = re.sub(r"^#\s*---\s*", "", text)
-    inner = re.sub(r"\s*---\s*$", "", inner)
-    return inner.strip() or None
-
-
 @dataclass(frozen=True)
 class PantryEntry:
+    """A pantry row: just the item. Aisles come from the built-in list, never Pantry."""
+
     page_id: str
     name: str
-    section: str | None
 
 
 class NotionPantryDB:
@@ -131,11 +95,6 @@ class NotionPantryDB:
         if not db_id:
             raise ValueError("NOTION_PANTRY_DATABASE_ID is required")
         self._db = NotionDatabase(cfg, db_id)
-        self._aisle_column = resolve_pantry_aisle_column(self._db.column_types)
-
-    @property
-    def aisle_column(self) -> str:
-        return self._aisle_column
 
     def load_item_names(self) -> set[str]:
         return {entry.name.strip().lower() for entry in self.list_entries() if entry.name.strip()}
@@ -147,14 +106,7 @@ class NotionPantryDB:
             name = self._db.read(row, PANTRY_NAME_COLUMN)
             if not name or not str(name).strip():
                 continue
-            section = self._db.read(row, self._aisle_column)
-            entries.append(
-                PantryEntry(
-                    page_id=row.page_id,
-                    name=str(name).strip(),
-                    section=str(section).strip() if section else None,
-                ),
-            )
+            entries.append(PantryEntry(page_id=row.page_id, name=str(name).strip()))
         return entries
 
     def load_as_pantry_lines(self) -> tuple[list[str], list[PantrySection]]:
@@ -166,7 +118,7 @@ class NotionPantryDB:
         cfg = load_store_aisles()
         by_aisle: dict[str, list[PantryEntry]] = {aisle: [] for aisle in cfg.aisle_order}
         for entry in entries:
-            aisle = pantry_aisle_for_item(entry.name, entry.section, config=cfg)
+            aisle = classify_aisle(entry.name, config=cfg)
             by_aisle.setdefault(aisle, []).append(entry)
 
         lines: list[str] = []
@@ -183,69 +135,36 @@ class NotionPantryDB:
         return parse_pantry_file_from_lines(lines)
 
     def sync_from_lines(self, lines: list[str]) -> None:
-        """Replace Notion pantry rows to match in-memory pantry file lines."""
+        """Replace Notion pantry rows to match in-memory pantry file lines (names only)."""
         _, sections = parse_pantry_file_from_lines(lines)
-        desired: list[tuple[str, str | None]] = []
-        current_section: str | None = None
-        for section in sections:
-            if section.header:
-                current_section = _section_label_from_header(section.header)
-            for _idx, item in section.items:
-                desired.append((item.strip(), current_section))
+        desired = [item.strip() for section in sections for _idx, item in section.items]
 
         existing = self.list_entries()
         by_name: dict[str, PantryEntry] = {e.name.strip().lower(): e for e in existing}
         seen: set[str] = set()
 
-        for name, section in desired:
-            key = name.strip().lower()
+        for name in desired:
+            key = name.lower()
             if not key or key in seen:
                 continue
             seen.add(key)
-            entry = by_name.get(key)
-            if entry is None:
-                props = {
-                    **self._db.property_payload(PANTRY_NAME_COLUMN, name),
-                    **self._db.property_payload(self._aisle_column, section or ""),
-                }
-                self._db.create_page(props)
-            elif (entry.section or "") != (section or ""):
-                props = {
-                    **self._db.property_payload(self._aisle_column, section or ""),
-                }
-                self._db.update_page(entry.page_id, props)
+            if key not in by_name:
+                self._db.create_page(self._db.property_payload(PANTRY_NAME_COLUMN, name))
 
         for entry in existing:
             if entry.name.strip().lower() not in seen:
                 self._db.archive_page(entry.page_id)
 
-    def append_item(self, name: str, *, section: str | None = None) -> bool:
+    def append_item(self, name: str) -> bool:
+        """Add *name* to the pantry. Returns False when empty or already there."""
         cleaned = name.strip()
         if not cleaned:
             return False
         key = cleaned.lower()
         if any(e.name.strip().lower() == key for e in self.list_entries()):
             return False
-        cfg = load_store_aisles()
-        if section is not None and str(section).strip():
-            if is_legacy_notion_aisle_label(section):
-                aisle_id = classify_aisle(cleaned, config=cfg)
-                target_section = aisle_label(aisle_id, config=cfg)
-            else:
-                target_section = canonical_pantry_section_label(section, config=cfg)
-        else:
-            aisle_id = classify_aisle(cleaned, config=cfg)
-            target_section = aisle_label(aisle_id, config=cfg)
-        props = {
-            **self._db.property_payload(PANTRY_NAME_COLUMN, cleaned),
-            **self._db.property_payload(self._aisle_column, target_section),
-        }
-        self._db.create_page(props)
+        self._db.create_page(self._db.property_payload(PANTRY_NAME_COLUMN, cleaned))
         return True
-
-    def set_item_section(self, page_id: str, section: str) -> None:
-        """Move one pantry row to another store aisle."""
-        self._db.update_page(page_id, self._db.property_payload(self._aisle_column, section))
 
     def remove_item_by_name(self, search: str) -> bool:
         lowered = search.strip()

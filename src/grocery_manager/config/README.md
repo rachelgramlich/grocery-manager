@@ -61,8 +61,6 @@ Optional recipe **cover image** (Files column used by Browse and image backfill)
 - Recipe maintenance → **Backfill missing cover images** (dry run first).
 - New recipes from **Add Recipe** / NYT sync attempt a best-effort upload; save still succeeds if image fetch fails.
 
-### Pantry `Aisle` select options
+### Pantry has no aisles
 
-When you create the pantry database, add an **Aisle** column (legacy **Section** still works). Option labels should match the display labels in `store_aisles.txt` (section headers use `# --- aisle_id: Notion label ---`).
-
-After you change aisle sections or labels in `store_aisles.txt`, run **`just sync-pantry-aisles`** to push select options to Notion and remap rows from keyword classification. **Refresh from Notion** in the UI only reloads pantry rows; it does not update aisle definitions.
+The Pantry database needs only **Name**. Aisles come from `store_aisles.txt` plus the **Aisle fixes** overrides, never from Pantry, so the two can't drift.
