@@ -19,7 +19,14 @@ from src.grocery_manager.shopping.recurring_weekly_items import (
     append_recurring_weekly_item,
     remove_recurring_weekly_item,
 )
+from src.grocery_manager.shopping.store_aisles import (
+    StoreAisleConfig,
+    aisle_label,
+    classify_aisle,
+    load_store_aisles,
+)
 from src.grocery_manager.ui.aisle_fixes_ui import (
+    apply_saved_aisle_fixes,
     render_aisle_override_queue,
     render_flagged_lists_batch,
 )
@@ -34,8 +41,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 _PANTRY_CAPTION = (
-    "Items you always have. Pantry has no aisles: grocery lists file every item by the "
-    "built-in aisle list (plus any aisle overrides below)."
+    "Items you always have, grouped by the same aisles the grocery list uses "
+    "(built-in list plus any aisle overrides below). Pantry stores no aisle."
 )
 
 
@@ -84,6 +91,26 @@ def _remove_pantry_item_and_invalidate(name: str) -> bool:
         invalidate_household_cache()
         return True
     return False
+
+
+def _group_pantry_names_by_aisle(
+    names: list[str],
+    *,
+    config: StoreAisleConfig,
+) -> list[tuple[str, list[str]]]:
+    """Group names under the aisle the grocery list would use, in store walk order.
+
+    Computed at display time from the built-in list plus aisle overrides; Pantry
+    itself stores no aisle.
+    """
+    by_aisle: dict[str, list[str]] = {}
+    for name in names:
+        by_aisle.setdefault(classify_aisle(name, config=config), []).append(name)
+    return [
+        (aisle_label(aisle_id, config=config), sorted(by_aisle[aisle_id], key=str.lower))
+        for aisle_id in config.aisle_order
+        if aisle_id in by_aisle
+    ]
 
 
 def _filter_pantry_names(names: list[str], query: str) -> list[str]:
@@ -195,7 +222,7 @@ def _render_pantry_table(
     search_query: str,
     on_remove: Callable[[str], bool],
 ) -> None:
-    """Alphabetical pantry list with search and inline remove (no aisles)."""
+    """Pantry items grouped by aisle (computed, not stored), with search and remove."""
     names = sorted({str(getattr(e, "name", "")) for e in pantry_entries} - {""}, key=str.lower)
     if not names:
         st.caption("No pantry items yet.")
@@ -204,9 +231,12 @@ def _render_pantry_table(
     if not visible:
         st.caption(f"No pantry items match “{search_query.strip()}”.")
         return
-    if search_query.strip():
+    searching = bool(search_query.strip())
+    if searching:
         st.caption(f"{len(visible)} of {len(names)} item(s)")
-    _render_pantry_items_with_inline_remove(visible, aisle="pantry", on_remove=on_remove)
+    for heading, items in _group_pantry_names_by_aisle(visible, config=load_store_aisles()):
+        with st.expander(f"{heading} ({len(items)})", expanded=searching):
+            _render_pantry_items_with_inline_remove(items, aisle=heading, on_remove=on_remove)
 
 
 def _render_pantry_add_form() -> None:
@@ -233,6 +263,7 @@ def _render_pantry_add_form() -> None:
 def _render_staples_block() -> None:
     st.markdown("### Pantry")
     st.caption(_PANTRY_CAPTION)
+    apply_saved_aisle_fixes()
     try:
         with loading_indicator("Loading pantry from Notion…"):
             pantry_entries = _load_pantry_entries_from_notion()
