@@ -8,10 +8,12 @@ from __future__ import annotations
 
 __all__ = [
     "apply_saved_aisle_fixes",
+    "remove_aisle_override",
+    "render_aisle_override_queue",
     "render_fix_aisle_form",
     "render_flag_for_aisle_fixes_button",
     "render_flagged_lists_batch",
-    "render_saved_aisle_fixes",
+    "save_aisle_override",
 ]
 
 from typing import Any
@@ -23,14 +25,18 @@ from src.grocery_manager.integrations.notion_io_errors import NOTION_BOUNDARY_ER
 from src.grocery_manager.shopping.aisle_name_reading import aisle_fix_key
 from src.grocery_manager.shopping.store_aisles import (
     aisle_label,
+    built_in_aisle,
     classify_aisle,
     ingredient_name,
     load_store_aisles,
+    resolve_pantry_aisle_id,
     set_saved_aisle_fixes,
 )
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.ids import (
     CONTROL_PANTRY_AISLE_FIXES_REMOVE,
+    CONTROL_PANTRY_AISLE_OVERRIDES_CLEAR_PROMOTED,
+    CONTROL_PANTRY_AISLE_OVERRIDES_USE_NOTION,
     CONTROL_PANTRY_FLAGGED_LISTS_SAVE,
     CONTROL_WEEKLY_GROCERY_RESULT_FIX_AISLE,
     CONTROL_WEEKLY_GROCERY_RESULT_FLAG_AISLE_FIXES,
@@ -70,6 +76,22 @@ def _save_fix(item: str, label: str) -> None:
     from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
 
     NotionAisleFixesDB().save_fix(item, label)
+
+
+def save_aisle_override(item: str, label: str) -> None:
+    """Save an aisle override for *item* and refresh what ``classify_aisle`` sees."""
+    _save_fix(item, label)
+    invalidate_aisle_fixes_cache()
+    apply_saved_aisle_fixes()
+
+
+def remove_aisle_override(item: str) -> None:
+    """Drop any override for *item* (no-op when there is none)."""
+    from src.grocery_manager.integrations.notion.aisle_fixes import NotionAisleFixesDB
+
+    if NotionAisleFixesDB().remove_fix_for_item(item):
+        invalidate_aisle_fixes_cache()
+        apply_saved_aisle_fixes()
 
 
 def _remove_fix(page_id: str) -> None:
@@ -135,38 +157,119 @@ def render_fix_aisle_form(items: list[str]) -> None:
         st.rerun()
 
 
-def render_saved_aisle_fixes() -> None:
-    """Pantry page block: every saved fix, with a way to undo it."""
-    st.markdown("### Aisle fixes")
+_PROMOTE_HELP = (
+    "To promote: run `just promote-aisle-overrides` on your computer, open a PR with the "
+    "changes, and once it's live press **Clear overrides the list now covers**."
+)
+
+
+def _notion_column_drift(pantry_entries: list, cfg: Any) -> list[tuple[Any, str, str]]:
+    """Pantry rows whose Notion Store Aisle (edited by hand) differs from the app's aisle."""
+    drift: list[tuple[Any, str, str]] = []
+    for entry in pantry_entries:
+        stored = str(getattr(entry, "section", None) or "").strip()
+        if not stored or not getattr(entry, "page_id", None):
+            continue
+        stored_id = resolve_pantry_aisle_id(stored, config=cfg)
+        if stored_id is None or stored_id not in cfg.aisle_order or stored_id == "other":
+            continue
+        app_id = classify_aisle(entry.name, config=cfg)
+        if stored_id != app_id:
+            drift.append((entry, stored_id, app_id))
+    return drift
+
+
+def render_aisle_override_queue(pantry_entries: list | None = None) -> None:
+    """Pantry page block: aisle overrides waiting to be promoted into the built-in list.
+
+    The goal is an empty table. Each row shows the override next to what the built-in
+    list says; once a promotion ships, the list agrees and the override can be cleared.
+    """
+    st.markdown("### Aisle overrides to promote")
     st.caption(
-        "Items you moved to another aisle from the grocery list. These win over the "
-        "built-in aisle rules. Add more from **Fix an item's aisle** under a built list.",
+        "Aisles you changed by hand, from the grocery list or this page. They win over "
+        "the built-in list until they're promoted into it. Goal: keep this empty.",
     )
     fixes = apply_saved_aisle_fixes()
     if st.session_state.get(_LOAD_ERROR_KEY):
-        st.caption(f"Couldn't load aisle fixes: {st.session_state[_LOAD_ERROR_KEY]}")
-        return
-    if not fixes:
-        st.caption("No aisle fixes yet.")
+        st.caption(f"Couldn't load aisle overrides: {st.session_state[_LOAD_ERROR_KEY]}")
         return
     cfg = load_store_aisles()
+    _render_notion_column_drift(pantry_entries or [], cfg)
+    if not fixes:
+        st.caption("No overrides. The built-in list covers everything ✓")
+        return
+    covered = [f for f in fixes if built_in_aisle(f.item, config=cfg) == f.aisle_id]
+    waiting = [f for f in fixes if f not in covered]
+    st.caption(
+        f"{len(waiting)} to promote, {len(covered)} already covered by the built-in list. "
+        + _PROMOTE_HELP,
+    )
     for fix in sorted(fixes, key=lambda f: (cfg.aisle_order.index(f.aisle_id), f.item.lower())):
         col_item, col_button = st.columns([5, 1])
-        col_item.markdown(f"{fix.item} → **{aisle_label(fix.aisle_id, config=cfg)}**")
+        built_in = aisle_label(built_in_aisle(fix.item, config=cfg), config=cfg)
+        status = "covered, can clear" if fix in covered else f"list says {built_in}"
+        col_item.markdown(
+            f"{fix.item} → **{aisle_label(fix.aisle_id, config=cfg)}** ({status})",
+        )
         if col_button.button(
             "Remove",
             key=f"{control_streamlit_key(CONTROL_PANTRY_AISLE_FIXES_REMOVE)}_{fix.page_id}",
             help="Go back to the built-in aisle for this item",
         ):
-            try:
-                with loading_indicator("Removing aisle fix…"):
-                    _remove_fix(fix.page_id)
-            except _FIX_ERRORS as exc:
-                st.error(f"Couldn't remove it: {exc}")
-                return
-            invalidate_aisle_fixes_cache()
-            apply_saved_aisle_fixes()
-            st.rerun()
+            _remove_and_rerun([fix.page_id], "Removing aisle override…")
+    if covered and st.button(
+        f"Clear overrides the list now covers ({len(covered)})",
+        key=control_streamlit_key(CONTROL_PANTRY_AISLE_OVERRIDES_CLEAR_PROMOTED),
+        help="Removes only overrides the built-in list already agrees with; nothing changes aisle.",
+    ):
+        _remove_and_rerun([f.page_id for f in covered], "Clearing promoted overrides…")
+
+
+def _remove_and_rerun(page_ids: list[str], message: str) -> None:
+    try:
+        with loading_indicator(message):
+            for page_id in page_ids:
+                _remove_fix(page_id)
+    except _FIX_ERRORS as exc:
+        st.error(f"Couldn't remove it: {exc}")
+        return
+    invalidate_aisle_fixes_cache()
+    apply_saved_aisle_fixes()
+    st.rerun()
+
+
+def _render_notion_column_drift(pantry_entries: list, cfg: Any) -> None:
+    """Hand edits to the Pantry Store Aisle column in Notion aren't read by the app.
+
+    Show them so they can become overrides (then promoted) instead of silently drifting.
+    """
+    drift = _notion_column_drift(pantry_entries, cfg)
+    if not drift:
+        return
+    st.warning(
+        f"{len(drift)} Pantry item(s) have a different Store Aisle in Notion than the app "
+        "uses. The app no longer reads that column; turn them into overrides to keep them.",
+    )
+    for entry, stored_id, app_id in drift:
+        st.caption(
+            f"{entry.name}: Notion says **{aisle_label(stored_id, config=cfg)}**, "
+            f"app uses **{aisle_label(app_id, config=cfg)}**",
+        )
+    if st.button(
+        "Use the Notion aisles (save as overrides)",
+        key=control_streamlit_key(CONTROL_PANTRY_AISLE_OVERRIDES_USE_NOTION),
+    ):
+        try:
+            with loading_indicator("Saving aisle overrides…"):
+                for entry, stored_id, _app_id in drift:
+                    _save_fix(entry.name, aisle_label(stored_id, config=cfg))
+        except _FIX_ERRORS as exc:
+            st.error(f"Couldn't save everything: {exc}")
+            return
+        invalidate_aisle_fixes_cache()
+        apply_saved_aisle_fixes()
+        st.rerun()
 
 
 # --- flag a whole list now, fix it later in one batch ----------------------------------

@@ -53,6 +53,10 @@ golden-grocery:
 aisle-accuracy *ARGS:
     uv run python -m src.grocery_manager.dev.aisle_accuracy {{ARGS}}
 
+# Copy Notion aisle overrides into store_aisles.txt (add --dry-run to preview); then open a PR
+promote-aisle-overrides *ARGS:
+    uv run python -m src.grocery_manager.dev.promote_aisle_overrides {{ARGS}}
+
 # Export your real Notion meal plan into tests/fixtures/golden_grocery_weeks/<id>.json
 export-golden-week ID RECIPES *ARGS:
     PYTHONPATH=src uv run python -m src.grocery_manager.dev.export_golden_week --id {{ID}} {{RECIPES}} {{ARGS}}

@@ -8,6 +8,7 @@ import pytest
 
 from src.grocery_manager.shopping.store_aisles import (
     aisle_label,
+    built_in_aisle,
     canonical_pantry_section_label,
     classify_aisle,
     group_grocery_items_by_aisle,
@@ -16,6 +17,7 @@ from src.grocery_manager.shopping.store_aisles import (
     pantry_aisle_for_item,
     parse_store_aisles_file,
     resolve_pantry_aisle_id,
+    set_saved_aisle_fixes,
     sort_grocery_items,
     strip_checklist_prefix,
 )
@@ -506,31 +508,24 @@ def test_legacy_notion_aisle_label() -> None:
     assert not is_legacy_notion_aisle_label("Spices & seasonings")
 
 
-def test_pantry_aisle_for_item_reclassifies_legacy_notion_label() -> None:
+def test_pantry_aisle_for_item_follows_the_grocery_list() -> None:
+    """The Pantry Store Aisle column is ignored: Pantry and lists can't disagree."""
     config = load_store_aisles()
-    assert (
-        pantry_aisle_for_item(
-            "cumin",
-            "Dry goods / cans / cereal / rice",
-            config=config,
-        )
-        == "spices"
+    assert pantry_aisle_for_item("cumin", "Dry goods / cans / cereal / rice", config=config) == (
+        "spices"
     )
-
-
-def test_pantry_aisle_for_item_uses_section_or_classifies_name() -> None:
-    config = load_store_aisles()
-    assert (
-        pantry_aisle_for_item("soy sauce", "Sauces & condiments", config=config)
-        == "sauces/condiments"
-    )
+    assert pantry_aisle_for_item("bananas", "Baking", config=config) == "fruit"
     assert pantry_aisle_for_item("bananas", None, config=config) == "fruit"
 
 
-def test_pantry_aisle_for_item_prefers_notion_aisle_over_name_guess() -> None:
+def test_pantry_aisle_for_item_uses_saved_override() -> None:
     config = load_store_aisles()
-    # Classifier would put bananas in fruit, but Notion says baking — UI must follow Notion.
-    assert pantry_aisle_for_item("bananas", "Baking", config=config) == "baking"
+    set_saved_aisle_fixes({"bananas": "baking"})
+    try:
+        assert pantry_aisle_for_item("bananas", None, config=config) == "baking"
+        assert built_in_aisle("bananas", config=config) == "fruit"
+    finally:
+        set_saved_aisle_fixes({})
 
 
 def test_canonical_pantry_section_label_from_aisle_id() -> None:

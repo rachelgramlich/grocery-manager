@@ -23,14 +23,16 @@ from src.grocery_manager.shopping.recurring_weekly_items import (
 from src.grocery_manager.shopping.store_aisles import (
     StoreAisleConfig,
     aisle_label,
+    built_in_aisle,
     classify_aisle,
-    is_legacy_notion_aisle_label,
     load_store_aisles,
-    resolve_pantry_aisle_id,
 )
 from src.grocery_manager.ui.aisle_fixes_ui import (
+    apply_saved_aisle_fixes,
+    remove_aisle_override,
+    render_aisle_override_queue,
     render_flagged_lists_batch,
-    render_saved_aisle_fixes,
+    save_aisle_override,
 )
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.notion_cache import (
@@ -42,7 +44,11 @@ from src.grocery_manager.ui.notion_cache import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-_PANTRY_AISLE_CAPTION = "Grouped by store walk order—the same aisle headings as your grocery list."
+_PANTRY_AISLE_CAPTION = (
+    "Grouped by store walk order, with the same aisles your grocery list uses "
+    "(built-in list plus any aisle overrides)."
+)
+_BUILT_IN_CHOICE = "__built_in__"
 
 
 def _load_pantry_entries_from_notion() -> list:
@@ -93,14 +99,8 @@ def _remove_pantry_item_and_invalidate(name: str) -> bool:
 
 
 def _pantry_display_aisle_label(entry: object, *, config: StoreAisleConfig) -> str:
-    stored = str(getattr(entry, "section", None) or "").strip()
-    name = str(getattr(entry, "name", ""))
-    if stored and not is_legacy_notion_aisle_label(stored):
-        resolved = resolve_pantry_aisle_id(stored, config=config)
-        if resolved is not None:
-            return aisle_label(resolved, config=config)
-        return stored
-    aisle_id = classify_aisle(name, config=config)
+    """Same aisle the grocery list would use; the Notion Store Aisle column isn't read."""
+    aisle_id = classify_aisle(str(getattr(entry, "name", "")), config=config)
     return aisle_label(aisle_id, config=config)
 
 
@@ -272,30 +272,55 @@ def _render_pantry_table(
             )
 
 
+def _set_item_aisle(name: str, aisle_id: str, *, config: StoreAisleConfig) -> str:
+    """Make *name* land in *aisle_id*: an override only when the built-in list differs.
+
+    Returns the aisle label. Picking the built-in aisle removes any override instead,
+    so the overrides table only ever holds real disagreements.
+    """
+    if built_in_aisle(name, config=config) == aisle_id:
+        remove_aisle_override(name)
+    else:
+        save_aisle_override(name, aisle_label(aisle_id, config=config))
+    return aisle_label(aisle_id, config=config)
+
+
 def _render_pantry_add_form(*, aisle_config: StoreAisleConfig) -> None:
     with st.form("pantry_add_form", clear_on_submit=True):
         new_pantry_name = st.text_input("Add pantry item", placeholder="e.g. soy sauce")
         new_pantry_aisle = st.selectbox(
-            "Store aisle",
-            options=list(aisle_config.aisle_order),
-            format_func=lambda aisle_id: aisle_label(aisle_id, config=aisle_config),
-            index=list(aisle_config.aisle_order).index("sauces/condiments")
-            if "sauces/condiments" in aisle_config.aisle_order
-            else 0,
+            "Store aisle (optional)",
+            options=[_BUILT_IN_CHOICE, *aisle_config.aisle_order],
+            format_func=lambda aisle_id: (
+                "Same as the grocery list"
+                if aisle_id == _BUILT_IN_CHOICE
+                else aisle_label(aisle_id, config=aisle_config)
+            ),
+            help="Leave it to file the item where the built-in list puts it. Pick an aisle "
+            "only if that's wrong; it's saved as an aisle override.",
         )
         if st.form_submit_button("Add to pantry", type="primary"):
             name = new_pantry_name.strip()
             if not name:
                 st.warning("Enter an item name.")
-            else:
-                aisle_name = aisle_label(new_pantry_aisle, config=aisle_config)
+                return
+            try:
                 with loading_indicator("Adding to pantry…"):
+                    if new_pantry_aisle != _BUILT_IN_CHOICE:
+                        _set_item_aisle(name, new_pantry_aisle, config=aisle_config)
+                    aisle_name = aisle_label(
+                        classify_aisle(name, config=aisle_config),
+                        config=aisle_config,
+                    )
                     added = _append_pantry_item_idempotent(name, aisle_label=aisle_name)
-                if added:
-                    st.success(f"Added “{name}” to pantry ({aisle_name}).")
-                    st.rerun()
-                else:
-                    st.warning("Could not add — empty name or already in pantry.")
+            except NOTION_BOUNDARY_ERRORS as exc:
+                st.error(f"Couldn't add it: {exc}")
+                return
+            if added:
+                st.success(f"Added “{name}” to pantry ({aisle_name}).")
+                st.rerun()
+            else:
+                st.warning("Could not add — empty name or already in pantry.")
 
 
 def _pantry_move_option_label(entry: object, aisle_config: StoreAisleConfig) -> str:
@@ -304,7 +329,7 @@ def _pantry_move_option_label(entry: object, aisle_config: StoreAisleConfig) -> 
 
 
 def _render_pantry_move_form(pantry_entries: list, *, aisle_config: StoreAisleConfig) -> None:
-    """Move an existing pantry item to another store aisle (writes Store Aisle in Notion)."""
+    """Move a pantry item to another aisle: saved as an aisle override (Pantry page and lists)."""
     entries = [e for e in pantry_entries if getattr(e, "page_id", None)]
     if not entries:
         return
@@ -330,15 +355,17 @@ def _render_pantry_move_form(pantry_entries: list, *, aisle_config: StoreAisleCo
             if page_id is None:
                 st.warning("Pick a pantry item.")
                 return
-            label = aisle_label(new_aisle, config=aisle_config)
+            name = by_id[page_id].name
             try:
                 with loading_indicator("Updating store aisle…"):
+                    label = _set_item_aisle(name, new_aisle, config=aisle_config)
+                    # Keep the Notion column readable; the app itself doesn't read it.
                     set_pantry_item_aisle(page_id, label)
             except NOTION_BOUNDARY_ERRORS as exc:
                 st.error(f"Couldn't move it: {exc}")
                 return
             invalidate_household_cache()
-            st.success(f"Moved “{by_id[page_id].name}” to {label}.")
+            st.success(f"Moved “{name}” to {label}.")
             st.rerun()
 
 
@@ -346,6 +373,7 @@ def _render_staples_block() -> None:
     st.markdown("### Pantry")
     st.caption(_PANTRY_AISLE_CAPTION)
     aisle_config = load_store_aisles()
+    apply_saved_aisle_fixes()
     try:
         with loading_indicator("Loading pantry from Notion…"):
             pantry_entries = _load_pantry_entries_from_notion()
@@ -368,6 +396,13 @@ def _render_staples_block() -> None:
     _render_pantry_move_form(pantry_entries, aisle_config=aisle_config)
 
 
+def _safe_pantry_entries() -> list:
+    try:
+        return _load_pantry_entries_from_notion()
+    except ValueError:
+        return []
+
+
 def render_pantry_and_recurring() -> None:
     st.caption(
         "Recurring items are added to every new weekly list. "
@@ -379,4 +414,4 @@ def render_pantry_and_recurring() -> None:
     _render_staples_block()
     st.divider()
     render_flagged_lists_batch()
-    render_saved_aisle_fixes()
+    render_aisle_override_queue(_safe_pantry_entries())

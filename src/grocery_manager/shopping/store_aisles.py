@@ -6,6 +6,7 @@ __all__ = [
     "StoreAisleConfig",
     "aisle_fix_for_item",
     "aisle_label",
+    "built_in_aisle",
     "canonical_pantry_section_label",
     "group_grocery_items_by_aisle",
     "ingredient_name",
@@ -267,18 +268,27 @@ def aisle_fix_for_item(item: str, *, config: StoreAisleConfig | None = None) -> 
 def classify_aisle(item: str, *, config: StoreAisleConfig | None = None) -> str:
     """Classify a grocery list item into a store aisle (deterministic, no lookups).
 
-    A saved aisle fix wins. Otherwise the line is read into a few candidate names
-    (see ``aisle_name_reading``); the first that matches the store aisle file wins,
-    else ``other``.
+    A saved aisle override wins. Otherwise the built-in list decides
+    (see :func:`built_in_aisle`).
+    """
+    cfg = config or load_store_aisles()
+    fixed_aisle = aisle_fix_for_item(item, config=cfg)
+    if fixed_aisle is not None:
+        return fixed_aisle
+    return built_in_aisle(item, config=cfg)
+
+
+def built_in_aisle(item: str, *, config: StoreAisleConfig | None = None) -> str:
+    """The aisle the built-in list (``store_aisles.txt``) gives, ignoring saved overrides.
+
+    The line is read into a few candidate names (see ``aisle_name_reading``); the first
+    that matches the store aisle file wins, else ``other``.
     """
     cfg = config or load_store_aisles()
     base = _aisle_classification_name(item)
     raw = strip_checklist_prefix(item).strip()
     if not base and not raw:
         return "other"
-    fixed_aisle = aisle_fix_for_item(item, config=cfg)
-    if fixed_aisle is not None:
-        return fixed_aisle
     # Product overrides name a specific form (``diced green chiles``), so check them
     # against the whole line before amount/prep stripping can drop the deciding word.
     product_aisle = _best_phrase_aisle(
@@ -630,18 +640,18 @@ def resolve_pantry_aisle_id(
 
 def pantry_aisle_for_item(
     item_name: str,
-    section: str | None,
+    section: str | None = None,
     *,
     config: StoreAisleConfig | None = None,
 ) -> str:
-    """Aisle id for grouping a pantry item (stored section, else classify by name)."""
-    cfg = config or load_store_aisles()
-    stored = str(section).strip() if section is not None else ""
-    if stored:
-        if is_legacy_notion_aisle_label(stored):
-            return classify_aisle(item_name, config=cfg)
-        return resolve_pantry_aisle_id(stored, config=cfg) or "other"
-    return classify_aisle(item_name, config=cfg)
+    """Aisle id for a pantry item: the same answer the grocery list gives.
+
+    The Pantry ``Store Aisle`` column is no longer read (*section* is ignored, kept for
+    callers): one source of truth, the built-in list plus saved aisle overrides, so the
+    Pantry page and the grocery list can't drift apart.
+    """
+    del section
+    return classify_aisle(item_name, config=config)
 
 
 def pantry_aisle_section_labels(*, config: StoreAisleConfig | None = None) -> list[str]:

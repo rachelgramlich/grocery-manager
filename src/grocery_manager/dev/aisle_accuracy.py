@@ -21,6 +21,7 @@ EVAL_SETS = (
     "final_check",
     "final_check_2",
     "logged_lists",
+    "promoted_overrides",
 )
 
 AISLE_CODES = {
@@ -61,7 +62,8 @@ class EvalResult:
 
     @property
     def accuracy(self) -> float:
-        return self.right / self.total if self.total else 0.0
+        # An empty set (nothing promoted yet) has nothing to get wrong.
+        return self.right / self.total if self.total else 1.0
 
 
 def load_eval_set(name: str) -> list[tuple[str, tuple[str, ...]]]:

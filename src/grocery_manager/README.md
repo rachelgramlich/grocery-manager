@@ -207,6 +207,10 @@ Under **Grocery list**, open **Fix an item's aisle**, pick the item and the aisl
 
 To fix several lists at once, press **Flag for aisle fixes** next to **Copy list**. That ticks **Needs aisle fixes** on the list's row in the Debug Logs database and saves the list as plain lines in its **Grocery list** column (the app adds both columns the first time). The **Pantry** page then shows every item from all flagged lists in one table: change **Move to** for anything in the wrong aisle and press **Save aisle changes and clear flags**. Changed rows become aisle fixes; the flags are cleared.
 
+**One source of truth, kept empty.** The built-in list (`store_aisles.txt`) decides every aisle, for grocery lists and the Pantry page alike. Hand changes, from **Fix an item's aisle**, the flagged-lists table, **Change an item's store aisle** or an aisle picked when adding a Pantry item, all go to **Aisle fixes** as overrides. The Pantry `Store Aisle` column in Notion is no longer read (the app still fills it in for reference); if it is edited by hand in Notion, the Pantry page lists the difference and offers to save it as an override. When adding a Pantry item, the aisle is optional and defaults to the built-in list.
+
+The goal is an empty overrides table. The Pantry page shows **Aisle overrides to promote**. To promote, run `just promote-aisle-overrides` (`--dry-run` to preview): one-word items become keywords under their aisle, longer ones product overrides; each is added to `tests/fixtures/aisle_eval/promoted_overrides.tsv`, and nothing is written if any labeled item would change aisle. Open a PR; once it is live, press **Clear overrides the list now covers**.
+
 Current walk order (matches the store; `products` overrides are checked first):
 
 1. Flowers
