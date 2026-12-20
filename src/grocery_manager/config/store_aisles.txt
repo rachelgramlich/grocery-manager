@@ -4277,6 +4277,12 @@ cashew butter
 sunflower butter
 sunbutter
 nut butter
+hazelnut butter
+walnut butter
+macadamia butter
+seed butter
+pumpkin seed butter
+watermelon seed butter
 apple butter
 bbq sauce
 barbecue sauce

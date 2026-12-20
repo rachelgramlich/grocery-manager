@@ -606,3 +606,25 @@ def test_sort_weekly_list_follows_store_walk_order() -> None:
     aisles = [aisle for aisle, _ in group_grocery_items_by_aisle(items)]
     assert "other" not in aisles
     assert aisles[-1] == "frozen"
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "peanut butter",
+        "almond butter",
+        "cashew butter",
+        "sunflower seed butter",
+        "pistachio butter",
+        "hazelnut butter",
+        "walnut butter",
+        "pecan butter",
+        "macadamia butter",
+        "pumpkin seed butter",
+        "nut butter",
+        "crunchy peanut butter",
+    ],
+)
+def test_nut_butters_share_peanut_butter_aisle(item: str) -> None:
+    """Every nut and seed butter sits with peanut butter (Rachel, Dec 20 2026)."""
+    assert classify_aisle(item) == "sauces/condiments"
