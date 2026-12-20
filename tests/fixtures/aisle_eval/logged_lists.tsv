@@ -1,0 +1,136 @@
+# Logged lists (Dec 20 2026): every typed or recipe line from the Notion debug logs
+# (149 lists, Nov 5 - Dec 18 2026) not already in another set, plus every Pantry item
+# labeled with its Pantry Store Aisle. Measured before any change in this round.
+# almond butter, ground ginger and onion powder were set wrong in Pantry; Rachel had
+# them corrected in Notion on Dec 20 2026 (Sauces, Spices, Spices).
+# Format: item<TAB>accepted aisle codes separated by | (see README.md).
+# --- typed and recipe lines from the logs ---
+- gummy candy in a bag	C
+- hash browns	FZ
+- peppermint oreos	N|S
+- rachel chicken nuggets	FZ
+- stroopwaffle ice cream sammies!!!	FZ
+1 avocado	F
+1 bay	SP
+1 box nondairy butter (4 sticks)	E
+1 cup flour	K
+1 cup shredded red cabbage	V
+1 lime	F
+1 piece ginger	V
+1 sprig rosemary	V
+1 sprig thyme	V
+1 yellow onion	V
+2 bay leaves	SP
+2 cups shredded green cabbage	V
+2 cups stock	CG
+2 lemons	F
+2 tbsp avocado oil	O
+2-2.5 cups milk or cream	E
+4 medjool dates	N
+4 scallions	V
+5 cloves garlic	V
+6 cloves garlic	V
+apple	F
+baby carrots or celery	V
+bay	SP
+black pepper	SP
+chile powder	SP
+cold water	X
+dried apricots :)	N
+fresh basil	V
+frozen pre cooked chicken	FZ
+frozen sweet potato fried	FZ
+ginger	V
+juice	D
+juice of half a lemon	F
+lemon or lime	F
+lime	F
+long-grain rice	PG
+low-sodium soy sauce	SC
+nondairy milk (normal, for us)	E
+oil	O
+olive oil or vegan butter	O|E
+peanut or vegetable oil	O
+red-pepper flakes	SP
+rice	PG
+sesame seeds	SP
+sliced cheddar	R
+small potatoes for mashed potatoes	V
+thyme	V
+toasted sesame oil	O
+vinegar	O
+virgin olive oil	O
+water	X
+white sesame seeds	SP
+yellow curry powder	SP
+zest of 1 lemon	F
+# --- Pantry items (Store Aisle as set in Notion) ---
+sliced almonds	N
+almond butter	SC
+ground ginger	SP
+onion powder	SP
+bay leaf	SP
+old bay	SP
+avocado oil	O
+dry thyme	SP
+nutritional yeast	SP
+garlic powder	SP
+garlic	V
+apple cider vinegar	O
+garam masala	SP
+chili crunch	SC
+coconut oil	O
+neutral oil	O
+orzo	PG
+eggs	E
+chicken bouillon	CG
+veggie bouillon	CG
+beef stock	CG
+peanut butter	SC
+tahini	SC
+sriracha	SC
+tamari	SC
+soy sauce	SC
+black sesame seeds	SP
+cayenne	SP
+nutmeg	SP
+italian seasoning	SP
+curry powder	SP
+bay leaves	SP
+rosemary	V
+red pepper flakes	SP
+chili powder	SP
+turmeric	SP
+smoked paprika	SP
+paprika	SP
+oregano	SP
+cinnamon	SP
+cumin	SP
+cocoa powder	K
+vanilla bean paste	K
+vanilla extract	K
+cornstarch	K
+baking powder	K
+baking soda	K
+all-purpose flour	K
+flour	K
+powdered sugar	K
+maple syrup	K
+agave	K
+honey	K
+brown sugar	K
+granulated sugar	K
+sugar	K
+rice vinegar	O
+white wine vinegar	O
+balsamic vinegar	O
+red wine vinegar	O
+cooking spray	O
+butter	E
+sesame oil	O
+canola oil	O
+vegetable oil	O
+olive oil	O
+pepper	SP
+salt	SP
+ground coriander	SP

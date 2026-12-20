@@ -13,6 +13,7 @@ drops below its floor.
 | `new_items_holdout.tsv` | Everyday items typed the way a list gets typed (brands, `x4`, typos) | small fixes after its first measurement |
 | `final_check.tsv` | Written after the first tuning round, measured once (96.2%) | yes, on Dec 19 2026 (Rachel asked to fix its misses) |
 | `final_check_2.tsv` | Written after the second round (Dec 19 2026), measured once | **no — keep it that way** |
+| `logged_lists.tsv` | Every line typed or pulled from a recipe in the logged lists (Nov 5 - Dec 18 2026) not already in another set, plus every Pantry item with its Notion Store Aisle | no (measured once, 100%) |
 
 When you change matching or the item list, add a fresh set rather than tuning
 against `final_check_2.tsv`, so there is always one honest "never seen" number.

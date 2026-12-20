@@ -133,6 +133,7 @@ ACCURACY_FLOORS = {
     "new_items_holdout": 0.95,
     "final_check": 0.94,
     "final_check_2": 0.95,
+    "logged_lists": 0.98,
 }
 
 
