@@ -90,7 +90,11 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | `browse.apply` | Apply filters |
 | `browse.reset` | Reset (clears all filters) |
 | `browse.grid` | Recipe image grid |
-| `browse.card.add` | Add recipe to this week (per card) |
+| `browse.card.open` | Tap a card's photo: flips it to show its actions (one card open at a time) |
+| `browse.card.ingredients` | Card back: Show ingredients (dialog; greyed out when none saved) |
+| `browse.card.link` | Card back: Open link (new tab; greyed out when no link) |
+| `browse.card.add` | Card back: Add to weekly list |
+| `browse.card.close` | Card back: flip back to the photo |
 | `browse.load_more` | Load more (+24) |
 
 ### `maintenance`

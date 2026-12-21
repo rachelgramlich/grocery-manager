@@ -1120,7 +1120,7 @@
             position: relative;
         }
 
-        [data-testid="stColumn"]:has(.gw-browse-card-host)
+        [class*="st-key-browse_card_front_"]
             [data-testid="stElementContainer"]:has([data-testid="stButton"]) {
             position: absolute;
             top: 0;
@@ -1134,14 +1134,14 @@
             padding: 0 !important;
         }
 
-        [data-testid="stColumn"]:has(.gw-browse-card-host)
+        [class*="st-key-browse_card_front_"]
             [data-testid="stElementContainer"]:has([data-testid="stButton"])
             [data-testid="stButton"] {
             height: 100%;
             width: 100%;
         }
 
-        [data-testid="stColumn"]:has(.gw-browse-card-host)
+        [class*="st-key-browse_card_front_"]
             [data-testid="stElementContainer"]:has([data-testid="stButton"])
             button {
             width: 100%;
@@ -1155,13 +1155,65 @@
             margin: 0 !important;
         }
 
-        [data-testid="stColumn"]:has(.gw-browse-card-host):has(button:not(:disabled)):hover .gw-browse-card-box {
+        [class*="st-key-browse_card_front_"]:hover .gw-browse-card-box {
             border-color: #c2185b;
             box-shadow: 0 0 0 2px rgba(194, 24, 91, 0.2);
         }
 
-        [data-testid="stColumn"]:has(.gw-browse-card-host):has(button:disabled) .gw-browse-card-box {
+        .gw-browse-card-box.gw-browse-card-box-muted {
             opacity: 0.55;
+        }
+
+        /* Back of an open card: same square as the photo, actions stacked (browse.card.*). */
+        [class*="st-key-browse_card_back_"] {
+            aspect-ratio: 1 / 1;
+            justify-content: center;
+            gap: 0.35rem !important;
+            padding: 0.5rem !important;
+            border-radius: 12px;
+            border: 1px solid #c2185b;
+            background: #fdf0f6;
+            box-shadow: 0 0 0 2px rgba(194, 24, 91, 0.2);
+            animation: gw-browse-card-flip 0.3s ease-out;
+            transform-origin: center;
+        }
+
+        [class*="st-key-browse_card_back_"] button,
+        [class*="st-key-browse_card_back_"] a {
+            min-height: 2.1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Greyed out: Open link with no link, Show ingredients with none, Add for Deprecated. */
+        [class*="st-key-browse_card_back_"] a[disabled],
+        [class*="st-key-browse_card_back_"] button:disabled {
+            opacity: 0.45;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        @keyframes gw-browse-card-flip {
+            from {
+                transform: perspective(600px) rotateY(90deg);
+            }
+            to {
+                transform: perspective(600px) rotateY(0deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            [class*="st-key-browse_card_back_"] {
+                animation: none;
+            }
+        }
+
+        .gw-browse-ingredients {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+
+        .gw-browse-ingredients li {
+            margin: 0.15rem 0;
         }
 
         .gw-browse-card-photo .gw-browse-tile-img,
@@ -1211,7 +1263,7 @@
 
         @media (max-width: 768px) {
             /*
-             * Browse cards use st.columns(4) + .gw-browse-card-box (tap-to-add), not
+             * Browse cards use st.columns(4) + .gw-browse-card-box (tap to open), not
              * .gw-browse-grid. Force two cards per row and square photos (option A).
              */
             [data-testid="stHorizontalBlock"]:has(.gw-browse-card-host) {
@@ -1238,6 +1290,20 @@
                 line-height: 1.3;
             }
 
+            /* Tap-size buttons do not fit a half-width square: let the back grow. */
+            [class*="st-key-browse_card_back_"] {
+                aspect-ratio: auto;
+                padding: 0.4rem !important;
+                gap: 0.3rem !important;
+            }
+
+            [class*="st-key-browse_card_back_"] button,
+            [class*="st-key-browse_card_back_"] a {
+                min-height: 1.9rem;
+                font-size: 0.72rem;
+                padding: 0.15rem 0.4rem;
+            }
+
             .stApp [data-testid="stMarkdownContainer"] .gw-browse-card-photo img,
             .stApp [data-testid="stMarkdownContainer"] .gw-browse-card-photo .gw-browse-tile-img {
                 object-fit: cover !important;
@@ -1246,7 +1312,7 @@
                 max-height: none !important;
             }
 
-            [data-testid="stColumn"]:has(.gw-browse-card-host)
+            [class*="st-key-browse_card_front_"]
                 [data-testid="stElementContainer"]:has([data-testid="stButton"])
                 button {
                 min-height: 0 !important;

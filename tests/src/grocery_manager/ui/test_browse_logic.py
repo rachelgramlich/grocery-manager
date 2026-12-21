@@ -10,8 +10,11 @@ from src.grocery_manager.planning.meal_planner import MealPlanFilters
 from src.grocery_manager.recipes.recipe_meal_plan_stats import STATUS_DEPRECATED, STATUS_PAUSED
 from src.grocery_manager.ui.browse_logic import (
     BrowseAppliedFilters,
+    browse_recipe_ingredient_lines,
+    browse_recipe_link,
     browse_recipe_passes_status_filter,
     browse_recipes_for_applied,
+    render_browse_card_box_html,
     render_browse_grid_html,
     sort_browse_recipes,
 )
@@ -227,3 +230,28 @@ def test_reset_changes_search_widget_key() -> None:
     clear_browse_widget_session_state(state)
     assert "browse_search_0" not in state
     assert browse_search_widget_key(state, "browse_search") != before
+
+
+def test_browse_recipe_ingredient_lines_skips_blank_lines() -> None:
+    from dataclasses import replace
+
+    recipe = replace(_recipe("Soup", page_id="x"), ingredients="1 cup flour\n\n  2 eggs \n")
+    assert browse_recipe_ingredient_lines(recipe) == ["1 cup flour", "2 eggs"]
+    assert browse_recipe_ingredient_lines(_recipe("Empty", page_id="y")) == []
+
+
+def test_browse_recipe_link_only_for_web_urls() -> None:
+    from dataclasses import replace
+
+    base = _recipe("Soup", page_id="x")
+    assert browse_recipe_link(base) is None
+    assert browse_recipe_link(replace(base, link="  ")) is None
+    assert browse_recipe_link(replace(base, link="notes only")) is None
+    url = "https://cooking.nytimes.com/recipes/1-soup"
+    assert browse_recipe_link(replace(base, link=f" {url} ")) == url
+
+
+def test_browse_card_muted_class_only_when_muted() -> None:
+    recipe = _recipe("Soup", page_id="x")
+    assert "gw-browse-card-box-muted" not in render_browse_card_box_html(recipe)
+    assert "gw-browse-card-box-muted" in render_browse_card_box_html(recipe, muted=True)
