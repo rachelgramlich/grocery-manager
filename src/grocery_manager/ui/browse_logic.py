@@ -59,6 +59,7 @@ _SESSION_SORT_SEED = "browse_sort_seed"
 _SESSION_VISIBLE_COUNT = "browse_visible_count"
 _SESSION_ADD_CONFIRMATION = "browse_last_add_confirmation"
 _SESSION_SEARCH_EPOCH = "browse_search_epoch"
+_SESSION_OPEN_CARD = "browse_open_card_page_id"
 _SESSION_RESERVED_KEYS = frozenset(
     {
         _SESSION_APPLIED,
@@ -66,6 +67,7 @@ _SESSION_RESERVED_KEYS = frozenset(
         _SESSION_VISIBLE_COUNT,
         _SESSION_ADD_CONFIRMATION,
         _SESSION_SEARCH_EPOCH,
+        _SESSION_OPEN_CARD,
     },
 )
 
@@ -166,6 +168,24 @@ def browse_session_visible_count_key() -> str:
 
 def browse_session_add_confirmation_key() -> str:
     return _SESSION_ADD_CONFIRMATION
+
+
+def browse_session_open_card_key() -> str:
+    """Session key for the one card showing its back (actions), by Notion page id."""
+    return _SESSION_OPEN_CARD
+
+
+def browse_recipe_ingredient_lines(recipe: Recipe) -> list[str]:
+    """Non-empty ingredient lines as stored in Notion (one ingredient per line)."""
+    return [line.strip() for line in (recipe.ingredients or "").splitlines() if line.strip()]
+
+
+def browse_recipe_link(recipe: Recipe) -> str | None:
+    """Source URL for Open link, or None when the recipe has no http(s) link."""
+    link = (recipe.link or "").strip()
+    if link.lower().startswith(("http://", "https://")):
+        return link
+    return None
 
 
 def browse_recipe_passes_status_filter(
@@ -296,17 +316,29 @@ def render_meal_slot_thumb_html(recipe: Recipe | None) -> str:
     return '<span class="gw-meal-slot-thumb gw-meal-slot-thumb-empty" aria-hidden="true"></span>'
 
 
+def render_browse_card_caption_html(recipe: Recipe) -> str:
+    """Recipe name under a card (front or back), wrapped so grid CSS still finds the card."""
+    name = html.escape(recipe.name or "Untitled")
+    return (
+        '<div class="gw-browse-card-host gw-browse-card-host-back" aria-hidden="true">'
+        f'<p class="gw-browse-tile-title gw-browse-card-caption">{name}</p>'
+        "</div>"
+    )
+
+
 def render_browse_card_box_html(
     recipe: Recipe,
     *,
     schema: DatabaseSchema | None = None,
+    muted: bool = False,
 ) -> str:
-    """Square photo frame + caption below (option A); invisible Add button covers the photo only."""
+    """Square photo frame + caption below; an invisible button over the photo opens the card."""
     name = html.escape(recipe.name or "Untitled")
     media = render_browse_tile_media_html(recipe, schema=schema)
+    box_class = "gw-browse-card-box gw-browse-card-box-muted" if muted else "gw-browse-card-box"
     return (
         '<div class="gw-browse-card-host" aria-hidden="true">'
-        f'<div class="gw-browse-card-box">'
+        f'<div class="{box_class}">'
         f'<div class="gw-browse-card-photo">{media}</div>'
         f"</div>"
         f'<p class="gw-browse-tile-title gw-browse-card-caption">{name}</p>'

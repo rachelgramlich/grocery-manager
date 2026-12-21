@@ -1,8 +1,9 @@
-"""Browse recipes — image grid with meal-plan filters."""
+"""Browse recipes — image grid with meal-plan filters; tap a card for its actions."""
 
 from __future__ import annotations
 
 import hashlib
+import html
 from typing import TYPE_CHECKING
 
 import streamlit as st
@@ -18,10 +19,13 @@ from src.grocery_manager.ui.browse_logic import (
     applied_from_dict,
     applied_to_dict,
     browse_recipe_can_add,
+    browse_recipe_ingredient_lines,
+    browse_recipe_link,
     browse_recipes_for_applied,
     browse_search_widget_key,
     browse_session_add_confirmation_key,
     browse_session_applied_key,
+    browse_session_open_card_key,
     browse_session_sort_seed_key,
     browse_session_visible_count_key,
     clear_browse_widget_session_state,
@@ -30,12 +34,18 @@ from src.grocery_manager.ui.browse_logic import (
     ensure_browse_sort_seed,
     new_browse_sort_seed,
     render_browse_card_box_html,
+    render_browse_card_caption_html,
 )
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.db_access import get_db
+from src.grocery_manager.ui.grocery_helpers import render_copy_button
 from src.grocery_manager.ui.ids import (
     CONTROL_BROWSE_APPLY,
     CONTROL_BROWSE_CARD_ADD,
+    CONTROL_BROWSE_CARD_CLOSE,
+    CONTROL_BROWSE_CARD_INGREDIENTS,
+    CONTROL_BROWSE_CARD_LINK,
+    CONTROL_BROWSE_CARD_OPEN,
     CONTROL_BROWSE_FILTERS_HAS_IMAGE,
     CONTROL_BROWSE_FILTERS_INCLUDE_DEPRECATED,
     CONTROL_BROWSE_FILTERS_INCLUDE_PAUSED,
@@ -57,7 +67,7 @@ from src.grocery_manager.ui.weekly_plan_add import (
 )
 
 if TYPE_CHECKING:
-    from src.grocery_manager.integrations.notion import NotionRecipesDB, Recipe
+    from src.grocery_manager.integrations.notion import DatabaseSchema, NotionRecipesDB, Recipe
 
 _BROWSE_GRID_COLUMNS = 4
 _BROWSE_RECIPES_WARM_KEY = "_browse_recipes_warm_generation"
@@ -105,13 +115,115 @@ def _ensure_first_visit_applied(schema_columns: dict) -> None:
     st.session_state[browse_session_visible_count_key()] = BROWSE_PAGE_SIZE
 
 
-def _browse_card_button_key(page_id: str) -> str:
-    digest = hashlib.sha256(page_id.encode("utf-8")).hexdigest()[:16]
-    return control_streamlit_key(f"{CONTROL_BROWSE_CARD_ADD}.{digest}")
+def _browse_card_digest(page_id: str) -> str:
+    return hashlib.sha256(page_id.encode("utf-8")).hexdigest()[:16]
+
+
+def _browse_card_control_key(control_id: str, page_id: str) -> str:
+    return control_streamlit_key(f"{control_id}.{_browse_card_digest(page_id)}")
+
+
+def _show_ingredients_dialog(name: str, lines: list[str], *, page_id: str) -> None:
+    """Modal list of the recipe's Notion ingredient lines, selectable and with Copy."""
+
+    def _body() -> None:
+        items = "".join(f"<li>{html.escape(line)}</li>" for line in lines)
+        st.markdown(
+            f'<ul class="gw-browse-ingredients">{items}</ul>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(
+            "\n".join(lines),
+            label="Copy ingredients",
+            key=f"browse_ingredients_copy_{_browse_card_digest(page_id)}",
+            caption="Copies one ingredient per line. You can also select part of the list.",
+        )
+
+    st.dialog(name, width="small")(_body)()
+
+
+def _add_from_card(name: str) -> None:
+    result = add_recipe_to_week_from_browse(st.session_state, name)
+    confirm_key = browse_session_add_confirmation_key()
+    if result.outcome in (WeeklyPlanAddOutcome.PINNED, WeeklyPlanAddOutcome.ADDED):
+        st.session_state[confirm_key] = result.message
+        st.session_state.pop(browse_session_open_card_key(), None)
+        st.toast(result.message, icon="🍽️")
+        st.rerun()
+    st.session_state.pop(confirm_key, None)
+    if result.message:
+        st.warning(result.message)
+
+
+def _render_browse_card_front(recipe: Recipe, *, schema: DatabaseSchema, muted: bool) -> None:
+    """Photo + caption; an invisible button over the photo flips the card to its actions."""
+    name = recipe.name or "Untitled"
+    with st.container(key=f"browse_card_front_{_browse_card_digest(recipe.page_id)}"):
+        st.markdown(
+            render_browse_card_box_html(recipe, schema=schema, muted=muted),
+            unsafe_allow_html=True,
+        )
+        if st.button(
+            f"Open {name}",
+            key=_browse_card_control_key(CONTROL_BROWSE_CARD_OPEN, recipe.page_id),
+            type="secondary",
+            width="stretch",
+        ):
+            st.session_state[browse_session_open_card_key()] = recipe.page_id
+            st.rerun()
+
+
+def _render_browse_card_back(recipe: Recipe, *, status_column: str | None) -> None:
+    """Back of an open card: Show ingredients, Open link, Add to weekly list."""
+    name = recipe.name or "Untitled"
+    page_id = recipe.page_id
+    lines = browse_recipe_ingredient_lines(recipe)
+    link = browse_recipe_link(recipe)
+    can_add, disabled_help = browse_recipe_can_add(recipe, status_column=status_column)
+
+    with st.container(key=f"browse_card_back_{_browse_card_digest(page_id)}"):
+        if st.button(
+            "Show ingredients",
+            key=_browse_card_control_key(CONTROL_BROWSE_CARD_INGREDIENTS, page_id),
+            icon=":material/list:",
+            disabled=not lines,
+            help=None if lines else "No ingredients saved for this recipe.",
+            width="stretch",
+        ):
+            _show_ingredients_dialog(name, lines, page_id=page_id)
+        st.link_button(
+            "Open link",
+            link or "about:blank",
+            key=_browse_card_control_key(CONTROL_BROWSE_CARD_LINK, page_id),
+            icon=":material/open_in_new:",
+            disabled=link is None,
+            help=None if link else "No link saved for this recipe.",
+            width="stretch",
+        )
+        if st.button(
+            "Add to weekly list",
+            key=_browse_card_control_key(CONTROL_BROWSE_CARD_ADD, page_id),
+            icon=":material/playlist_add:",
+            type="primary",
+            disabled=not can_add,
+            help=disabled_help or None,
+            width="stretch",
+        ):
+            _add_from_card(name)
+        if st.button(
+            "Back to photo",
+            key=_browse_card_control_key(CONTROL_BROWSE_CARD_CLOSE, page_id),
+            icon=":material/undo:",
+            type="secondary",
+            width="stretch",
+        ):
+            st.session_state.pop(browse_session_open_card_key(), None)
+            st.rerun()
+    st.markdown(render_browse_card_caption_html(recipe), unsafe_allow_html=True)
 
 
 def _render_browse_grid(
-    display_recipes: list,
+    display_recipes: list[Recipe],
     *,
     limit: int,
     status_column: str | None,
@@ -126,6 +238,7 @@ def _render_browse_grid(
         return
 
     schema = get_db().schema
+    open_page_id = st.session_state.get(browse_session_open_card_key())
     for row_start in range(0, len(visible), _BROWSE_GRID_COLUMNS):
         columns = st.columns(_BROWSE_GRID_COLUMNS, gap="small")
         for column_index, column in enumerate(columns):
@@ -133,35 +246,12 @@ def _render_browse_grid(
             if recipe_index >= len(visible):
                 break
             recipe = visible[recipe_index]
-            name = recipe.name or "Untitled"
             with column:
-                st.markdown(
-                    render_browse_card_box_html(recipe, schema=schema),
-                    unsafe_allow_html=True,
-                )
-                can_add, disabled_help = browse_recipe_can_add(recipe, status_column=status_column)
-                button_label = f"Add {name} to this week"
-                if column.button(
-                    button_label,
-                    key=_browse_card_button_key(recipe.page_id),
-                    type="secondary",
-                    disabled=not can_add,
-                    help=disabled_help or None,
-                    use_container_width=True,
-                ):
-                    result = add_recipe_to_week_from_browse(st.session_state, name)
-                    confirm_key = browse_session_add_confirmation_key()
-                    if result.outcome in (
-                        WeeklyPlanAddOutcome.PINNED,
-                        WeeklyPlanAddOutcome.ADDED,
-                    ):
-                        st.session_state[confirm_key] = result.message
-                        st.toast(result.message, icon="🍽️")
-                        st.rerun()
-                    else:
-                        st.session_state.pop(confirm_key, None)
-                        if result.message:
-                            st.warning(result.message)
+                if recipe.page_id == open_page_id:
+                    _render_browse_card_back(recipe, status_column=status_column)
+                else:
+                    can_add, _ = browse_recipe_can_add(recipe, status_column=status_column)
+                    _render_browse_card_front(recipe, schema=schema, muted=not can_add)
 
 
 def render_browse_recipes() -> None:

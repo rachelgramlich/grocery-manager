@@ -278,29 +278,32 @@ def _browse_apply_act(ctx: AuditContext, at: AppTest) -> AppTest:
     return flows.click(ctx, at, key=control_streamlit_key(CONTROL_BROWSE_APPLY))
 
 
-def _browse_add_prepare(ctx: AuditContext) -> AppTest:
+def _browse_card_buttons(at: AppTest, control_id: str) -> list:
+    prefix = control_streamlit_key(control_id)
+    return [button for button in at.button if str(button.key).startswith(prefix)]
+
+
+def _browse_open_prepare(ctx: AuditContext) -> AppTest:
     at = flows.open_page(ctx, "browse")
-    add_buttons = [
-        button
-        for button in at.button
-        if str(button.key).startswith(control_streamlit_key("browse.card.add"))
-    ]
-    if not add_buttons:
-        raise ScenarioSkipError("No browse add buttons (empty grid?)")
+    if not _browse_card_buttons(at, "browse.card.open"):
+        raise ScenarioSkipError("No browse cards (empty grid?)")
     return at
 
 
+def _browse_open_act(ctx: AuditContext, at: AppTest) -> AppTest:
+    target = _browse_card_buttons(at, "browse.card.open")[0]
+    return flows.click(ctx, at, key=target.key)
+
+
+def _browse_add_prepare(ctx: AuditContext) -> AppTest:
+    return _browse_open_act(ctx, _browse_open_prepare(ctx))
+
+
 def _browse_add_act(ctx: AuditContext, at: AppTest) -> AppTest:
-    add_buttons = [
-        button
-        for button in at.button
-        if str(button.key).startswith(control_streamlit_key("browse.card.add"))
-        and not button.disabled
-    ]
+    add_buttons = [b for b in _browse_card_buttons(at, "browse.card.add") if not b.disabled]
     if not add_buttons:
         raise ScenarioSkipError("No enabled browse add buttons")
-    target = add_buttons[0]
-    return flows.click(ctx, at, key=target.key)
+    return flows.click(ctx, at, key=add_buttons[0].key)
 
 
 # --- maintenance ---------------------------------------------------------------------
@@ -373,9 +376,17 @@ def build_scenarios() -> list[Scenario]:
             covers=(control_streamlit_key(CONTROL_BROWSE_APPLY),),
         ),
         Scenario(
+            "browse.card.open",
+            "browse",
+            "Open a recipe card (flip to its actions)",
+            _browse_open_prepare,
+            _browse_open_act,
+            covers=(control_streamlit_key("browse.card.open"),),
+        ),
+        Scenario(
             "browse.card.add",
             "browse",
-            "Add recipe to this week from grid",
+            "Add recipe to weekly list from an open card",
             _browse_add_prepare,
             _browse_add_act,
             covers=(control_streamlit_key("browse.card.add"),),
