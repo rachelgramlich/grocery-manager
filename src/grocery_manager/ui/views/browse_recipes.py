@@ -270,21 +270,20 @@ def render_browse_recipes() -> None:
     schema = db.schema
     filter_columns = [*schema.filter_columns, *schema.checkbox_columns]
 
-    search_query = st.text_input(
-        "Search recipes",
-        key=browse_search_widget_key(
-            st.session_state,
-            control_streamlit_key(CONTROL_BROWSE_SEARCH),
-        ),
-        placeholder="Search recipes by name…",
-        label_visibility="collapsed",
-    ).strip()
-
     with st.container(border=True, key="gw_card_browse_recipes_1"):
         st.markdown(
             '<p class="gw-heading-subsection" id="browse-filters">Filters</p>',
             unsafe_allow_html=True,
         )
+        search_query = st.text_input(
+            "Recipe name",
+            key=browse_search_widget_key(
+                st.session_state,
+                control_streamlit_key(CONTROL_BROWSE_SEARCH),
+            ),
+            placeholder="Search recipes by name…",
+            help="Filters the grid as soon as you press Enter; no need to Apply.",
+        ).strip()
         draft_filters = render_meal_plan_filters(
             filter_columns,
             applied.meal_filters,

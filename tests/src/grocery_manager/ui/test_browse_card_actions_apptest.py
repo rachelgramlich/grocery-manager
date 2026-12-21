@@ -83,3 +83,13 @@ def test_add_to_weekly_list_confirms_and_closes_card() -> None:
     assert "Test Soup" in at.success[0].value
     assert browse_session_open_card_key() not in at.session_state
     assert _buttons(at, CONTROL_BROWSE_CARD_OPEN)
+
+
+def test_recipe_name_is_first_filter_and_narrows_grid() -> None:
+    at = _open_browse()
+    assert at.text_input[0].label == "Recipe name"
+    at.text_input[0].set_value("no such recipe").run(timeout=120)
+    apptest_assert_no_exception(at, context="name filter")
+    assert not _buttons(at, CONTROL_BROWSE_CARD_OPEN)
+    at.text_input[0].set_value("soup").run(timeout=120)
+    assert len(_buttons(at, CONTROL_BROWSE_CARD_OPEN)) == 1
