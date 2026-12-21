@@ -18,9 +18,11 @@ from src.grocery_manager.ui.browse_logic import (
     BrowseAppliedFilters,
     applied_from_dict,
     applied_to_dict,
+    browse_filters_panel_key,
     browse_recipe_can_add,
     browse_recipe_ingredient_lines,
     browse_recipe_link,
+    browse_recipe_name_options,
     browse_recipes_for_applied,
     browse_search_widget_key,
     browse_session_add_confirmation_key,
@@ -29,6 +31,7 @@ from src.grocery_manager.ui.browse_logic import (
     browse_session_sort_seed_key,
     browse_session_visible_count_key,
     clear_browse_widget_session_state,
+    collapse_browse_filters_panel,
     default_browse_applied,
     empty_browse_applied,
     ensure_browse_sort_seed,
@@ -271,58 +274,79 @@ def render_browse_recipes() -> None:
     filter_columns = [*schema.filter_columns, *schema.checkbox_columns]
 
     with st.container(border=True, key="gw_card_browse_recipes_1"):
-        st.markdown(
-            '<p class="gw-heading-subsection" id="browse-filters">Filters</p>',
-            unsafe_allow_html=True,
-        )
-        search_query = st.text_input(
-            "Recipe name",
-            key=browse_search_widget_key(
-                st.session_state,
-                control_streamlit_key(CONTROL_BROWSE_SEARCH),
-            ),
-            placeholder="Search recipes by name…",
-            help="Filters the grid as soon as you press Enter; no need to Apply.",
+        search_query = (
+            st.selectbox(
+                "Recipe name",
+                browse_recipe_name_options(
+                    browse_recipes_for_applied(
+                        all_recipes,
+                        db,
+                        applied,
+                        ingredient_index=ingredient_index,
+                        sort_seed=0,
+                    ),
+                ),
+                index=None,
+                key=browse_search_widget_key(
+                    st.session_state,
+                    control_streamlit_key(CONTROL_BROWSE_SEARCH),
+                ),
+                placeholder="Search recipes by name…",
+                help=(
+                    "Matching names appear as you type. Pick one, or press Enter to "
+                    "show every recipe containing what you typed; no need to Apply."
+                ),
+                accept_new_options=True,
+                filter_mode="contains",
+            )
+            or ""
         ).strip()
-        draft_filters = render_meal_plan_filters(
-            filter_columns,
-            applied.meal_filters,
-            key_prefix=BROWSE_FILTER_KEY_PREFIX,
-            ingredient_index=ingredient_index,
+        filters_panel = st.expander(
+            "Filters",
+            expanded=False,
+            key=browse_filters_panel_key(st.session_state),
+            icon=":material/tune:",
         )
-        has_image_draft = st.checkbox(
-            "Has image",
-            value=applied.has_image,
-            key=control_streamlit_key(CONTROL_BROWSE_FILTERS_HAS_IMAGE),
-            help="When checked, only recipes whose photo can display in the grid appear.",
-        )
-        status_col1, status_col2 = st.columns(2)
-        include_paused_draft = status_col1.checkbox(
-            "Include Paused",
-            value=applied.include_paused,
-            key=control_streamlit_key(CONTROL_BROWSE_FILTERS_INCLUDE_PAUSED),
-            help="Show recipes marked Paused in meal-plan status.",
-        )
-        include_deprecated_draft = status_col2.checkbox(
-            "Include Deprecated",
-            value=applied.include_deprecated,
-            key=control_streamlit_key(CONTROL_BROWSE_FILTERS_INCLUDE_DEPRECATED),
-            help="Show Deprecated recipes (they cannot be added to your week).",
-        )
+        with filters_panel:
+            draft_filters = render_meal_plan_filters(
+                filter_columns,
+                applied.meal_filters,
+                key_prefix=BROWSE_FILTER_KEY_PREFIX,
+                ingredient_index=ingredient_index,
+            )
+            has_image_draft = st.checkbox(
+                "Has image",
+                value=applied.has_image,
+                key=control_streamlit_key(CONTROL_BROWSE_FILTERS_HAS_IMAGE),
+                help="When checked, only recipes whose photo can display in the grid appear.",
+            )
+            status_col1, status_col2 = st.columns(2)
+            include_paused_draft = status_col1.checkbox(
+                "Include Paused",
+                value=applied.include_paused,
+                key=control_streamlit_key(CONTROL_BROWSE_FILTERS_INCLUDE_PAUSED),
+                help="Show recipes marked Paused in meal-plan status.",
+            )
+            include_deprecated_draft = status_col2.checkbox(
+                "Include Deprecated",
+                value=applied.include_deprecated,
+                key=control_streamlit_key(CONTROL_BROWSE_FILTERS_INCLUDE_DEPRECATED),
+                help="Show Deprecated recipes (they cannot be added to your week).",
+            )
 
-        apply_col, reset_col = st.columns(2)
-        apply_clicked = apply_col.button(
-            "Apply filters",
-            type="primary",
-            key=control_streamlit_key(CONTROL_BROWSE_APPLY),
-            use_container_width=True,
-        )
-        reset_clicked = reset_col.button(
-            "Reset",
-            type="secondary",
-            key=control_streamlit_key(CONTROL_BROWSE_RESET),
-            use_container_width=True,
-        )
+            apply_col, reset_col = st.columns(2)
+            apply_clicked = apply_col.button(
+                "Apply filters",
+                type="primary",
+                key=control_streamlit_key(CONTROL_BROWSE_APPLY),
+                use_container_width=True,
+            )
+            reset_clicked = reset_col.button(
+                "Reset",
+                type="secondary",
+                key=control_streamlit_key(CONTROL_BROWSE_RESET),
+                use_container_width=True,
+            )
 
     if apply_clicked:
         st.session_state[browse_session_applied_key()] = applied_to_dict(
@@ -335,9 +359,12 @@ def render_browse_recipes() -> None:
         )
         st.session_state[browse_session_sort_seed_key()] = new_browse_sort_seed()
         st.session_state[browse_session_visible_count_key()] = BROWSE_PAGE_SIZE
+        collapse_browse_filters_panel(st.session_state)
+        st.rerun()
 
     if reset_clicked:
         clear_browse_widget_session_state(st.session_state)
+        collapse_browse_filters_panel(st.session_state)
         st.session_state[browse_session_applied_key()] = applied_to_dict(empty_browse_applied())
         st.session_state[browse_session_sort_seed_key()] = new_browse_sort_seed()
         st.session_state[browse_session_visible_count_key()] = BROWSE_PAGE_SIZE

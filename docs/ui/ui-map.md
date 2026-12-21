@@ -84,7 +84,7 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | Block / control ID | UI |
 |--------------------|-----|
 | `browse.filters` | Meal-plan filter controls on page |
-| `browse.search` | Recipe name (first filter; filters the grid on Enter, no Apply needed) |
+| `browse.search` | Recipe name (first filter; typeahead lists matching names as you type; picking one, or pressing Enter on typed text, filters the grid with no Apply needed) |
 | `browse.filters.has_image` | Has image (grid can show a photo URL) |
 | `browse.filters.include_paused` | Include Paused meal-plan status |
 | `browse.filters.include_deprecated` | Include Deprecated meal-plan status |
