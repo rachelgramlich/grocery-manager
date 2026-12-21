@@ -38,6 +38,7 @@ from src.grocery_manager.ui.browse_logic import (
 )
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.db_access import get_db
+from src.grocery_manager.ui.grocery_helpers import render_copy_button
 from src.grocery_manager.ui.ids import (
     CONTROL_BROWSE_APPLY,
     CONTROL_BROWSE_CARD_ADD,
@@ -122,14 +123,20 @@ def _browse_card_control_key(control_id: str, page_id: str) -> str:
     return control_streamlit_key(f"{control_id}.{_browse_card_digest(page_id)}")
 
 
-def _show_ingredients_dialog(name: str, lines: list[str]) -> None:
-    """Modal list of the recipe's Notion ingredient lines (read-only)."""
+def _show_ingredients_dialog(name: str, lines: list[str], *, page_id: str) -> None:
+    """Modal list of the recipe's Notion ingredient lines, selectable and with Copy."""
 
     def _body() -> None:
         items = "".join(f"<li>{html.escape(line)}</li>" for line in lines)
         st.markdown(
             f'<ul class="gw-browse-ingredients">{items}</ul>',
             unsafe_allow_html=True,
+        )
+        render_copy_button(
+            "\n".join(lines),
+            label="Copy ingredients",
+            key=f"browse_ingredients_copy_{_browse_card_digest(page_id)}",
+            caption="Copies one ingredient per line. You can also select part of the list.",
         )
 
     st.dialog(name, width="small")(_body)()
@@ -183,7 +190,7 @@ def _render_browse_card_back(recipe: Recipe, *, status_column: str | None) -> No
             help=None if lines else "No ingredients saved for this recipe.",
             width="stretch",
         ):
-            _show_ingredients_dialog(name, lines)
+            _show_ingredients_dialog(name, lines, page_id=page_id)
         st.link_button(
             "Open link",
             link or "about:blank",

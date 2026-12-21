@@ -70,6 +70,8 @@ def test_show_ingredients_lists_notion_lines() -> None:
     apptest_assert_no_exception(at, context="show ingredients")
     blob = " ".join(m.value or "" for m in at.markdown)
     assert "<li>1 cup flour</li>" in blob
+    captions = " ".join(c.value or "" for c in at.caption)
+    assert "one ingredient per line" in captions
 
 
 def test_add_to_weekly_list_confirms_and_closes_card() -> None:

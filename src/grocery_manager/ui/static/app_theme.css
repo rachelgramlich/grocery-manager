@@ -1209,6 +1209,7 @@
 
         .gw-browse-ingredients {
             margin: 0;
+            user-select: text;
             padding-left: 1.2rem;
         }
 
