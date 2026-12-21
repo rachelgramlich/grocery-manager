@@ -255,3 +255,15 @@ def test_browse_card_muted_class_only_when_muted() -> None:
     recipe = _recipe("Soup", page_id="x")
     assert "gw-browse-card-box-muted" not in render_browse_card_box_html(recipe)
     assert "gw-browse-card-box-muted" in render_browse_card_box_html(recipe, muted=True)
+
+
+def test_browse_recipe_name_options_are_unique_sorted_and_skip_blanks() -> None:
+    from src.grocery_manager.ui.browse_logic import browse_recipe_name_options
+
+    recipes = [
+        _recipe("chicken tacos", page_id="a"),
+        _recipe("Beef Stew", page_id="b"),
+        _recipe("chicken tacos", page_id="c"),
+        _recipe("  ", page_id="d"),
+    ]
+    assert browse_recipe_name_options(recipes) == ["Beef Stew", "chicken tacos"]

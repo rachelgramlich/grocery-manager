@@ -60,6 +60,7 @@ _SESSION_VISIBLE_COUNT = "browse_visible_count"
 _SESSION_ADD_CONFIRMATION = "browse_last_add_confirmation"
 _SESSION_SEARCH_EPOCH = "browse_search_epoch"
 _SESSION_OPEN_CARD = "browse_open_card_page_id"
+_SESSION_FILTERS_EPOCH = "browse_filters_panel_epoch"
 _SESSION_RESERVED_KEYS = frozenset(
     {
         _SESSION_APPLIED,
@@ -68,6 +69,7 @@ _SESSION_RESERVED_KEYS = frozenset(
         _SESSION_ADD_CONFIRMATION,
         _SESSION_SEARCH_EPOCH,
         _SESSION_OPEN_CARD,
+        _SESSION_FILTERS_EPOCH,
     },
 )
 
@@ -154,6 +156,16 @@ def browse_search_widget_key(session_state: Any, base_key: str) -> str:
     return f"{base_key}_{int(session_state.get(_SESSION_SEARCH_EPOCH, 0))}"
 
 
+def browse_filters_panel_key(session_state: Any) -> str:
+    """Key for the collapsible Filters panel; a new key re-renders it collapsed."""
+    return f"gw_browse_filters_panel_{int(session_state.get(_SESSION_FILTERS_EPOCH, 0))}"
+
+
+def collapse_browse_filters_panel(session_state: Any) -> None:
+    """Collapse the Filters panel on the next run (after Apply or Reset)."""
+    session_state[_SESSION_FILTERS_EPOCH] = int(session_state.get(_SESSION_FILTERS_EPOCH, 0)) + 1
+
+
 def browse_session_applied_key() -> str:
     return _SESSION_APPLIED
 
@@ -211,6 +223,13 @@ def recipe_matches_search(recipe: Recipe, query: str) -> bool:
     terms = query.casefold().split()
     name = (recipe.name or "").casefold()
     return all(term in name for term in terms)
+
+
+def browse_recipe_name_options(recipes: list[Recipe]) -> list[str]:
+    """Unique recipe names, sorted case-insensitively, for the name typeahead."""
+    names = {(recipe.name or "").strip() for recipe in recipes}
+    names.discard("")
+    return sorted(names, key=str.casefold)
 
 
 def filter_recipes_by_search(recipes: list[Recipe], query: str) -> list[Recipe]:

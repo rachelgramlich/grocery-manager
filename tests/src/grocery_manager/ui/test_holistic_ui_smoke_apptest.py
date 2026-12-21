@@ -77,6 +77,7 @@ def test_holistic_primary_page_opens(page_label: str, body_needle: str) -> None:
 
     markdown_blob = " ".join(m.value or "" for m in at.markdown)
     markdown_blob += " ".join(t.placeholder or "" for t in at.text_input)
+    markdown_blob += " ".join(sb.placeholder or "" for sb in at.selectbox)
     assert body_needle in markdown_blob
 
 

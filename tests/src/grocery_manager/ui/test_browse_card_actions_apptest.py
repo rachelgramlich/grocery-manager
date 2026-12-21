@@ -4,13 +4,18 @@ from __future__ import annotations
 
 from ui_source import apptest_assert_no_exception, apptest_open_page, apptest_start_app
 
-from src.grocery_manager.ui.browse_logic import browse_session_open_card_key
+from src.grocery_manager.ui.browse_logic import (
+    browse_filters_panel_key,
+    browse_session_open_card_key,
+)
 from src.grocery_manager.ui.ids import (
+    CONTROL_BROWSE_APPLY,
     CONTROL_BROWSE_CARD_ADD,
     CONTROL_BROWSE_CARD_CLOSE,
     CONTROL_BROWSE_CARD_INGREDIENTS,
     CONTROL_BROWSE_CARD_OPEN,
     CONTROL_BROWSE_RESET,
+    CONTROL_BROWSE_SEARCH,
     control_streamlit_key,
 )
 from src.grocery_manager.ui.views import PAGE_LABEL_BROWSE
@@ -85,11 +90,51 @@ def test_add_to_weekly_list_confirms_and_closes_card() -> None:
     assert _buttons(at, CONTROL_BROWSE_CARD_OPEN)
 
 
-def test_recipe_name_is_first_filter_and_narrows_grid() -> None:
+def _name_box(at):
+    prefix = control_streamlit_key(CONTROL_BROWSE_SEARCH)
+    return next(sb for sb in at.selectbox if str(sb.key).startswith(prefix))
+
+
+def test_recipe_name_is_first_filter_and_suggests_names() -> None:
     at = _open_browse()
-    assert at.text_input[0].label == "Recipe name"
-    at.text_input[0].set_value("no such recipe").run(timeout=120)
-    apptest_assert_no_exception(at, context="name filter")
-    assert not _buttons(at, CONTROL_BROWSE_CARD_OPEN)
-    at.text_input[0].set_value("soup").run(timeout=120)
+    box = _name_box(at)
+    assert box.label == "Recipe name"
+    assert at.selectbox[0].key == box.key, "Recipe name should be the first filter"
+    assert box.options == ["Test Soup"]
+    assert box.value is None
+    assert box.proto.accept_new_options
+
+
+def test_picking_a_suggested_name_narrows_grid() -> None:
+    at = _open_browse()
+    _name_box(at).set_value("Test Soup").run(timeout=120)
+    apptest_assert_no_exception(at, context="pick suggestion")
     assert len(_buttons(at, CONTROL_BROWSE_CARD_OPEN)) == 1
+
+
+def _filters_panel(at):
+    panels = [e for e in at.expander if e.label == "Filters"]
+    assert len(panels) == 1, "Filters panel missing"
+    return panels[0]
+
+
+def test_filters_panel_starts_collapsed_with_name_outside() -> None:
+    at = _open_browse()
+    panel = _filters_panel(at)
+    assert panel.proto.expanded is False
+    # Recipe name stays visible above the collapsed panel.
+    assert not [sb for sb in panel.selectbox if sb.label == "Recipe name"]
+    assert [b for b in panel.button if b.label == "Apply filters"]
+
+
+def test_apply_and_reset_re_render_filters_panel_collapsed() -> None:
+    at = _open_browse()
+    # A new panel key makes the browser mount a fresh, collapsed panel.
+    before = browse_filters_panel_key(at.session_state)
+    at.button(key=control_streamlit_key(CONTROL_BROWSE_APPLY)).click().run(timeout=120)
+    apptest_assert_no_exception(at, context="apply")
+    after_apply = browse_filters_panel_key(at.session_state)
+    assert after_apply != before
+    assert _filters_panel(at).proto.expanded is False
+    at.button(key=control_streamlit_key(CONTROL_BROWSE_RESET)).click().run(timeout=120)
+    assert browse_filters_panel_key(at.session_state) not in {before, after_apply}

@@ -32,6 +32,7 @@ from src.grocery_manager.ui.app_title import render_app_title, render_notion_hub
 from src.grocery_manager.ui.components.dropdown_dismiss import install_dropdown_dismiss
 from src.grocery_manager.ui.components.feedback import render_feedback_controls
 from src.grocery_manager.ui.components.loading import loading_indicator, mount_global_loading_banner
+from src.grocery_manager.ui.components.search_option_labels import install_search_option_labels
 from src.grocery_manager.ui.db_access import get_db
 from src.grocery_manager.ui.external_links import install_external_links
 from src.grocery_manager.ui.ids import (
@@ -209,6 +210,7 @@ def main() -> None:
 
     install_dropdown_dismiss()
     install_external_links()
+    install_search_option_labels()
 
 
 if __name__ == "__main__":
