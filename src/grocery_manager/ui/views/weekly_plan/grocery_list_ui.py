@@ -30,7 +30,9 @@ from src.grocery_manager.ui.aisle_fixes_ui import (
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.db_access import get_db
 from src.grocery_manager.ui.grocery_flow import (
+    GroceryPreBuildOptions,
     default_pre_build_grocery_options,
+    stash_grocery_result,
     sync_list_debug_log_adjustments,
 )
 from src.grocery_manager.ui.grocery_helpers import render_copy_button
@@ -290,6 +292,54 @@ def render_grocery_list_section(
         st.rerun()
 
 
+def render_quick_list_section(db: NotionRecipesDB) -> None:
+    """Ad hoc pasted list: the extra-items path with no meals, pantry, or saved plan."""
+    if st.session_state.get("grocery_result"):
+        _render_grocery_result()
+        return
+    apply_saved_aisle_fixes()
+    render_weekly_sub_block_anchor(BLOCK_WEEKLY_GROCERY_PRE_BUILD)
+
+    items_text = st.text_area(
+        "Your list (one item per line)",
+        placeholder="Paste or type your list, one item per line",
+        height=220,
+        key=_grocery_pre_extra_items_widget_key(),
+    )
+    default_recurring = default_pre_build_grocery_options(st.session_state).default_recurring
+    with st.expander("Recurring Items", expanded=False):
+        include_recurring = st.checkbox("Add recurring items", value=False)
+        recurring_text = st.text_area(
+            "Recurring items for this list (one per line)",
+            value="\n".join(default_recurring),
+            height=100,
+            disabled=not include_recurring,
+            help="Edits here apply to this run only; change saved defaults in Pantry & recurring.",
+        )
+    if not include_recurring:
+        recurring_text = ""
+
+    if st.button("Create grocery list", type="primary", key="create_quick_list"):
+        if not parse_line_items_text(f"{items_text}\n{recurring_text}"):
+            st.warning("Add at least one item first.")
+            return
+        with loading_indicator("Building grocery list…"):
+            stash_grocery_result(
+                st.session_state,
+                db,
+                [],
+                GroceryPreBuildOptions(
+                    exclude_pantry=False,
+                    recurring_text=recurring_text,
+                    default_recurring=default_recurring,
+                    extra_items_text=items_text,
+                ),
+                recipes=[],
+            )
+        queue_weekly_scroll(BLOCK_WEEKLY_GROCERY_RESULT)
+        st.rerun()
+
+
 def _render_grocery_result() -> None:
     render_weekly_sub_block_anchor(BLOCK_WEEKLY_GROCERY_RESULT)
     result = st.session_state.grocery_result
@@ -349,38 +399,39 @@ def _render_grocery_result() -> None:
     if final_items or meal_names:
         render_weekly_sub_block_anchor(BLOCK_WEEKLY_GROCERY_RESULT_CUSTOMIZE)
         _render_debug_log_controls(result)
-        db = get_db()
-        meals = meal_entries_with_links(meal_names, cached_query_recipes(db))
-        meals_copy_text = format_meals_copy_text(meals)
         grocery_copy_text = format_grocery_items_copy_text(final_items)
 
         st.markdown("### Copy list")
-        st.caption(
-            "Edit below if needed. Use **Copy meals** for Apple Notes (tappable recipe links). "
-            "Use **Copy list** for groceries."
-        )
-        st.markdown("**Meals**")
-        meals_fingerprint = tuple(meals)
-        if st.session_state.get("meals_final_list_fingerprint") != meals_fingerprint:
-            st.session_state["meals_final_list_fingerprint"] = meals_fingerprint
-            st.session_state["meals_final_list"] = meals_copy_text
-        st.text_area(
-            "Meals",
-            height=120,
-            label_visibility="collapsed",
-            key="meals_final_list",
-        )
-        meals_for_copy = st.session_state.get("meals_final_list", meals_copy_text)
-        render_copy_button(
-            meals_for_copy,
-            label="Copy meals",
-            key="meals_copy",
-            html_clipboard=format_meals_copy_html(meals),
-            caption=(
-                "**Copy meals** puts plain text plus rich links on the clipboard (best for Notes). "
-                "Select-all in the box above copies plain text only."
-            ),
-        )
+        if meal_names:
+            db = get_db()
+            meals = meal_entries_with_links(meal_names, cached_query_recipes(db))
+            meals_copy_text = format_meals_copy_text(meals)
+            st.caption(
+                "Edit below if needed. Use **Copy meals** for Apple Notes (tappable recipe links). "
+                "Use **Copy list** for groceries."
+            )
+            st.markdown("**Meals**")
+            meals_fingerprint = tuple(meals)
+            if st.session_state.get("meals_final_list_fingerprint") != meals_fingerprint:
+                st.session_state["meals_final_list_fingerprint"] = meals_fingerprint
+                st.session_state["meals_final_list"] = meals_copy_text
+            st.text_area(
+                "Meals",
+                height=120,
+                label_visibility="collapsed",
+                key="meals_final_list",
+            )
+            meals_for_copy = st.session_state.get("meals_final_list", meals_copy_text)
+            render_copy_button(
+                meals_for_copy,
+                label="Copy meals",
+                key="meals_copy",
+                html_clipboard=format_meals_copy_html(meals),
+                caption=(
+                    "**Copy meals** puts plain text plus rich links on the clipboard "
+                    "(best for Notes). Select-all in the box above copies plain text only."
+                ),
+            )
 
         st.markdown("**Grocery list**")
         render_fix_aisle_form(final_items)

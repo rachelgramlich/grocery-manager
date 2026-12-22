@@ -130,6 +130,88 @@
             font-weight: 700;
         }
 
+        /* "How do you want to start?": radio options as boxes. The Quick list caption is a
+           tooltip on hover; touch screens show it inside the box once selected. */
+        [class*="st-key-weekly_plan_mode_choice"],
+        [class*="st-key-weekly_plan_mode_choice"] .stRadio,
+        [class*="st-key-weekly_plan_mode_choice"] [role="radiogroup"] {
+            width: 100% !important;
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"] [role="radiogroup"] {
+            display: grid;
+            gap: 0.6rem;
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"] [role="radiogroup"] > div {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid var(--gw-border-soft);
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(92, 16, 64, 0.08);
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"] [role="radiogroup"] > div:hover {
+            border-color: var(--gw-accent);
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"]
+            [role="radiogroup"] > div:has(label[data-selected="true"]) {
+            border-color: var(--gw-accent);
+            box-shadow: inset 0 0 0 1px var(--gw-accent);
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"] label[data-testid="stRadioOption"] {
+            width: 100%;
+            margin: 0;
+            padding: 0.85rem 1rem;
+            cursor: pointer;
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"] label[data-testid="stRadioOption"] p {
+            font-weight: 600;
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"] [data-testid="stRadioCaption"] {
+            display: none;
+            padding: 0 1rem 0.85rem;
+        }
+
+        [class*="st-key-weekly_plan_mode_choice"] [data-testid="stRadioCaption"] * {
+            color: var(--gw-text) !important;
+            opacity: 1 !important;
+        }
+
+        @media (hover: hover) {
+            [class*="st-key-weekly_plan_mode_choice"] [data-testid="stRadioCaption"] {
+                position: absolute;
+                z-index: 10;
+                top: calc(100% + 0.35rem);
+                left: 0.75rem;
+                max-width: min(26rem, calc(100% - 1.5rem));
+                padding: 0.6rem 0.8rem;
+                background: #ffffff;
+                border: 1px solid var(--gw-accent);
+                border-radius: 10px;
+                box-shadow: 0 4px 14px rgba(92, 16, 64, 0.18);
+                pointer-events: none;
+            }
+
+            [class*="st-key-weekly_plan_mode_choice"]
+                [role="radiogroup"] > div:is(:hover, :has(:focus-visible))
+                [data-testid="stRadioCaption"] {
+                display: block;
+            }
+        }
+
+        @media (hover: none) {
+            [class*="st-key-weekly_plan_mode_choice"]
+                [role="radiogroup"] > div:has(label[data-selected="true"])
+                [data-testid="stRadioCaption"] {
+                display: block;
+            }
+        }
+
         .stApp {
             background-color: var(--gw-bg);
             color: var(--gw-text);

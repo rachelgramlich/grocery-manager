@@ -50,9 +50,9 @@ def _plan_slot_origins(session_state: Any) -> list[str]:
 
 
 def ensure_weekly_plan_session_for_browse(session_state: Any) -> None:
-    """Start a new weekly plan in session when the user has not clicked Continue yet."""
+    """Start a new weekly plan in session when none is started (a quick list is not a plan)."""
     weekly_state = _weekly_state()
-    if weekly_state._weekly_plan_mode() is not None:
+    if weekly_state._weekly_plan_mode() not in (None, "quick"):
         return
     session_state.weekly_plan_mode = "new"
     weekly_state._reset_weekly_plan_workflow(clear_mode=False)
