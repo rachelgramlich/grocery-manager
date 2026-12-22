@@ -179,6 +179,7 @@
 
         [class*="st-key-weekly_plan_mode_choice"] [data-testid="stRadioCaption"] * {
             color: var(--gw-text) !important;
+            opacity: 1 !important;
         }
 
         @media (hover: hover) {
