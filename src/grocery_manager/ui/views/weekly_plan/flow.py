@@ -10,7 +10,10 @@ from src.grocery_manager.ui.components.loading import clear_global_loading_banne
 from src.grocery_manager.ui.db_access import get_db
 from src.grocery_manager.ui.ingredient_index_warm import schedule_ingredient_index_warm
 from src.grocery_manager.ui.notion_cache import cached_query_recipes, notion_cache_generation
-from src.grocery_manager.ui.views.weekly_plan.grocery_list_ui import render_grocery_list_section
+from src.grocery_manager.ui.views.weekly_plan.grocery_list_ui import (
+    render_grocery_list_section,
+    render_quick_list_section,
+)
 from src.grocery_manager.ui.views.weekly_plan.plan_entry import (
     _ensure_plan_session_defaults,
     _render_meal_count_input,
@@ -24,6 +27,7 @@ from src.grocery_manager.ui.views.weekly_plan.state import (
     _current_plan_names,
     _invalidate_stale_grocery_result,
     _plan_meals_builder_unlocked,
+    _quick_list_mode,
 )
 from src.grocery_manager.ui.views.weekly_plan.step_ui import (
     WeeklyRailStep,
@@ -96,6 +100,13 @@ def render_create_weekly_plan() -> None:
     ) as show_get_started:
         if show_get_started and not _render_weekly_plan_entry():
             return
+
+    if _quick_list_mode():
+        with weekly_step_block(WeeklyRailStep.GROCERY_LIST, recipe_names=[]) as show_quick_list:
+            if show_quick_list:
+                render_quick_list_section(db)
+        render_weekly_scroll_into_view()
+        return
 
     _ensure_plan_session_defaults()
 

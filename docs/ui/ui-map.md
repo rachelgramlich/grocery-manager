@@ -44,12 +44,12 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 
 | Block ID | UI (internal / legacy labels) |
 |----------|-------------------------------|
-| `weekly.plan_start` | How do you want to start? |
+| `weekly.plan_start` | How do you want to start? (boxes: Quick list, new, saved, dev) |
 | `weekly.meals` | Plan meals — meal count |
 | `weekly.meals.build` | Plan meals — build / pin / **Build my plan** |
 | `weekly.meals.list` | Plan meals — your meals (swap) |
 | `weekly.meals.save` | Plan meals — save to Notion |
-| `weekly.grocery_pre_build` | Grocery list — pre-build options |
+| `weekly.grocery_pre_build` | Grocery list — pre-build options (Quick list: pasted items) |
 | `weekly.grocery_recipe_review` | Grocery list — review ingredients (main path) |
 | `weekly.grocery_result` | Grocery list — built list |
 | `weekly.grocery_result.summary` | Grocery list — summary (build result) |

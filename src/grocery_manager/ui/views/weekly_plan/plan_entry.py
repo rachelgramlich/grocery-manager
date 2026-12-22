@@ -46,7 +46,7 @@ from src.grocery_manager.ui.dev_jumps import (
     resolve_dev_jump_meal_names,
     sync_dev_manual_multiselect,
 )
-from src.grocery_manager.ui.ids import BLOCK_WEEKLY_MEALS
+from src.grocery_manager.ui.ids import BLOCK_WEEKLY_GROCERY_PRE_BUILD, BLOCK_WEEKLY_MEALS
 from src.grocery_manager.ui.ingredient_index_warm import (
     schedule_ingredient_index_warm,
     warmed_ingredient_index_if_ready,
@@ -102,6 +102,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from src.grocery_manager.integrations.notion import ColumnInfo, NotionRecipesDB
+
+_QUICK_LIST_HELP = (
+    "Paste a list and get it sorted by aisle, exactly as typed. "
+    "No meals, pantry exclusions, or saved plan. Recurring items are off unless you add them."
+)
 
 
 def _meal_plan_picker_columns(db: NotionRecipesDB) -> tuple[str | None, str | None]:
@@ -563,10 +568,11 @@ def _render_dev_jump_tools(db: NotionRecipesDB, all_recipes: list) -> None:
 
 
 def _render_weekly_plan_entry() -> bool:
-    """Prompt for new / saved / dev mode. Returns True when the user may continue planning."""
+    """Prompt for a start mode. Returns True when the user may continue planning."""
     mode = _weekly_plan_mode()
     if mode is not None:
         labels = {
+            "quick": "Quick list",
             "new": "New weekly plan",
             "saved": "Continue from a saved plan",
             "dev": "Dev mode (do not save)",
@@ -583,14 +589,18 @@ def _render_weekly_plan_entry() -> bool:
 
     st.markdown("### How do you want to start?")
     mode_options = _weekly_plan_mode_choices()
+    st.session_state.setdefault("weekly_plan_mode_choice", "new")
     choice = st.radio(
         "Weekly plan session",
         options=mode_options,
         format_func=lambda value: {
+            "quick": "Quick list :material/info:",
             "new": "Start a new weekly plan",
             "saved": "Continue a saved weekly plan",
             "dev": "Dev mode (nothing saved to Notion)",
         }[value],
+        # Styled as a hover tooltip on the Quick list box (app_theme.css).
+        captions=[_QUICK_LIST_HELP if mode == "quick" else "" for mode in mode_options],
         key="weekly_plan_mode_choice",
         label_visibility="collapsed",
     )
@@ -638,8 +648,12 @@ def _render_weekly_plan_entry() -> bool:
         if choice == "saved" and not saved_plans:
             return False
         st.session_state.weekly_plan_mode = choice
-        set_expanded_step(WeeklyRailStep.PLAN_MEALS)
         _reset_weekly_plan_workflow(clear_mode=False)
+        if choice == "quick":
+            set_expanded_step(WeeklyRailStep.GROCERY_LIST)
+            queue_weekly_scroll(BLOCK_WEEKLY_GROCERY_PRE_BUILD)
+            st.rerun()
+        set_expanded_step(WeeklyRailStep.PLAN_MEALS)
         if choice == "saved" and selected_plan_name:
             with loading_indicator("Loading saved plan from Notion…"):
                 loaded_recipes = saved_plan_recipe_names(saved_plans, selected_plan_name)

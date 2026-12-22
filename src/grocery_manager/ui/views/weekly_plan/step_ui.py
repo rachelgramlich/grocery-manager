@@ -17,6 +17,7 @@ from src.grocery_manager.ui.ids import (
 from src.grocery_manager.ui.views.weekly_plan.state import (
     _DEV_PLAN_MEALS_ACK_FP_KEY,
     _plan_meals_step_done,
+    _quick_list_mode,
     _weekly_plan_mode,
 )
 
@@ -100,7 +101,7 @@ def weekly_step_state(step: WeeklyRailStep, *, recipe_names: list[str]) -> Weekl
 
     if _grocery_list_done():
         return "done"
-    if not recipe_names and not _grocery_in_progress():
+    if not recipe_names and not _grocery_in_progress() and not _quick_list_mode():
         return "upcoming"
     return "active" if active == step else "upcoming"
 
@@ -278,7 +279,7 @@ def _rail_segment_state(
 
 
 def render_weekly_step_rail(*, recipe_names: list[str]) -> None:
-    """Three-step progress rail; clicking a segment expands that block."""
+    """Progress rail (quick lists skip Plan meals); clicking a segment expands that block."""
     if not weekly_plan_has_started():
         return
 
@@ -288,8 +289,13 @@ def render_weekly_step_rail(*, recipe_names: list[str]) -> None:
     if subcaption:
         st.caption(subcaption)
     with st.container(key="weekly_step_rail"):
-        cols = st.columns(len(RAIL_STEP_ORDER))
-        for col, step in zip(cols, RAIL_STEP_ORDER, strict=True):
+        steps = [
+            step
+            for step in RAIL_STEP_ORDER
+            if not (step == WeeklyRailStep.PLAN_MEALS and _quick_list_mode())
+        ]
+        cols = st.columns(len(steps))
+        for col, step in zip(cols, steps, strict=True):
             segment_state = _rail_segment_state(
                 step,
                 recipe_names=recipe_names,

@@ -49,7 +49,7 @@ from src.grocery_manager.ui.notion_cache import (
 if TYPE_CHECKING:
     from src.grocery_manager.integrations.notion import Recipe
 
-_WEEKLY_PLAN_MODES = ("new", "saved", "dev")
+_WEEKLY_PLAN_MODES = ("quick", "new", "saved", "dev")
 _SAVE_WEEK_CHOICE_KEY = "weekly_plan_save_week_choice"
 # Widget key for meal count; ``plan_meal_count`` persists when the weekly tab is not rendered.
 PLAN_MEAL_COUNT_WIDGET_KEY = "plan_meal_count_input"
@@ -186,6 +186,11 @@ def _weekly_plan_mode() -> str | None:
     return mode
 
 
+def _quick_list_mode() -> bool:
+    """Ad hoc pasted list: no meals, no saved plan, straight to the grocery step."""
+    return _weekly_plan_mode() == "quick"
+
+
 def _weekly_plan_persists_tracking_stats_to_notion() -> bool:
     """Meal-plan tracking columns (rejection/selection/status) skip Notion in dev mode."""
     return _weekly_plan_mode() != "dev"
@@ -209,6 +214,8 @@ def _ack_dev_plan_meals_ready(recipe_names: list[str]) -> None:
 
 def _plan_meals_step_done(recipe_names: list[str]) -> bool:
     """Rail step 2 done: Notion save fingerprint or dev-mode continue (no Notion write)."""
+    if _quick_list_mode():
+        return True
     return _matching_saved_plan(recipe_names) is not None or _dev_plan_meals_acknowledged(
         recipe_names,
     )
