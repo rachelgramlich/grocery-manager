@@ -44,7 +44,7 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 
 | Block ID | UI (internal / legacy labels) |
 |----------|-------------------------------|
-| `weekly.plan_start` | How do you want to start? (boxes: Quick list, new, saved, dev) |
+| `weekly.plan_start` | How do you want to start? (boxes: new, saved, Quick list, dev) |
 | `weekly.meals` | Plan meals — meal count |
 | `weekly.meals.build` | Plan meals — build / pin / **Build my plan** |
 | `weekly.meals.list` | Plan meals — your meals (swap) |

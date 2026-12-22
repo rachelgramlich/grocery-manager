@@ -589,14 +589,13 @@ def _render_weekly_plan_entry() -> bool:
 
     st.markdown("### How do you want to start?")
     mode_options = _weekly_plan_mode_choices()
-    st.session_state.setdefault("weekly_plan_mode_choice", "new")
     choice = st.radio(
         "Weekly plan session",
         options=mode_options,
         format_func=lambda value: {
-            "quick": "Quick list :material/info:",
             "new": "Start a new weekly plan",
             "saved": "Continue a saved weekly plan",
+            "quick": "Quick list :material/info:",
             "dev": "Dev mode (nothing saved to Notion)",
         }[value],
         # Styled as a hover tooltip on the Quick list box (app_theme.css).

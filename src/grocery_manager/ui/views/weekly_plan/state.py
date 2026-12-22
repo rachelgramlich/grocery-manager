@@ -49,7 +49,7 @@ from src.grocery_manager.ui.notion_cache import (
 if TYPE_CHECKING:
     from src.grocery_manager.integrations.notion import Recipe
 
-_WEEKLY_PLAN_MODES = ("quick", "new", "saved", "dev")
+_WEEKLY_PLAN_MODES = ("new", "saved", "quick", "dev")
 _SAVE_WEEK_CHOICE_KEY = "weekly_plan_save_week_choice"
 # Widget key for meal count; ``plan_meal_count`` persists when the weekly tab is not rendered.
 PLAN_MEAL_COUNT_WIDGET_KEY = "plan_meal_count_input"

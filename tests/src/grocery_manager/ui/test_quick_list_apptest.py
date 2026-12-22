@@ -34,7 +34,7 @@ def _household(monkeypatch: pytest.MonkeyPatch) -> None:
 def _open_quick_list():
     at = apptest_start_app(timeout=120)
     radio = at.radio(key="weekly_plan_mode_choice")
-    assert radio.options[0].startswith("Quick list")
+    assert radio.options[2].startswith("Quick list")
     assert radio.value == "new", "existing default must not change"
     radio.set_value("quick").run(timeout=120)
     at.button(key="weekly_plan_mode_continue").click().run(timeout=120)

@@ -24,7 +24,7 @@ The rail is **navigation and progress**, not a separate wizard. **Copy & finish*
 
 ### Start options
 
-**Get started** shows four boxes: **Quick list**, **Start a new weekly plan** (default), **Continue a saved weekly plan**, **Dev mode**.
+**Get started** shows four boxes: **Start a new weekly plan** (default), **Continue a saved weekly plan**, **Quick list**, **Dev mode**.
 
 **Quick list** is a shortcut to the "Add extra items" path for an ad hoc list. It skips **Plan meals** (no pill on the rail), asks for a pasted list, and goes straight to the result. Items ship exactly as typed, pantry exclusions never apply, recurring items are off until ticked, and no weekly plan is saved. Hovering over the box (or selecting it on a phone) explains this.
 
