@@ -117,6 +117,6 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | Page bodies | `ui/views/*.py`, `ui/views/weekly_plan/` |
 | Weekly grocery build logic | `shopping/weekly_grocery_build.py`, `shopping/grocery_list_edits.py` |
 | Weekly grocery UI session | `ui/grocery_flow.py` (Streamlit state only) |
-| Shared widgets | `ui/components/` (`loading`, `feedback`, `dropdown_dismiss`), `ui/notion_cache.py`, … |
+| Shared widgets | `ui/components/` (`loading`, `feedback`, `dropdown_dismiss`, `sidebar_autocollapse`), `ui/notion_cache.py`, … |
 
 Feedback backlog **Surface** should use a **page slug** (`weekly`, `add`, …) unless a block ID is more helpful.
