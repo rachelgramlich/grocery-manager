@@ -132,13 +132,16 @@ def test_persist_reviewed_ingredients_to_notion_updates_changed_recipes() -> Non
     updated = persist_reviewed_ingredients_to_notion(
         db,
         selected=["Soup"],
-        overrides={"soup": "2 cups flour\n"},
+        overrides={"soup": "(Optional) 2 medium leeks, thinly sliced\n"},
         recipes=[recipe],
         baseline_review={"Soup": "1 cup flour\n"},
     )
 
     assert updated == 1
-    db.update_recipe.assert_called_once()
+    db.update_recipe.assert_called_once_with(
+        recipe.page_id,
+        {"Ingredients": "(Optional) 2 medium leeks, thinly sliced"},
+    )
 
 
 def test_persist_reviewed_ingredients_skips_unchanged() -> None:

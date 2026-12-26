@@ -9,6 +9,7 @@ from __future__ import annotations
 __all__ = [
     "apply_removals",
     "format_ingredients_for_review",
+    "ingredients_as_typed",
     "is_directive",
     "is_removal_directive",
     "merge_ingredients",
@@ -349,6 +350,11 @@ def prepare_ingredients_for_notion(
         if cleaned:
             kept.append(cleaned)
     return ingredients_to_text(_dedupe_recipe_storage_lines(kept))
+
+
+def ingredients_as_typed(text: str) -> str:
+    """Edited ingredient text for Notion: the user's own wording, never reparsed."""
+    return "\n".join(line.rstrip() for line in text.splitlines()).strip()
 
 
 def format_ingredients_for_review(text: str) -> str:

@@ -8,7 +8,7 @@ from typing import Any
 
 from src.grocery_manager.ingredients.sync import (
     format_ingredients_for_review,
-    prepare_ingredients_for_notion,
+    ingredients_as_typed,
 )
 from src.grocery_manager.integrations.notion import NotionRecipesDB, Recipe, recipe_lookup_key
 from src.grocery_manager.integrations.notion_list_logs import persist_list_log_to_notion
@@ -77,8 +77,7 @@ def persist_reviewed_ingredients_to_notion(
         edited = overrides.get(recipe_lookup_key(name), "")
         if edited.strip() == baseline_review.get(name, "").strip():
             continue
-        prepared = prepare_ingredients_for_notion(edited, source_url=recipe.link)
-        db.update_recipe(recipe.page_id, {ingredients_column: prepared})
+        db.update_recipe(recipe.page_id, {ingredients_column: ingredients_as_typed(edited)})
         updated += 1
     return updated
 
