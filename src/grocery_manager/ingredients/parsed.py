@@ -44,6 +44,7 @@ from src.grocery_manager.ingredients.line_strips import (
     _strip_leading_to_prefix,
     _strip_optional_prefix,
     _strip_or_prefix,
+    optional_prefix,
 )
 from src.grocery_manager.ingredients.nltk_bootstrap import ensure_nltk_data
 
@@ -640,6 +641,11 @@ def _keep_fresh_on_root(context: str, name: str) -> str:
     return name
 
 
+_PACKAGED_PRODUCT_RE = re.compile(
+    r"\b(?:frozen|canned)(?:\s+(?!(?:thawed|defrosted|drained|rinsed)\b)[a-z]+(?:-[a-z]+)*)+",
+)
+
+
 def _match_preserved_product(name: str) -> str | None:
     lowered = name.lower()
     if re.search(r"\bor\b.*\b(?:stock|broth)\b", lowered):
@@ -651,12 +657,10 @@ def _match_preserved_product(name: str) -> str | None:
     ground_match = re.search(r"\bground\s+([a-z]+)", lowered)
     if ground_match and "pepper" not in lowered and "salt" not in lowered:
         return f"ground {ground_match.group(1)}"
-    frozen_match = re.search(r"\bfrozen\s+([a-z]+(?:\s+[a-z]+)?)", lowered)
-    if frozen_match:
-        return f"frozen {frozen_match.group(1)}"
-    canned_match = re.search(r"\bcanned\s+([a-z]+(?:\s+[a-z]+)?)", lowered)
-    if canned_match:
-        return f"canned {canned_match.group(1)}"
+    # The whole product name: ``frozen shredded hash browns``, not ``frozen shredded hash``.
+    packaged_match = _PACKAGED_PRODUCT_RE.search(lowered)
+    if packaged_match:
+        return " ".join(packaged_match.group(0).split())
     for form in ("diced", "crushed", "stewed", "fire-roasted", "whole peeled", "whole"):
         if re.search(rf"\b{re.escape(form)}\s+tomatoes?\b", lowered):
             if form == "whole peeled":
@@ -1414,8 +1418,8 @@ _LEADING_INCH_RE = re.compile(
 )
 
 
-def format_ingredient_for_storage(line: str) -> str:
-    """Parse a raw ingredient line into a cleaned ``{qty} {name}`` string for Notion."""
+def _format_ingredient_body_for_storage(line: str) -> str:
+    """The storage line for *line* without its leading ``(Optional)``."""
     if is_junk_ingredient(line):
         return ""
     text = _strip_leading_to_prefix(
@@ -1431,12 +1435,26 @@ def format_ingredient_for_storage(line: str) -> str:
         return ""
     if _should_preserve_raw_line(line):
         return _strip_trailing_prep_commas(_normalize_unicode_for_storage(line.strip()))
-    parse_text = _LEADING_INCH_RE.sub("", _strip_parenthetical_notes(text))
+    parse_text = _LEADING_INCH_RE.sub("", _strip_parenthetical_notes(text)).strip()
+    if not parse_text:
+        return ""
     parsed = _parse_with_library(parse_text)
     raw_source = _strip_leading_to_prefix(
         _strip_or_prefix(_strip_optional_prefix(_normalize_unicode_for_storage(line.strip()))),
     )
     return _build_storage_line(parsed, parse_text, source_line=raw_source)
+
+
+def format_ingredient_for_storage(line: str) -> str:
+    """Parse a raw ingredient line into a cleaned ``{qty} {name}`` string for Notion.
+
+    A leading ``(Optional)`` stays in the stored line.
+    """
+    stored = _format_ingredient_body_for_storage(line)
+    prefix = optional_prefix(line)
+    if stored and prefix.startswith("(") and not optional_prefix(stored):
+        return f"{prefix} {stored}"
+    return stored
 
 
 def minimal_clean_for_storage(line: str) -> str:
@@ -1576,7 +1594,7 @@ def format_garlic_grocery_amount(amount: str) -> str:
 
 
 def format_stored_line_for_display(line: str) -> str:
-    """Render a Notion storage line as human-readable text (review UI, exports)."""
+    """Render a Notion line for the review UI: as written, with storage codes spelled out."""
     text = _normalize_unicode(line.strip())
     if not text:
         return line
@@ -1591,8 +1609,6 @@ def format_stored_line_for_display(line: str) -> str:
         return format_lemon_zest_grocery_line(amount)
     if amount.startswith(("clove:", "head:", "zest:")):
         return line
-    if looks_like_stored_ingredient_line(text):
-        return f"{amount} {name}".strip()
     return line
 
 
@@ -1605,7 +1621,7 @@ _GARLIC_CLOVE_LINE_RE = re.compile(
 
 def parse_stored_ingredient(line: str) -> tuple[str, str | None]:
     """Parse a cleaned ingredient line into ``(name, amount | None)``."""
-    text = _normalize_unicode(line.strip())
+    text = _strip_optional_prefix(_normalize_unicode(line.strip()))
     if not text:
         return "", None
 
@@ -1654,7 +1670,7 @@ def parse_stored_ingredient(line: str) -> tuple[str, str | None]:
         name = _prefer_plural_form(_strip_size_descriptors(_simplify_parsed_name(text)))
         return _canonicalize_grocery_name(name), None
 
-    parsed = _parse_with_library(_strip_optional_prefix(text))
+    parsed = _parse_with_library(text)
     name = _simplify_parsed_name(parsed.name[0].text) if parsed.name else text
     selected = _select_amount(list(parsed.amount or []), text)
     if selected is None or _is_volume_unit(_amount_unit(selected)):

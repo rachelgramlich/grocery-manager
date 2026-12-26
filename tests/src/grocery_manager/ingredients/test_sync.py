@@ -83,7 +83,7 @@ def test_format_ingredients_for_review_merges_wrapped_lines() -> None:
     lines = display.splitlines()
     assert lines == [
         "Salt and pepper, to taste",
-        "2 leeks, light green white parts only",
+        "2 medium leeks, light green white parts only",
     ]
 
 

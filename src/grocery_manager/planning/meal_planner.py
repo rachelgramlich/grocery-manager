@@ -14,6 +14,7 @@ __all__ = [
 ]
 
 import json
+import logging
 import random
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -48,6 +49,9 @@ DEFAULT_FILTER_WEEKNIGHT_COLUMN = "Dinner: Weeknight Friendly"
 type FilterValue = str | list[str] | bool | None
 
 
+_logger = logging.getLogger(__name__)
+
+
 @dataclass
 class MealPlanFilters:
     """Per-column filter values. Omitted columns are not filtered."""
@@ -65,7 +69,10 @@ def _ingredient_keys_for_text(raw: str) -> frozenset[str]:
     lines, _ = parse_ingredients_text(raw)
     result: set[str] = set()
     for line in lines:
-        result.update(filter_ingredient_keys(line))
+        try:
+            result.update(filter_ingredient_keys(line))
+        except Exception:  # One unreadable line must not take down every recipe page.
+            _logger.exception("Skipped an ingredient line the filter index could not read")
     return frozenset(result)
 
 

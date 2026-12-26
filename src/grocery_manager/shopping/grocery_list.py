@@ -38,6 +38,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
+from src.grocery_manager.ingredients.line_strips import optional_prefix
 from src.grocery_manager.ingredients.normalize import (
     aggregate_amounts,
     grocery_dedupe_key_from_notion_line,
@@ -244,6 +245,8 @@ def build_grocery_list(
 
     # collected maps normalized_name_lower → (display_name, [amounts])
     collected: dict[str, tuple[str, list[str | None]]] = {}
+    # "(Optional)" as written, for items that every recipe marks optional ("" once one needs it)
+    optional_marks: dict[str, str] = {}
     excluded_pantry: list[str] = []
     missing_ingredients: list[str] = []
     provenance: dict[str, set[str]] = {}
@@ -280,6 +283,7 @@ def build_grocery_list(
                     recipe_name=source_name,
                     provenance=provenance,
                     trace=trace,
+                    optional_marks=optional_marks,
                 )
             continue
 
@@ -313,14 +317,18 @@ def build_grocery_list(
                 recipe_name=recipe.name,
                 provenance=provenance,
                 trace=trace,
+                optional_marks=optional_marks,
             )
 
     seen: set[str] = set(collected.keys())
     grocery_items: list[str] = [
-        format_grocery_item(display_name, aggregate_amounts(amounts, name=display_name))
-        for display_name, amounts in collected.values()
+        _with_optional_mark(
+            optional_marks.get(key, ""),
+            format_grocery_item(display_name, aggregate_amounts(amounts, name=display_name)),
+        )
+        for key, (display_name, amounts) in collected.items()
     ]
-    item_provenance = _build_item_provenance(collected, provenance)
+    item_provenance = _build_item_provenance(collected, provenance, optional_marks)
 
     staples_start = len(grocery_items)
     for staple in staples or []:
@@ -386,6 +394,10 @@ def format_grocery_item(name: str, amount: str | None) -> str:
     return f"{amount} {name}"
 
 
+def _with_optional_mark(mark: str, item: str) -> str:
+    return f"{mark} {item}" if mark else item
+
+
 def normalize_grocery_list_item(item: str) -> str:
     """Normalize a grocery line for display, dedup, and aisle classification."""
     cleaned = strip_checklist_prefix(item)
@@ -396,7 +408,10 @@ def normalize_grocery_list_item(item: str) -> str:
         return ""
     if name.lower() == "garlic" and amount is not None:
         amount = aggregate_amounts([amount], name=name) or amount
-    return format_grocery_item(name.lower(), amount)
+    return _with_optional_mark(
+        optional_prefix(cleaned),
+        format_grocery_item(name.lower(), amount),
+    )
 
 
 def merge_grocery_items(
@@ -535,6 +550,7 @@ def _collect_ingredient_line(
     recipe_name: str | None = None,
     provenance: dict[str, set[str]] | None = None,
     trace: ListTrace | None = None,
+    optional_marks: dict[str, str] | None = None,
 ) -> None:
     """Parse *line*, deduplicate by normalised name, and accumulate amounts.
 
@@ -568,6 +584,9 @@ def _collect_ingredient_line(
             )
         return
     key = _grocery_collection_key(display_name)
+    if optional_marks is not None:
+        mark = optional_prefix(stripped_line)
+        optional_marks[key] = (optional_marks[key] and mark) if key in collected else mark
     if key in collected:
         existing_name, amounts = collected[key]
         display_name = _prefer_onion_display_name(existing_name, display_name)
@@ -590,6 +609,7 @@ def _collect_ingredient_line(
 def _build_item_provenance(
     collected: dict[str, tuple[str, list[str | None]]],
     provenance: dict[str, set[str]],
+    optional_marks: dict[str, str],
 ) -> dict[str, list[str]]:
     """Map formatted grocery items to the recipe names they came from."""
     item_provenance: dict[str, list[str]] = {}
@@ -597,7 +617,10 @@ def _build_item_provenance(
         recipes = provenance.get(key)
         if not recipes:
             continue
-        item = format_grocery_item(display_name, aggregate_amounts(amounts, name=display_name))
+        item = _with_optional_mark(
+            optional_marks.get(key, ""),
+            format_grocery_item(display_name, aggregate_amounts(amounts, name=display_name)),
+        )
         item_provenance[item] = sorted(recipes)
     return item_provenance
 

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import streamlit as st
 
 from src.grocery_manager.config import load_config
-from src.grocery_manager.ingredients.sync import prepare_ingredients_for_notion
+from src.grocery_manager.ingredients.sync import ingredients_as_typed
 from src.grocery_manager.integrations.notion_io_errors import NOTION_BOUNDARY_ERRORS
 from src.grocery_manager.planning.saved_weekly_plans import delete_saved_plan
 from src.grocery_manager.recipes.recipe_edit import recipe_edit_changes, recipe_edit_fields
@@ -166,10 +166,7 @@ def _save(
         return
     ingredients_col = schema.ingredients_column
     if ingredients_col and ingredients_col in changes:
-        link = edited.get(schema.link_column) or recipe.link
-        changes[ingredients_col] = prepare_ingredients_for_notion(
-            str(changes[ingredients_col]), source_url=link or None
-        )
+        changes[ingredients_col] = ingredients_as_typed(str(changes[ingredients_col]))
     if not changes:
         st.info("Nothing changed.")
         return
