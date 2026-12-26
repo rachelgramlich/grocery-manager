@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import re
 
+# ``Optional: salt`` and ``(Optional) 1/2 bag hash browns`` both name a real ingredient.
+_OPTIONAL_PREFIX_RE = re.compile(r"^(?:optional:|\(\s*optional\s*\)\s*[:,]?)\s*", re.IGNORECASE)
+
 
 def _strip_optional_prefix(text: str) -> str:
-    return re.sub(r"^optional:\s*", "", text, flags=re.IGNORECASE).strip()
+    return _OPTIONAL_PREFIX_RE.sub("", text).strip()
 
 
 def _strip_or_prefix(text: str) -> str:

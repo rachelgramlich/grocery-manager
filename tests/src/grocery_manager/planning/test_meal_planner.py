@@ -583,6 +583,22 @@ def test_build_ingredient_index_reparses_only_changed_ingredient_text(monkeypatc
     assert second["id-b"] > first["id-b"]
 
 
+def test_build_ingredient_index_survives_a_line_that_cannot_be_read(monkeypatch) -> None:
+    """One bad line crashed Browse for every recipe; now only that line is skipped."""
+    from src.grocery_manager.planning import meal_planner
+
+    real = meal_planner.filter_ingredient_keys
+
+    def _fails_on_one_line(line: str) -> set[str]:
+        if line == "unreadable line":
+            raise ValueError("Cannot parse an empty string.")
+        return real(line)
+
+    monkeypatch.setattr(meal_planner, "filter_ingredient_keys", _fails_on_one_line)
+    recipe = Recipe("bad-line", "Soup", None, "unreadable line\n2 zucchini", {})
+    assert build_ingredient_index([recipe]) == {"bad-line": {"zucchini"}}
+
+
 def test_build_ingredient_index_returns_independent_sets() -> None:
     recipes = [_recipe("A", page_id="id-a", ingredients="2 cups flour")]
     first = build_ingredient_index(recipes)

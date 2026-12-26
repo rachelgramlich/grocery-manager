@@ -1431,7 +1431,9 @@ def format_ingredient_for_storage(line: str) -> str:
         return ""
     if _should_preserve_raw_line(line):
         return _strip_trailing_prep_commas(_normalize_unicode_for_storage(line.strip()))
-    parse_text = _LEADING_INCH_RE.sub("", _strip_parenthetical_notes(text))
+    parse_text = _LEADING_INCH_RE.sub("", _strip_parenthetical_notes(text)).strip()
+    if not parse_text:
+        return ""
     parsed = _parse_with_library(parse_text)
     raw_source = _strip_leading_to_prefix(
         _strip_or_prefix(_strip_optional_prefix(_normalize_unicode_for_storage(line.strip()))),
@@ -1654,7 +1656,10 @@ def parse_stored_ingredient(line: str) -> tuple[str, str | None]:
         name = _prefer_plural_form(_strip_size_descriptors(_simplify_parsed_name(text)))
         return _canonicalize_grocery_name(name), None
 
-    parsed = _parse_with_library(_strip_optional_prefix(text))
+    parse_text = _strip_optional_prefix(text)
+    if not parse_text:
+        return "", None
+    parsed = _parse_with_library(parse_text)
     name = _simplify_parsed_name(parsed.name[0].text) if parsed.name else text
     selected = _select_amount(list(parsed.amount or []), text)
     if selected is None or _is_volume_unit(_amount_unit(selected)):
