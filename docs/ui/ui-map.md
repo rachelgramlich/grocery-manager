@@ -83,8 +83,8 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 
 | Block / control ID | UI |
 |--------------------|-----|
-| `browse.filters` | Meal-plan filter controls on page |
-| `browse.search` | Recipe name (first filter; typeahead lists matching names as you type; picking one, or pressing Enter on typed text, filters the grid with no Apply needed) |
+| `browse.filters` | Meal-plan filter controls on page (none applied by default) |
+| `browse.search` | Search recipes (grid updates as you type; ignores case, accents, apostrophes and word order; allows small typos; falls back to ingredients, instructions and tags, then to the closest names) |
 | `browse.filters.has_image` | Has image (grid can show a photo URL) |
 | `browse.filters.include_paused` | Include Paused meal-plan status |
 | `browse.filters.include_deprecated` | Include Deprecated meal-plan status |
@@ -92,7 +92,7 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | `browse.reset` | Reset (clears all filters) |
 | `browse.grid` | Recipe image grid |
 | `browse.card.open` | Tap a card's photo: flips it to show its actions (one card open at a time) |
-| `browse.card.ingredients` | Card back: Show ingredients (dialog; greyed out when none saved) |
+| `browse.card.edit` | Card back: View / Edit (pop-up with every field, Copy ingredients, Save, and Delete to Notion trash) |
 | `browse.card.link` | Card back: Open link (new tab; greyed out when no link) |
 | `browse.card.add` | Card back: Add to weekly list |
 | `browse.card.close` | Card back: flip back to the photo |
@@ -103,7 +103,6 @@ Rail steps (user-facing, not numbered): **Get started** → **Plan meals** → *
 | Block ID | UI |
 |----------|-----|
 | `maintenance.meal_plan_status` | Meal plan status |
-| `maintenance.edit_recipe` | Edit a recipe (every Add Recipe field) or delete it (Notion trash) |
 | `maintenance.saved_plans` | Saved meal plans (view, delete) |
 | `maintenance.backfill_auto` | Automatic backfill |
 | `maintenance.backfill_manual` | Manual backfill in Notion |

@@ -1266,7 +1266,7 @@
             font-size: 0.8rem;
         }
 
-        /* Greyed out: Open link with no link, Show ingredients with none, Add for Deprecated. */
+        /* Greyed out: Open link with no link, Add for Deprecated. */
         [class*="st-key-browse_card_back_"] a[disabled],
         [class*="st-key-browse_card_back_"] button:disabled {
             opacity: 0.45;
@@ -1289,14 +1289,19 @@
             }
         }
 
-        .gw-browse-ingredients {
-            margin: 0;
-            user-select: text;
-            padding-left: 1.2rem;
+        /* View / Edit pop-up (browse.card.edit): square photo beside the name. */
+        .st-key-recipe_edit_top {
+            margin-bottom: 0.5rem;
         }
 
-        .gw-browse-ingredients li {
-            margin: 0.15rem 0;
+        .gw-recipe-edit-photo {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e8b8d0;
+            background: #f3d4e6;
         }
 
         .gw-browse-card-photo .gw-browse-tile-img,
@@ -1399,6 +1404,22 @@
                 [data-testid="stElementContainer"]:has([data-testid="stButton"])
                 button {
                 min-height: 0 !important;
+            }
+
+            .st-key-recipe_edit_top [data-testid="stHorizontalBlock"] {
+                flex-wrap: nowrap !important;
+                gap: 0.75rem;
+            }
+
+            .st-key-recipe_edit_top [data-testid="stColumn"] {
+                min-width: 0 !important;
+            }
+
+            .stApp [data-testid="stMarkdownContainer"] .gw-recipe-edit-photo img {
+                object-fit: cover !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-height: none !important;
             }
 
             /* Static HTML grid in tests / render_browse_grid_html. */

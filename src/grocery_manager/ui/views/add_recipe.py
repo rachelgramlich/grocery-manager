@@ -220,69 +220,83 @@ def render_recipe_field_editors(
     for field_name in ordered_recipe_field_names(schema):
         if field_name not in fields and field_name not in schema.all_columns:
             continue
-        value = fields.get(field_name)
-        column = schema.all_columns.get(field_name)
-        widget_key = f"{key_prefix}_{field_name}"
-
-        if column and column.type in ("select", "status"):
-            options = ["", *column.options]
-            current = value if value in column.options else ""
-            edited[field_name] = st.selectbox(
-                field_name,
-                options,
-                index=options.index(current) if current else 0,
-                key=widget_key,
-            )
-        elif column and column.type == "multi_select":
-            edited[field_name] = st.multiselect(
-                field_name,
-                column.options,
-                default=value if isinstance(value, list) else [],
-                key=widget_key,
-            )
-        elif column and column.type == "checkbox":
-            edited[field_name] = st.checkbox(
-                field_name,
-                value=bool(value),
-                key=widget_key,
-            )
-        elif field_name == schema.ingredients_column:
-            if widget_key not in st.session_state:
-                st.session_state[widget_key] = value or ""
-            edited[field_name] = st.text_area(
-                field_name,
-                height=180,
-                placeholder="One ingredient per line\neggs\n2 cups flour\n1 lb chicken",
-                help="Paste or edit ingredients here. One line per ingredient.",
-                key=widget_key,
-            )
-        elif field_name == schema.instructions_column:
-            edited[field_name] = st.text_area(
-                field_name,
-                value=value or "",
-                height=180,
-                placeholder="One step per line\nPreheat oven to 350°F\nMix and bake 25 minutes",
-                help="Paste or type cooking steps. One line per step.",
-                key=widget_key,
-            )
-        elif field_name == schema.name_column:
-            edited[field_name] = st.text_input(
-                field_name,
-                value=str(value or ""),
-                placeholder="Recipe name",
-                key=widget_key,
-            )
-        elif field_name == schema.link_column:
-            edited[field_name] = st.text_input(
-                field_name,
-                value=str(value or ""),
-                placeholder="https://... (optional for manual recipes)",
-                key=widget_key,
-            )
-        else:
-            edited[field_name] = st.text_input(
-                field_name,
-                value=str(value or ""),
-                key=widget_key,
-            )
+        edited[field_name] = render_recipe_field_editor(
+            schema, field_name, fields.get(field_name), key_prefix=key_prefix
+        )
     return edited
+
+
+def render_recipe_field_editor(
+    schema: DatabaseSchema,
+    field_name: str,
+    value: str | list[str] | bool | float | None,
+    *,
+    key_prefix: str,
+    text_height: int = 180,
+) -> str | list[str] | bool:
+    """One labelled box for a recipe column, chosen by its Notion type."""
+    column = schema.all_columns.get(field_name)
+    widget_key = f"{key_prefix}_{field_name}"
+
+    if column and column.type in ("select", "status"):
+        current = str(value or "")
+        # Keep a value added in Notion since the options were loaded; dropping it would clear it.
+        options = list(dict.fromkeys(["", *column.options, current]))
+        return st.selectbox(
+            field_name,
+            options,
+            index=options.index(current),
+            key=widget_key,
+        )
+    if column and column.type == "multi_select":
+        selected = value if isinstance(value, list) else []
+        return st.multiselect(
+            field_name,
+            list(dict.fromkeys([*column.options, *selected])),
+            default=selected,
+            key=widget_key,
+        )
+    if column and column.type == "checkbox":
+        return st.checkbox(
+            field_name,
+            value=bool(value),
+            key=widget_key,
+        )
+    if field_name == schema.ingredients_column:
+        if widget_key not in st.session_state:
+            st.session_state[widget_key] = value or ""
+        return st.text_area(
+            field_name,
+            height=text_height,
+            placeholder="One ingredient per line\neggs\n2 cups flour\n1 lb chicken",
+            help="Paste or edit ingredients here. One line per ingredient.",
+            key=widget_key,
+        )
+    if field_name == schema.instructions_column:
+        return st.text_area(
+            field_name,
+            value=value or "",
+            height=text_height,
+            placeholder="One step per line\nPreheat oven to 350°F\nMix and bake 25 minutes",
+            help="Paste or type cooking steps. One line per step.",
+            key=widget_key,
+        )
+    if field_name == schema.name_column:
+        return st.text_input(
+            field_name,
+            value=str(value or ""),
+            placeholder="Recipe name",
+            key=widget_key,
+        )
+    if field_name == schema.link_column:
+        return st.text_input(
+            field_name,
+            value=str(value or ""),
+            placeholder="https://... (optional for manual recipes)",
+            key=widget_key,
+        )
+    return st.text_input(
+        field_name,
+        value=str(value or ""),
+        key=widget_key,
+    )

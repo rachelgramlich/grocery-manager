@@ -1,4 +1,4 @@
-"""Browse: tapping a card flips it to Show ingredients / Open link / Add to weekly list."""
+"""Browse: tapping a card flips it to View / Edit, Open link, Add to weekly list."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from src.grocery_manager.ui.ids import (
     CONTROL_BROWSE_APPLY,
     CONTROL_BROWSE_CARD_ADD,
     CONTROL_BROWSE_CARD_CLOSE,
-    CONTROL_BROWSE_CARD_INGREDIENTS,
+    CONTROL_BROWSE_CARD_EDIT,
     CONTROL_BROWSE_CARD_OPEN,
     CONTROL_BROWSE_RESET,
     CONTROL_BROWSE_SEARCH,
@@ -29,8 +29,6 @@ def _buttons(at, control_id: str) -> list:
 def _open_browse():
     at = apptest_start_app(timeout=120)
     apptest_open_page(at, PAGE_LABEL_BROWSE, timeout=120)
-    # Default filters (e.g. Has image) hide the photo-less test recipe; Reset shows all.
-    at.button(key=control_streamlit_key(CONTROL_BROWSE_RESET)).click().run(timeout=120)
     apptest_assert_no_exception(at, context="browse page")
     return at
 
@@ -39,7 +37,7 @@ def test_card_shows_front_only_until_tapped() -> None:
     at = _open_browse()
     assert len(_buttons(at, CONTROL_BROWSE_CARD_OPEN)) == 1
     assert not _buttons(at, CONTROL_BROWSE_CARD_ADD)
-    assert not _buttons(at, CONTROL_BROWSE_CARD_INGREDIENTS)
+    assert not _buttons(at, CONTROL_BROWSE_CARD_EDIT)
 
 
 def test_tap_flips_card_to_three_actions_and_back() -> None:
@@ -49,10 +47,10 @@ def test_tap_flips_card_to_three_actions_and_back() -> None:
 
     assert at.session_state[browse_session_open_card_key()] == "pytest-recipe-1"
     assert not _buttons(at, CONTROL_BROWSE_CARD_OPEN)
-    ingredients = _buttons(at, CONTROL_BROWSE_CARD_INGREDIENTS)
+    edit = _buttons(at, CONTROL_BROWSE_CARD_EDIT)
     add = _buttons(at, CONTROL_BROWSE_CARD_ADD)
-    assert [b.label for b in ingredients] == ["Show ingredients"]
-    assert not ingredients[0].disabled
+    assert [b.label for b in edit] == ["View / Edit"]
+    assert not edit[0].disabled
     assert [b.label for b in add] == ["Add to weekly list"]
     assert not add[0].disabled
 
@@ -68,17 +66,6 @@ def test_tap_flips_card_to_three_actions_and_back() -> None:
     assert not _buttons(at, CONTROL_BROWSE_CARD_ADD)
 
 
-def test_show_ingredients_lists_notion_lines() -> None:
-    at = _open_browse()
-    _buttons(at, CONTROL_BROWSE_CARD_OPEN)[0].click().run(timeout=120)
-    _buttons(at, CONTROL_BROWSE_CARD_INGREDIENTS)[0].click().run(timeout=120)
-    apptest_assert_no_exception(at, context="show ingredients")
-    blob = " ".join(m.value or "" for m in at.markdown)
-    assert "<li>1 cup flour</li>" in blob
-    captions = " ".join(c.value or "" for c in at.caption)
-    assert "one ingredient per line" in captions
-
-
 def test_add_to_weekly_list_confirms_and_closes_card() -> None:
     at = _open_browse()
     _buttons(at, CONTROL_BROWSE_CARD_OPEN)[0].click().run(timeout=120)
@@ -90,26 +77,26 @@ def test_add_to_weekly_list_confirms_and_closes_card() -> None:
     assert _buttons(at, CONTROL_BROWSE_CARD_OPEN)
 
 
-def _name_box(at):
+def _search_box(at):
     prefix = control_streamlit_key(CONTROL_BROWSE_SEARCH)
-    return next(sb for sb in at.selectbox if str(sb.key).startswith(prefix))
+    return next(box for box in at.text_input if str(box.key).startswith(prefix))
 
 
-def test_recipe_name_is_first_filter_and_suggests_names() -> None:
+def test_search_narrows_the_grid_and_says_when_nothing_matches() -> None:
     at = _open_browse()
-    box = _name_box(at)
-    assert box.label == "Recipe name"
-    assert at.selectbox[0].key == box.key, "Recipe name should be the first filter"
-    assert box.options == ["Test Soup"]
-    assert box.value is None
-    assert box.proto.accept_new_options
-
-
-def test_picking_a_suggested_name_narrows_grid() -> None:
-    at = _open_browse()
-    _name_box(at).set_value("Test Soup").run(timeout=120)
-    apptest_assert_no_exception(at, context="pick suggestion")
+    _search_box(at).set_value("soup test").run(timeout=120)
+    apptest_assert_no_exception(at, context="search")
     assert len(_buttons(at, CONTROL_BROWSE_CARD_OPEN)) == 1
+    _search_box(at).set_value("xyzzyq").run(timeout=120)
+    assert not _buttons(at, CONTROL_BROWSE_CARD_OPEN)
+    assert "No recipes match" in " ".join(m.value or "" for m in at.markdown)
+
+
+def test_search_with_an_extra_word_shows_the_closest_recipe() -> None:
+    at = _open_browse()
+    _search_box(at).set_value("soup zucchini").run(timeout=120)
+    assert len(_buttons(at, CONTROL_BROWSE_CARD_OPEN)) == 1
+    assert "closest names" in " ".join(c.value or "" for c in at.caption)
 
 
 def _filters_panel(at):
@@ -118,12 +105,12 @@ def _filters_panel(at):
     return panels[0]
 
 
-def test_filters_panel_starts_collapsed_with_name_outside() -> None:
+def test_filters_panel_starts_collapsed_with_search_outside() -> None:
     at = _open_browse()
     panel = _filters_panel(at)
     assert panel.proto.expanded is False
-    # Recipe name stays visible above the collapsed panel.
-    assert not [sb for sb in panel.selectbox if sb.label == "Recipe name"]
+    # Search stays visible above the collapsed panel.
+    assert _search_box(at).key not in {box.key for box in panel.text_input}
     assert [b for b in panel.button if b.label == "Apply filters"]
 
 

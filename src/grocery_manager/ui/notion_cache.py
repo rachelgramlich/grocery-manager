@@ -89,6 +89,15 @@ def invalidate_recipes_after_write(*, schema_may_change: bool = False) -> None:
         get_db.clear()
 
 
+def forget_deleted_recipe(page_id: str) -> None:
+    """Drop a trashed recipe from the copy; the edited-pages read never returns trashed rows."""
+    st.session_state[_GENERATION_KEY] = notion_cache_generation() + 1
+    store = _recipe_store()
+    with store.lock:
+        if store.recipes is not None:
+            store.recipes.pop(page_id, None)
+
+
 def invalidate_notion_cache() -> None:
     """Drop every cached Notion read (the Refresh button); recipes reload in full."""
     st.session_state[_GENERATION_KEY] = notion_cache_generation() + 1

@@ -45,10 +45,7 @@ from src.grocery_manager.ui.meal_plan_status_ui import (
     render_meal_plan_status_unavailable,
 )
 from src.grocery_manager.ui.notion_cache import cached_query_recipes, invalidate_recipes_after_write
-from src.grocery_manager.ui.views.recipe_edit import (
-    render_edit_recipe_section,
-    render_saved_plans_section,
-)
+from src.grocery_manager.ui.views.recipe_edit import render_saved_plans_section
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -148,7 +145,8 @@ def _render_open_notion_button(*, label: str, url: str, key: str, disabled: bool
 def render_recipe_maintenance() -> None:
     st.caption(
         "Housekeeping for recipes already in Notion — fill missing ingredients or metadata "
-        "from recipe links without using **Add Recipe**.",
+        "from recipe links without using **Add Recipe**. To change one recipe, open it in "
+        "**Browse recipes** and tap **View / Edit**.",
     )
 
     db = get_db()
@@ -165,7 +163,6 @@ def render_recipe_maintenance() -> None:
     checkbox_names = [col.name for col in schema.checkbox_columns]
 
     _render_meal_plan_status_section(db, recipes)
-    render_edit_recipe_section(db, recipes)
     render_saved_plans_section(db)
 
     st.markdown("### Fix mistaken metadata")
