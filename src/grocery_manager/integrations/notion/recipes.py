@@ -341,6 +341,8 @@ class NotionRecipesDB:
         names: set[str] = {schema.name_column, schema.link_column}
         if schema.ingredients_column:
             names.add(schema.ingredients_column)
+        if schema.instructions_column:
+            names.add(schema.instructions_column)
         if schema.image_column:
             names.add(schema.image_column)
         for col in schema.filter_columns:
