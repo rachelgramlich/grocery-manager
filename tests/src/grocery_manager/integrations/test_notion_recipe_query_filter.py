@@ -5,7 +5,13 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from src.grocery_manager.config import Config
-from src.grocery_manager.integrations.notion import ColumnInfo, DatabaseSchema, NotionRecipesDB
+from src.grocery_manager.integrations.notion import (
+    ColumnInfo,
+    DatabaseSchema,
+    NotionRecipesDB,
+    Recipe,
+)
+from src.grocery_manager.recipes.recipe_edit import recipe_edit_changes, recipe_edit_fields
 
 
 def _db(*, filter_columns: list[ColumnInfo] | None = None) -> NotionRecipesDB:
@@ -82,3 +88,41 @@ def test_query_recipes_edited_since_passes_filter_and_properties() -> None:
     assert "filter" in kwargs
     assert kwargs["filter"]["timestamp"] == "last_edited_time"
     assert kwargs["filter_properties"]
+
+
+def _query_like_notion(stored: dict[str, dict]):
+    """Notion returns only the properties a list query asks for."""
+
+    def query(*, filter_properties: list[str], **_kwargs: object) -> dict[str, object]:
+        properties = {name: stored[name] for name in filter_properties if name in stored}
+        return {"results": [{"id": "page-1", "properties": properties}], "has_more": False}
+
+    return query
+
+
+def _text(value: str) -> dict[str, object]:
+    return {"type": "rich_text", "rich_text": [{"plain_text": value}] if value else []}
+
+
+def test_recipe_editor_shows_the_instructions_stored_in_notion() -> None:
+    db = _db()
+    db.schema.instructions_column = "Instructions"
+    db.schema.all_columns["Instructions"] = ColumnInfo(name="Instructions", type="rich_text")
+    title = {"type": "title", "title": [{"plain_text": "Frittata"}]}
+    link = {"type": "url", "url": "https://example.com/frittata"}
+
+    for stored in ("Baked at 325 for 25 min.\n\nOriginal recipe was for 8 eggs", ""):
+        db._client.data_sources.query.side_effect = _query_like_notion(
+            {"Name": title, "Link": link, "Instructions": _text(stored)}
+        )
+        before = recipe_edit_fields(db.schema, db.query_recipes()[0])
+        assert before["Instructions"] == stored
+        assert recipe_edit_changes(db.schema, before, dict(before)) == {}
+
+
+def test_list_query_asks_for_every_column_the_recipe_editor_shows() -> None:
+    db = _db()
+    db.schema.instructions_column = "Instructions"
+    db.schema.all_columns["Instructions"] = ColumnInfo(name="Instructions", type="rich_text")
+    recipe = Recipe("page-1", "Frittata", None, None, {})
+    assert set(recipe_edit_fields(db.schema, recipe)) <= set(db._recipe_query_filter_properties())
