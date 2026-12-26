@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING, Any, Final
 
 from src.grocery_manager.planning.meal_planner import (
     MealPlanFilters,
-    default_filters,
     filter_recipes,
 )
 from src.grocery_manager.recipes.recipe_images import recipe_has_cover_image
@@ -29,7 +28,6 @@ from src.grocery_manager.recipes.recipe_meal_plan_stats import (
 
 if TYPE_CHECKING:
     from src.grocery_manager.integrations.notion import (
-        ColumnInfo,
         DatabaseSchema,
         NotionRecipesDB,
         Recipe,
@@ -84,12 +82,14 @@ class BrowseAppliedFilters:
     include_deprecated: bool = False
 
 
-def default_browse_applied(schema_columns: dict[str, ColumnInfo]) -> BrowseAppliedFilters:
-    return BrowseAppliedFilters(meal_filters=default_filters(schema_columns), has_image=True)
-
-
 def empty_browse_applied() -> BrowseAppliedFilters:
-    return BrowseAppliedFilters(meal_filters=MealPlanFilters(), has_image=False)
+    """No filters: every recipe shows (first visit and Reset)."""
+    return BrowseAppliedFilters(
+        meal_filters=MealPlanFilters(),
+        has_image=False,
+        include_paused=True,
+        include_deprecated=True,
+    )
 
 
 def applied_to_dict(state: BrowseAppliedFilters) -> dict[str, Any]:
@@ -156,6 +156,14 @@ def browse_search_widget_key(session_state: Any, base_key: str) -> str:
     return f"{base_key}_{int(session_state.get(_SESSION_SEARCH_EPOCH, 0))}"
 
 
+def follow_renamed_recipe_in_search(session_state: Any, base_key: str, new_name: str) -> None:
+    """After a rename, search for the new name so the edited recipe stays on screen."""
+    if not str(session_state.get(browse_search_widget_key(session_state, base_key)) or "").strip():
+        return
+    session_state[_SESSION_SEARCH_EPOCH] = int(session_state.get(_SESSION_SEARCH_EPOCH, 0)) + 1
+    session_state[browse_search_widget_key(session_state, base_key)] = new_name
+
+
 def browse_filters_panel_key(session_state: Any) -> str:
     """Key for the collapsible Filters panel; a new key re-renders it collapsed."""
     return f"gw_browse_filters_panel_{int(session_state.get(_SESSION_FILTERS_EPOCH, 0))}"
@@ -187,11 +195,6 @@ def browse_session_open_card_key() -> str:
     return _SESSION_OPEN_CARD
 
 
-def browse_recipe_ingredient_lines(recipe: Recipe) -> list[str]:
-    """Non-empty ingredient lines as stored in Notion (one ingredient per line)."""
-    return [line.strip() for line in (recipe.ingredients or "").splitlines() if line.strip()]
-
-
 def browse_recipe_link(recipe: Recipe) -> str | None:
     """Source URL for Open link, or None when the recipe has no http(s) link."""
     link = (recipe.link or "").strip()
@@ -218,26 +221,6 @@ def browse_recipe_can_add(recipe: Recipe, *, status_column: str | None) -> tuple
     return False, "Deprecated recipes cannot be added to your week."
 
 
-def recipe_matches_search(recipe: Recipe, query: str) -> bool:
-    """Case-insensitive name match; every whitespace-separated term must appear."""
-    terms = query.casefold().split()
-    name = (recipe.name or "").casefold()
-    return all(term in name for term in terms)
-
-
-def browse_recipe_name_options(recipes: list[Recipe]) -> list[str]:
-    """Unique recipe names, sorted case-insensitively, for the name typeahead."""
-    names = {(recipe.name or "").strip() for recipe in recipes}
-    names.discard("")
-    return sorted(names, key=str.casefold)
-
-
-def filter_recipes_by_search(recipes: list[Recipe], query: str) -> list[Recipe]:
-    if not query.strip():
-        return recipes
-    return [recipe for recipe in recipes if recipe_matches_search(recipe, query)]
-
-
 def browse_recipes_for_applied(
     recipes: list[Recipe],
     db: NotionRecipesDB,
@@ -245,9 +228,8 @@ def browse_recipes_for_applied(
     *,
     ingredient_index: dict[str, set[str]] | None,
     sort_seed: int,
-    search_query: str = "",
 ) -> list[Recipe]:
-    """Filter, search by name, and sort the recipe library for the browse grid."""
+    """Filter and shuffle the recipe library for the browse grid (search runs on the result)."""
     schema_columns = db.schema.all_columns
     filtered = filter_recipes(
         recipes,
@@ -263,7 +245,6 @@ def browse_recipes_for_applied(
     ]
     if applied.has_image:
         filtered = [recipe for recipe in filtered if recipe_displayable_image_url(recipe)]
-    filtered = filter_recipes_by_search(filtered, search_query)
     selection_column = selection_count_column_name(db)
     rejections_column = rejection_count_column_name(db)
     return sort_browse_recipes(

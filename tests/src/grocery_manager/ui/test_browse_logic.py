@@ -10,10 +10,12 @@ from src.grocery_manager.planning.meal_planner import MealPlanFilters
 from src.grocery_manager.recipes.recipe_meal_plan_stats import STATUS_DEPRECATED, STATUS_PAUSED
 from src.grocery_manager.ui.browse_logic import (
     BrowseAppliedFilters,
-    browse_recipe_ingredient_lines,
     browse_recipe_link,
     browse_recipe_passes_status_filter,
     browse_recipes_for_applied,
+    browse_search_widget_key,
+    empty_browse_applied,
+    follow_renamed_recipe_in_search,
     render_browse_card_box_html,
     render_browse_grid_html,
     sort_browse_recipes,
@@ -194,23 +196,6 @@ def test_render_browse_grid_html_shows_notion_only_when_no_url() -> None:
     assert "No photo" not in html
 
 
-def test_recipe_search_matches_all_terms_case_insensitive() -> None:
-    from src.grocery_manager.ui.browse_logic import filter_recipes_by_search
-
-    recipes = [
-        _recipe("Lemon Chicken Soup", page_id="a"),
-        _recipe("Chicken Tacos", page_id="b"),
-    ]
-    assert [r.name for r in filter_recipes_by_search(recipes, "chicken")] == [
-        "Lemon Chicken Soup",
-        "Chicken Tacos",
-    ]
-    assert [r.name for r in filter_recipes_by_search(recipes, "SOUP lemon")] == [
-        "Lemon Chicken Soup",
-    ]
-    assert filter_recipes_by_search(recipes, "  ") == recipes
-
-
 def test_meal_slot_thumb_html_image_and_placeholder() -> None:
     from src.grocery_manager.ui.browse_logic import render_meal_slot_thumb_html
 
@@ -220,24 +205,13 @@ def test_meal_slot_thumb_html_image_and_placeholder() -> None:
 
 
 def test_reset_changes_search_widget_key() -> None:
-    from src.grocery_manager.ui.browse_logic import (
-        browse_search_widget_key,
-        clear_browse_widget_session_state,
-    )
+    from src.grocery_manager.ui.browse_logic import clear_browse_widget_session_state
 
     state: dict = {"browse_search_0": "soup"}
     before = browse_search_widget_key(state, "browse_search")
     clear_browse_widget_session_state(state)
     assert "browse_search_0" not in state
     assert browse_search_widget_key(state, "browse_search") != before
-
-
-def test_browse_recipe_ingredient_lines_skips_blank_lines() -> None:
-    from dataclasses import replace
-
-    recipe = replace(_recipe("Soup", page_id="x"), ingredients="1 cup flour\n\n  2 eggs \n")
-    assert browse_recipe_ingredient_lines(recipe) == ["1 cup flour", "2 eggs"]
-    assert browse_recipe_ingredient_lines(_recipe("Empty", page_id="y")) == []
 
 
 def test_browse_recipe_link_only_for_web_urls() -> None:
@@ -257,13 +231,19 @@ def test_browse_card_muted_class_only_when_muted() -> None:
     assert "gw-browse-card-box-muted" in render_browse_card_box_html(recipe, muted=True)
 
 
-def test_browse_recipe_name_options_are_unique_sorted_and_skip_blanks() -> None:
-    from src.grocery_manager.ui.browse_logic import browse_recipe_name_options
+def test_no_filters_by_default() -> None:
+    applied = empty_browse_applied()
+    assert applied.meal_filters == MealPlanFilters()
+    assert not applied.has_image
+    assert applied.include_paused
+    assert applied.include_deprecated
 
-    recipes = [
-        _recipe("chicken tacos", page_id="a"),
-        _recipe("Beef Stew", page_id="b"),
-        _recipe("chicken tacos", page_id="c"),
-        _recipe("  ", page_id="d"),
-    ]
-    assert browse_recipe_name_options(recipes) == ["Beef Stew", "chicken tacos"]
+
+def test_rename_keeps_the_recipe_in_an_active_search() -> None:
+    state: dict = {"browse_search_0": "old name"}
+    follow_renamed_recipe_in_search(state, "browse_search", "New Name")
+    assert state[browse_search_widget_key(state, "browse_search")] == "New Name"
+
+    blank: dict = {"browse_search_0": ""}
+    follow_renamed_recipe_in_search(blank, "browse_search", "New Name")
+    assert blank == {"browse_search_0": ""}

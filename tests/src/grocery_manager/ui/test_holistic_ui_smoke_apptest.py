@@ -65,7 +65,7 @@ def test_holistic_first_run_renders_global_shell() -> None:
     ("page_label", "body_needle"),
     [
         (PAGE_LABEL_PANTRY, "### Pantry"),
-        (PAGE_LABEL_BROWSE, "Search recipes by name"),
+        (PAGE_LABEL_BROWSE, "Name, ingredient or tag"),
         (PAGE_LABEL_ADD, "Recipe URL"),
         (PAGE_LABEL_MAINTENANCE, "### Meal plan status"),
     ],

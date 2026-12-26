@@ -5,15 +5,29 @@ from __future__ import annotations
 from datetime import date
 from typing import TYPE_CHECKING
 
+from streamlit.testing.v1 import AppTest
 from ui_source import apptest_assert_no_exception, apptest_open_page, apptest_start_app
 
 from src.grocery_manager.integrations.notion import ColumnInfo
 from src.grocery_manager.integrations.notion_household import PantryEntry
 from src.grocery_manager.planning.saved_weekly_plans import SavedWeeklyPlan
-from src.grocery_manager.ui.views import PAGE_LABEL_MAINTENANCE, PAGE_LABEL_PANTRY
+from src.grocery_manager.ui.ids import (
+    CONTROL_BROWSE_CARD_EDIT,
+    CONTROL_BROWSE_CARD_OPEN,
+    control_streamlit_key,
+)
+from src.grocery_manager.ui.views import (
+    PAGE_LABEL_BROWSE,
+    PAGE_LABEL_MAINTENANCE,
+    PAGE_LABEL_PANTRY,
+)
 
 if TYPE_CHECKING:
     import pytest
+
+
+RECIPE_ID = "pytest-recipe-1"
+STATUS = "Meal plan status"
 
 
 def _fake_db():
@@ -24,44 +38,119 @@ def _fake_db():
     cols["Name"] = ColumnInfo(name="Name", type="title")
     cols["Link"] = ColumnInfo(name="Link", type="url")
     cols["Ingredients"] = ColumnInfo(name="Ingredients", type="rich_text")
+    cols[STATUS] = ColumnInfo(
+        name=STATUS, type="select", options=["Active", "Favorite", "Paused", "Deprecated"]
+    )
     db.schema.all_columns = cols
     db.schema.name_column = "Name"
     db.schema.link_column = "Link"
     db.schema.ingredients_column = "Ingredients"
     db.schema.instructions_column = None
+    db.schema.review_columns = [*db.schema.filter_columns, *db.schema.checkbox_columns]
+    db.schema.image_column = None
+    db._config.meal_plan_status_column = None
+    db.get_select_options.side_effect = lambda name: cols[name].options
     recipe = db.query_recipes.return_value[0]
     recipe.properties.update({"Name": recipe.name, "Ingredients": recipe.ingredients})
     return db
 
 
-def test_edit_recipe_saves_only_changed_fields(monkeypatch: pytest.MonkeyPatch) -> None:
-    db = _fake_db()
-    monkeypatch.setattr(
-        "src.grocery_manager.ui.views.recipe_edit.prepare_ingredients_for_notion",
-        lambda text, *, source_url: text,
-    )
-    at = apptest_start_app()
-    apptest_open_page(at, PAGE_LABEL_MAINTENANCE)
-    at.selectbox(key="recipe_edit_pick").set_value("pytest-recipe-1").run()
-    apptest_assert_no_exception(at, context="edit recipe form")
+def _open_editor():
+    """Browse, tap the test recipe's card, then View / Edit."""
+    at = apptest_start_app(timeout=120)
+    apptest_open_page(at, PAGE_LABEL_BROWSE, timeout=120)
+    for control in (CONTROL_BROWSE_CARD_OPEN, CONTROL_BROWSE_CARD_EDIT):
+        _by_key(at.button, start=control_streamlit_key(control)).click().run(timeout=120)
+        apptest_assert_no_exception(at, context=control)
+    return at
 
-    prefix = "recipe_edit_pytest-recipe-1"
-    at.text_input(key=f"{prefix}_Name").input("Test Soup Deluxe").run()
-    at.button(key="recipe_edit_save_pytest-recipe-1").click().run()
+
+def _form_script() -> None:
+    """The pop-up's form alone: AppTest reruns the whole app, which would close a dialog."""
+    from src.grocery_manager.ui.notion_cache import cached_query_recipes
+    from src.grocery_manager.ui.views import recipe_edit, recipe_maintenance
+
+    db = recipe_maintenance.get_db()
+    for recipe in cached_query_recipes(db):
+        recipe_edit._render_recipe_form(db, recipe, key_prefix="recipe_edit_1", on_saved=None)
+
+
+def _open_form():
+    at = AppTest.from_function(_form_script, default_timeout=120).run()
+    apptest_assert_no_exception(at, context="recipe form")
+    return at
+
+
+def _by_key(elements, *, start: str = "recipe_edit_", end: str = ""):
+    return next(e for e in elements if str(e.key).startswith(start) and str(e.key).endswith(end))
+
+
+def test_view_edit_shows_every_field() -> None:
+    _fake_db()
+    at = _open_editor()
+    labels = {
+        e.label
+        for group in (at.text_input, at.text_area, at.selectbox, at.checkbox)
+        for e in group
+        if str(e.key).startswith("recipe_edit_")
+    }
+    assert labels == {
+        "Name",
+        "Link",
+        "Ingredients",
+        "Meal",
+        STATUS,
+        "Dinner: Weeknight Friendly",
+    }
+    assert _by_key(at.text_area, end="_Ingredients").value == "1 cup flour"
+    assert _by_key(at.selectbox, end="_status").value == "Active"
+
+
+def test_edit_recipe_saves_only_changed_fields() -> None:
+    db = _fake_db()
+    at = _open_form()
+    _by_key(at.text_input, end="_Name").input("Test Soup Deluxe").run()
+    _by_key(at.button, end="_save").click().run()
     apptest_assert_no_exception(at, context="edit recipe save")
-    db.update_recipe.assert_called_once_with("pytest-recipe-1", {"Name": "Test Soup Deluxe"})
+    db.update_recipe.assert_called_once_with(RECIPE_ID, {"Name": "Test Soup Deluxe"})
 
 
-def test_delete_recipe_needs_confirmation(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_edit_recipe_saves_meal_plan_status() -> None:
     db = _fake_db()
-    at = apptest_start_app()
-    apptest_open_page(at, PAGE_LABEL_MAINTENANCE)
-    at.selectbox(key="recipe_edit_pick").set_value("pytest-recipe-1").run()
-    assert at.button(key="recipe_edit_delete_pytest-recipe-1").disabled
-    at.checkbox(key="recipe_edit_delete_confirm_pytest-recipe-1").check().run()
-    at.button(key="recipe_edit_delete_pytest-recipe-1").click().run()
+    at = _open_form()
+    _by_key(at.selectbox, end="_status").set_value("Favorite").run()
+    _by_key(at.button, end="_save").click().run()
+    apptest_assert_no_exception(at, context="edit status save")
+    db.update_recipe.assert_called_once_with(RECIPE_ID, {STATUS: "Favorite"})
+
+
+def test_saving_without_changes_writes_nothing() -> None:
+    db = _fake_db()
+    at = _open_form()
+    _by_key(at.button, end="_save").click().run()
+    apptest_assert_no_exception(at, context="no-op save")
+    db.update_recipe.assert_not_called()
+    assert [i.value for i in at.info] == ["Nothing changed."]
+
+
+def test_tag_missing_from_loaded_options_is_kept() -> None:
+    """A tag added in Notion after the options were loaded must not be wiped by a save."""
+    db = _fake_db()
+    db.query_recipes.return_value[0].properties["Meal"] = "Brunch"
+    at = _open_form()
+    assert _by_key(at.selectbox, end="_Meal").value == "Brunch"
+    _by_key(at.button, end="_save").click().run()
+    db.update_recipe.assert_not_called()
+    assert [i.value for i in at.info] == ["Nothing changed."]
+
+
+def test_deleted_recipe_disappears_right_away() -> None:
+    db = _fake_db()
+    at = _open_form()
+    _by_key(at.button, end="_delete").click().run(timeout=120)
     apptest_assert_no_exception(at, context="delete recipe")
-    db.trash_recipe.assert_called_once_with("pytest-recipe-1")
+    db.trash_recipe.assert_called_once_with(RECIPE_ID)
+    assert not [b for b in at.button if str(b.key).startswith("recipe_edit_")]
 
 
 def test_saved_plan_can_be_deleted(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import html
 from typing import TYPE_CHECKING
 
 import streamlit as st
@@ -20,9 +19,7 @@ from src.grocery_manager.ui.browse_logic import (
     applied_to_dict,
     browse_filters_panel_key,
     browse_recipe_can_add,
-    browse_recipe_ingredient_lines,
     browse_recipe_link,
-    browse_recipe_name_options,
     browse_recipes_for_applied,
     browse_search_widget_key,
     browse_session_add_confirmation_key,
@@ -32,21 +29,20 @@ from src.grocery_manager.ui.browse_logic import (
     browse_session_visible_count_key,
     clear_browse_widget_session_state,
     collapse_browse_filters_panel,
-    default_browse_applied,
     empty_browse_applied,
     ensure_browse_sort_seed,
+    follow_renamed_recipe_in_search,
     new_browse_sort_seed,
     render_browse_card_box_html,
     render_browse_card_caption_html,
 )
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.db_access import get_db
-from src.grocery_manager.ui.grocery_helpers import render_copy_button
 from src.grocery_manager.ui.ids import (
     CONTROL_BROWSE_APPLY,
     CONTROL_BROWSE_CARD_ADD,
     CONTROL_BROWSE_CARD_CLOSE,
-    CONTROL_BROWSE_CARD_INGREDIENTS,
+    CONTROL_BROWSE_CARD_EDIT,
     CONTROL_BROWSE_CARD_LINK,
     CONTROL_BROWSE_CARD_OPEN,
     CONTROL_BROWSE_FILTERS_HAS_IMAGE,
@@ -64,6 +60,8 @@ from src.grocery_manager.ui.ingredient_index_warm import (
 )
 from src.grocery_manager.ui.meal_plan_filters import render_meal_plan_filters
 from src.grocery_manager.ui.notion_cache import cached_query_recipes, notion_cache_generation
+from src.grocery_manager.ui.recipe_search import search_recipes
+from src.grocery_manager.ui.views.recipe_edit import open_recipe_dialog
 from src.grocery_manager.ui.weekly_plan_add import (
     WeeklyPlanAddOutcome,
     add_recipe_to_week_from_browse,
@@ -108,12 +106,11 @@ def _ingredient_index(recipes: list[Recipe]) -> dict[str, set[str]] | None:
     return build_ingredient_index(recipes)
 
 
-def _ensure_first_visit_applied(schema_columns: dict) -> None:
+def _ensure_first_visit_applied() -> None:
     key = browse_session_applied_key()
     if applied_from_dict(st.session_state.get(key)) is not None:
         return
-    defaults = default_browse_applied(schema_columns)
-    st.session_state[key] = applied_to_dict(defaults)
+    st.session_state[key] = applied_to_dict(empty_browse_applied())
     st.session_state[browse_session_sort_seed_key()] = new_browse_sort_seed()
     st.session_state[browse_session_visible_count_key()] = BROWSE_PAGE_SIZE
 
@@ -126,23 +123,14 @@ def _browse_card_control_key(control_id: str, page_id: str) -> str:
     return control_streamlit_key(f"{control_id}.{_browse_card_digest(page_id)}")
 
 
-def _show_ingredients_dialog(name: str, lines: list[str], *, page_id: str) -> None:
-    """Modal list of the recipe's Notion ingredient lines, selectable and with Copy."""
+def _open_recipe(recipe: Recipe) -> None:
+    def _on_saved(name: str) -> None:
+        if name != recipe.name:
+            follow_renamed_recipe_in_search(
+                st.session_state, control_streamlit_key(CONTROL_BROWSE_SEARCH), name
+            )
 
-    def _body() -> None:
-        items = "".join(f"<li>{html.escape(line)}</li>" for line in lines)
-        st.markdown(
-            f'<ul class="gw-browse-ingredients">{items}</ul>',
-            unsafe_allow_html=True,
-        )
-        render_copy_button(
-            "\n".join(lines),
-            label="Copy ingredients",
-            key=f"browse_ingredients_copy_{_browse_card_digest(page_id)}",
-            caption="Copies one ingredient per line. You can also select part of the list.",
-        )
-
-    st.dialog(name, width="small")(_body)()
+    open_recipe_dialog(get_db(), recipe, on_saved=_on_saved)
 
 
 def _add_from_card(name: str) -> None:
@@ -177,23 +165,20 @@ def _render_browse_card_front(recipe: Recipe, *, schema: DatabaseSchema, muted: 
 
 
 def _render_browse_card_back(recipe: Recipe, *, status_column: str | None) -> None:
-    """Back of an open card: Show ingredients, Open link, Add to weekly list."""
+    """Back of an open card: View / Edit, Open link, Add to weekly list."""
     name = recipe.name or "Untitled"
     page_id = recipe.page_id
-    lines = browse_recipe_ingredient_lines(recipe)
     link = browse_recipe_link(recipe)
     can_add, disabled_help = browse_recipe_can_add(recipe, status_column=status_column)
 
     with st.container(key=f"browse_card_back_{_browse_card_digest(page_id)}"):
         if st.button(
-            "Show ingredients",
-            key=_browse_card_control_key(CONTROL_BROWSE_CARD_INGREDIENTS, page_id),
-            icon=":material/list:",
-            disabled=not lines,
-            help=None if lines else "No ingredients saved for this recipe.",
+            "View / Edit",
+            key=_browse_card_control_key(CONTROL_BROWSE_CARD_EDIT, page_id),
+            icon=":material/edit_note:",
             width="stretch",
         ):
-            _show_ingredients_dialog(name, lines, page_id=page_id)
+            _open_recipe(recipe)
         st.link_button(
             "Open link",
             link or "about:blank",
@@ -260,7 +245,7 @@ def _render_browse_grid(
 def render_browse_recipes() -> None:
     """Render the Browse recipes page (filters + grid). The page title comes from the shell."""
     db = get_db()
-    _ensure_first_visit_applied(db.schema.all_columns)
+    _ensure_first_visit_applied()
     if _recipes_warm_for_session():
         all_recipes, ingredient_index = _load_browse_recipe_library(db)
     else:
@@ -274,32 +259,17 @@ def render_browse_recipes() -> None:
     filter_columns = [*schema.filter_columns, *schema.checkbox_columns]
 
     with st.container(border=True, key="gw_card_browse_recipes_1"):
-        search_query = (
-            st.selectbox(
-                "Recipe name",
-                browse_recipe_name_options(
-                    browse_recipes_for_applied(
-                        all_recipes,
-                        db,
-                        applied,
-                        ingredient_index=ingredient_index,
-                        sort_seed=0,
-                    ),
-                ),
-                index=None,
-                key=browse_search_widget_key(
-                    st.session_state,
-                    control_streamlit_key(CONTROL_BROWSE_SEARCH),
-                ),
-                placeholder="Search recipes by name…",
-                help=(
-                    "Matching names appear as you type. Pick one, or press Enter to "
-                    "show every recipe containing what you typed; no need to Apply."
-                ),
-                accept_new_options=True,
-                filter_mode="contains",
-            )
-            or ""
+        search_query = st.text_input(
+            "Search recipes",
+            key=browse_search_widget_key(
+                st.session_state,
+                control_streamlit_key(CONTROL_BROWSE_SEARCH),
+            ),
+            placeholder="Name, ingredient or tag…",
+            help=(
+                "Results update as you type. Names match first; if none do, ingredients, "
+                "instructions and tags are searched too."
+            ),
         ).strip()
         filters_panel = st.expander(
             "Filters",
@@ -376,17 +346,21 @@ def render_browse_recipes() -> None:
     sort_seed = ensure_browse_sort_seed(st.session_state)
     visible_limit = int(st.session_state.get(browse_session_visible_count_key(), BROWSE_PAGE_SIZE))
 
-    display_recipes = browse_recipes_for_applied(
+    filtered_recipes = browse_recipes_for_applied(
         all_recipes,
         db,
         applied,
         ingredient_index=ingredient_index,
         sort_seed=sort_seed,
-        search_query=search_query,
     )
+    search = search_recipes(filtered_recipes, search_query)
+    display_recipes = search.recipes
     total = len(display_recipes)
     showing = min(visible_limit, total)
-    st.caption(f"Showing {showing} of {total} recipes")
+    if search.closest_only and total:
+        st.caption(f"No recipe has all of “{search_query}”. Showing the closest names.")
+    else:
+        st.caption(f"Showing {showing} of {total} recipes")
 
     confirm_message = st.session_state.get(browse_session_add_confirmation_key())
     if confirm_message:

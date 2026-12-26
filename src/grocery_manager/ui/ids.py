@@ -68,7 +68,7 @@ CONTROL_BROWSE_FILTERS_INCLUDE_PAUSED: Final = "browse.filters.include_paused"
 CONTROL_BROWSE_FILTERS_INCLUDE_DEPRECATED: Final = "browse.filters.include_deprecated"
 CONTROL_BROWSE_CARD_OPEN: Final = "browse.card.open"
 CONTROL_BROWSE_CARD_ADD: Final = "browse.card.add"
-CONTROL_BROWSE_CARD_INGREDIENTS: Final = "browse.card.ingredients"
+CONTROL_BROWSE_CARD_EDIT: Final = "browse.card.edit"
 CONTROL_BROWSE_CARD_LINK: Final = "browse.card.link"
 CONTROL_BROWSE_CARD_CLOSE: Final = "browse.card.close"
 
