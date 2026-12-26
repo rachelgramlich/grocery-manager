@@ -11,7 +11,9 @@ from src.grocery_manager.ingredients.sync import ingredients_as_typed
 from src.grocery_manager.integrations.notion_io_errors import NOTION_BOUNDARY_ERRORS
 from src.grocery_manager.planning.saved_weekly_plans import delete_saved_plan
 from src.grocery_manager.recipes.recipe_edit import recipe_edit_changes, recipe_edit_fields
+from src.grocery_manager.recipes.recipe_instructions import fetch_instructions
 from src.grocery_manager.recipes.recipe_meal_plan_stats import meal_plan_status
+from src.grocery_manager.recipes.scraper import ScrapeError
 from src.grocery_manager.ui.browse_logic import render_browse_tile_media_html
 from src.grocery_manager.ui.components.loading import loading_indicator
 from src.grocery_manager.ui.grocery_helpers import render_copy_button
@@ -92,9 +94,10 @@ def _render_boxes(
     schema = db.schema
     edited: NotionFieldValues = {}
 
-    def box(name: str) -> None:
+    def box(name: str, value: str | None = None) -> None:
+        shown = before[name] if value is None else value
         edited[name] = render_recipe_field_editor(
-            schema, name, before[name], key_prefix=key_prefix, text_height=_LONG_TEXT_HEIGHT
+            schema, name, shown, key_prefix=key_prefix, text_height=_LONG_TEXT_HEIGHT
         )
 
     with st.container(key="recipe_edit_top"):
@@ -120,6 +123,12 @@ def _render_boxes(
     long_text = [c for c in (schema.ingredients_column, schema.instructions_column) if c]
     for name, column in zip(long_text, st.columns(max(len(long_text), 1)), strict=False):
         with column:
+            if name == schema.instructions_column and not str(before[name]).strip():
+                steps, note = _steps_from_link(recipe, key_prefix=key_prefix)
+                box(name, steps)
+                if note:
+                    st.caption(note)
+                continue
             box(name)
             if name == schema.ingredients_column:
                 render_copy_button(
@@ -137,6 +146,32 @@ def _render_boxes(
                 with column:
                     box(name)
     return edited
+
+
+@st.cache_data(show_spinner=False, ttl=24 * 60 * 60, max_entries=500)
+def _cached_instructions(url: str) -> str:
+    return fetch_instructions(url)
+
+
+def _steps_from_link(recipe: Recipe, *, key_prefix: str) -> tuple[str, str]:
+    """Steps for a recipe with none saved, plus a note on where they came from.
+
+    Kept for as long as the pop-up is open, so a page that can't be read is tried once.
+    """
+    url = (recipe.link or "").strip()
+    if not url.startswith(("http://", "https://")):
+        return "", ""
+    key = f"{key_prefix}_steps"
+    if key not in st.session_state:
+        try:
+            with st.spinner("Getting the steps from the recipe's link…"):
+                st.session_state[key] = _cached_instructions(url)
+        except ScrapeError:
+            st.session_state[key] = ""
+    steps = st.session_state[key]
+    if steps:
+        return steps, "From the recipe's link. Save changes to keep them in Notion."
+    return "", f"No steps saved, and they couldn't be read from [the recipe's link]({url})."
 
 
 def _delete(db: NotionRecipesDB, recipe: Recipe) -> None:

@@ -525,6 +525,10 @@ class NYTCookingClient:
         payload = self._json(response, "Recipe")
         return _parse_recipe_payload(payload)
 
+    def get_recipe_page(self, url: str) -> bytes:
+        """The public recipe page, read with the signed-in session."""
+        return self._get(url).content
+
     def get_recipe_by_url(self, url: str) -> NytRecipe:
         """Fetch recipe details using an id parsed from a cooking.nytimes.com URL."""
         recipe_id = _recipe_id_from_url(url)
