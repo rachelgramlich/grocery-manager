@@ -18,6 +18,7 @@ MIN_CONTRAST_RATIO_AA: Final[float] = 4.5
 APP_THEME_STATIC_CSS = UI_STATIC_DIR / "app_theme.css"
 EXTERNAL_LINKS_JS = UI_STATIC_DIR / "external_links.js"
 SEARCH_AS_YOU_TYPE_JS = UI_STATIC_DIR / "search_as_you_type.js"
+SIDEBAR_AUTOCOLLAPSE_JS = UI_STATIC_DIR / "sidebar_autocollapse.js"
 
 
 @dataclass(frozen=True, slots=True)
