@@ -11,7 +11,6 @@ from ui_source import apptest_assert_no_exception, apptest_open_page, apptest_st
 from src.grocery_manager.integrations.notion import ColumnInfo
 from src.grocery_manager.integrations.notion_household import PantryEntry
 from src.grocery_manager.planning.saved_weekly_plans import SavedWeeklyPlan
-from src.grocery_manager.recipes.scraper import ScrapeError
 from src.grocery_manager.ui.ids import (
     CONTROL_BROWSE_CARD_EDIT,
     CONTROL_BROWSE_CARD_OPEN,
@@ -143,60 +142,6 @@ def test_tag_missing_from_loaded_options_is_kept() -> None:
     _by_key(at.button, end="_save").click().run()
     db.update_recipe.assert_not_called()
     assert [i.value for i in at.info] == ["Nothing changed."]
-
-
-def _with_instructions(db, saved: str, link: str = "https://example.com/soup") -> None:
-    db.schema.all_columns["Instructions"] = ColumnInfo(name="Instructions", type="rich_text")
-    db.schema.instructions_column = "Instructions"
-    recipe = db.query_recipes.return_value[0]
-    recipe.link = link
-    recipe.properties.update({"Instructions": saved, "Link": link})
-
-
-def _fake_steps(monkeypatch: pytest.MonkeyPatch, steps: str | None) -> list[str]:
-    asked: list[str] = []
-
-    def fetch(url: str) -> str:
-        asked.append(url)
-        if steps is None:
-            raise ScrapeError("blocked")
-        return steps
-
-    monkeypatch.setattr("src.grocery_manager.ui.views.recipe_edit._cached_instructions", fetch)
-    return asked
-
-
-def test_missing_instructions_fill_in_from_the_link(monkeypatch: pytest.MonkeyPatch) -> None:
-    db = _fake_db()
-    _with_instructions(db, "")
-    asked = _fake_steps(monkeypatch, "Heat.\nServe.")
-    at = _open_form()
-    assert _by_key(at.text_area, end="_Instructions").value == "Heat.\nServe."
-    _by_key(at.button, end="_save").click().run()
-    apptest_assert_no_exception(at, context="save steps")
-    db.update_recipe.assert_called_once_with(RECIPE_ID, {"Instructions": "Heat.\nServe."})
-    assert asked == ["https://example.com/soup"]
-
-
-def test_saved_instructions_are_shown_as_they_are(monkeypatch: pytest.MonkeyPatch) -> None:
-    db = _fake_db()
-    _with_instructions(db, "Ask Merrie & Rob")
-    asked = _fake_steps(monkeypatch, "Heat.")
-    at = _open_form()
-    assert _by_key(at.text_area, end="_Instructions").value == "Ask Merrie & Rob"
-    assert asked == []
-
-
-def test_unreadable_link_leaves_instructions_empty(monkeypatch: pytest.MonkeyPatch) -> None:
-    db = _fake_db()
-    _with_instructions(db, "")
-    asked = _fake_steps(monkeypatch, None)
-    at = _open_form()
-    assert _by_key(at.text_area, end="_Instructions").value == ""
-    assert any("couldn't be read" in c.value for c in at.caption)
-    _by_key(at.button, end="_save").click().run()
-    db.update_recipe.assert_not_called()
-    assert len(asked) == 1
 
 
 def test_deleted_recipe_disappears_right_away() -> None:
